@@ -75,9 +75,29 @@ jobs:
         run: |
           test "$GITHUB_REF_NAME" = "v$(bun -p 'require("./package.json").version')"
       - run: bun run package
+      - name: Extract release notes for the tagged version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          notes_file="${RUNNER_TEMP}/release-notes.md"
+          python3 - "$version" "$notes_file" <<'PY'
+          import re, sys
+          from pathlib import Path
+
+          version, out_path = sys.argv[1], Path(sys.argv[2])
+          text = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          pattern = re.compile(rf"(?ms)^## {re.escape(version)}(?:\s|$).*?(?=^## |\Z)")
+          match = pattern.search(text)
+          if not match:
+              raise SystemExit(f"Missing CHANGELOG.md section for version {version}")
+          body = match.group(0).strip() + "\n"
+          if not body.strip() or len(body) >= 125000:
+              raise SystemExit(f"Invalid release notes length for {version}: {len(body)} chars")
+          out_path.write_text(body, encoding="utf-8")
+          print(f"Extracted {len(body)} chars for {version} -> {out_path}")
+          PY
       - name: Publish the exact tagged build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.zip dist/manifest.json dist/SHA256SUMS \
-            --verify-tag --title "Super Review $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+            --verify-tag --title "Super Review $GITHUB_REF_NAME" --notes-file "${RUNNER_TEMP}/release-notes.md"

@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.41.3 — 2026-12-01
+
+Fixes GitHub Release publishing in `.github/workflows/validate.yml` by extracting only the tagged version's section from `CHANGELOG.md` (resolving the HTTP 422 125,000-character body limit hit when publishing `v3.41.2`) and publishes the hardened Design Review `0.3.0` release (`super-review 3.41.3`, `design-review 0.3.0`, keeping `defect-review 0.16.1`, `test-review 0.15.1`, `perf-review 0.10.5`, `sql-review 0.2.0`, and `clickhouse-review 0.2.0` unchanged).
+
+- **Per-version release notes extraction (`.github/workflows/validate.yml`).** Extracts only the matching `## <version>` section from `CHANGELOG.md` into `${RUNNER_TEMP}/release-notes.md`, validates non-empty output under GitHub's 125,000-character limit, and passes it to `gh release create --notes-file`.
+- **Design Review `0.3.0` scope, challenger symmetry, macro-design, Codex fidelity, and eval corpus (carried from `3.41.2`, `skills/design-review/`, `evals/design-review/`, `tests/design-review.test.ts`, `docs/design-review.md`).** Operationalizes the localized-runtime-bug and compliance-checklist exclusion across `SKILL.md`, `contract.md`, `challenge.md`, `workflow.md`, `mechanism-design.md`, and `invariant-placement.md`; restricts `Basis: written` to architectural rules and library-selection rationales; keeps Step 4 strictly cross-seam structural; rebalances priority ranking toward systemic mechanism shape, SSOT/duplicated infrastructure, and module depth (`Design It Twice` / god-functions while protecting cohesive single-domain deep modules); qualifies `Clock`/external test seams and fail-open `Unavailable*` stubs; keeps internal unpublished workspace `pub` signature cleanups as `finding` and truthful prior ADR costs as `disputed`; excludes trivial 5–15 line `stack-leverage` micro-swaps; enforces explicit challenger materials, Codex absolute paths, inline role/neutrality framing, and report/challenger schema preservation; and expands `evals/design-review/` to 27 symmetric pairs (`DR01`–`DR54`) and 9 challenger traps (`DC1`–`DC9`).
+
+Package, native configuration, workflow lint, and fixture integrity checks pass; live behavioral model evaluation for `DR01`–`DR54` and `DC1`–`DC9` remains NOT RUN.
+
 ## 3.41.2 — 2026-12-01
 
 Hardens Design Review scope boundaries, challenger symmetry, macro-design coverage, Codex harness fidelity, and evaluation calibration (`super-review 3.41.2`, `design-review 0.3.0`, while keeping `defect-review 0.16.1`, `test-review 0.15.1`, `perf-review 0.10.5`, `sql-review 0.2.0`, and `clickhouse-review 0.2.0` unchanged), preserving all 56 stable rule IDs, the eight base Super Review lenses, fresh-context isolation, read-only boundaries, and configured worker model profiles.
