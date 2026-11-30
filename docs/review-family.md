@@ -157,13 +157,14 @@ Boundary with sibling skills:
   key, or row-lock assumptions.
 - **Design Review (`skills/design-review/`):** owns in-code mechanism design
   and architectural integrity across Go, TypeScript, Rust, and Java (batch vs
-  per-item N+1 loops inside transactions, streaming/blocking/subprocess
-  isolation, native leverage of already-connected frameworks and dependencies,
+  per-item N+1 loops inside transactions, bounded fan-out, timed outbound I/O,
+  streaming/blocking/subprocess isolation, existing-outbox reuse, low-cardinality
+  metrics, native leverage of already-connected frameworks and dependencies,
   strongest-layer invariant placement, module depth and Deletion Test against
-  shallow wrappers/guardrail bypasses, and cross-module/cross-service SSOT
-  drift and half-migrations) without proposing new external infrastructure or
-  re-auditing local readability, isolated bugs, hot-path micro-counts, or DB
-  engine plans.
+  ORM-to-wire leaks, mutable globals, shallow wrappers, and guardrail bypasses,
+  and cross-module/cross-service SSOT drift, split config validators, and
+  half-migrations) without proposing new external infrastructure or re-auditing
+  local readability, isolated bugs, hot-path micro-counts, or DB engine plans.
 
 ## How ClickHouse Review proves a MergeTree or cluster failure
 
@@ -193,23 +194,26 @@ or pruning route to `Needs your confirmation`.
 Design Review sits between local readability (Super Review) and high-level
 system design (out of scope). A codebase can compile cleanly, read locally, and
 pass unit tests while still implementing a technical mechanism poorly: running
-hundreds of N+1 queries inside one transaction, hiding blocking disk I/O behind
-a file-wide lint allow, scattering imperative auth checks across dozens of
-handlers instead of using a wired framework extractor, duplicating subprocess
-sandboxes, carrying single-use dependencies, or leaving half-migrated copies of
-a shared rule drifting across services.
+hundreds of N+1 queries inside one transaction, firing unbounded concurrent
+fan-out or untimed outbound HTTP calls, hiding blocking disk I/O behind
+a file-wide lint allow, leaking raw ORM entities past wire boundaries,
+scattering imperative auth checks across dozens of handlers instead of using a
+wired framework extractor, duplicating subprocess sandboxes, carrying
+single-use dependencies, or leaving half-migrated copies of a shared rule
+drifting across services.
 
 Five lenses (`mechanism-design`, `stack-leverage`, `invariant-placement`,
 `module-depth`, `ssot-and-drift`) trace these structural flaws in both pre-merge
 PR reviews and periodic subsystem/repository audits. Every finding requires four
 checkable parts (mechanism trace grounded in manifests/siblings/ADRs, `written`/
 `stack`/`mechanism` basis, concrete consequence with counts, and a sounder
-design valid on the existing stack that passes the **Deletion Test**) plus
-survival of an independent challenger (`design-challenger`). The challenger is
-specifically calibrated to reject overengineering, fake abstractions, and
-accidental merging of independent domains, while protecting valid ADR seams,
-narrow non-deterministic test seams (`Clock`), and runtime-only startup config
-guards.
+design valid on the existing stack that passes the **Deletion Test** while
+preserving rolling-deploy `D -> H` state) plus survival of an independent
+challenger (`design-challenger`). The challenger is specifically calibrated to
+reject overengineering, fake abstractions, and accidental merging of independent
+domains, while protecting valid ADR seams, narrow non-deterministic test seams
+(`Clock`), runtime-only startup config guards, prod Null Objects, and read-only
+globals.
 
 ## Why nothing is run
 
@@ -294,7 +298,7 @@ The seven share only the plugin they ship in.
 | Data-dependent ClickHouse claims | Route claims lacking server version, deployment mode, volume, cardinality, ingest QPS, or `EXPLAIN indexes = 1` / `system.parts` / `system.query_log` evidence to `needs confirmation` | Static folklore against `FINAL`, `LowCardinality`, monotonic primary-key functions, or 24.12+/25.8+ join auto-swap | Modern ClickHouse (24-25+ parallel `FINAL`, 24.12+/25.8+ `query_plan_join_swap_table`, monotonic range pruning, 25.8+ lightweight update patch parts) makes static guesses high-false-positive |
 | Design Review as its own skill | Separate `design-review` skill evaluating in-code mechanism design, stack leverage, invariant placement, module depth, and cross-service SSOT via independent Reader + Challenger | Folding mechanism design, workspace drift, and dependency audits into Super Review or Performance Review | Readability readers optimize expression and Performance readers count hot-path micro-work; catching N+1 transaction mechanisms, lint-bypassed blocking I/O, imperative handler pipelines, half-migrations, and cross-service drift needs dedicated mechanism lenses paired with an anti-overengineering Challenger |
 | Deletion Test and anti-overengineering Challenger in Design Review | Require every proposed design to pass the Deletion Test on the existing stack, while `design-challenger` protects valid ADRs, narrow non-deterministic seams (`Clock`), runtime startup guards, and independent domains | General architecture advice without a Deletion Test or Challenger | Unchecked architecture critiques invent speculative traits, merge independent domains, or fight documented ADRs; pairing the Deletion Test with an adversarial Challenger keeps findings grounded in real deleted complexity |
-| Small changes in Design Review | Pair `mechanism-design` + `stack-leverage` and `invariant-placement` + `module-depth`, keeping `ssot-and-drift` solo (three readers at most); keep all five solo for larger PRs and subsystem audits | Mixing cross-service SSOT searches with local mechanism or module checks | Keeps repository-wide drift and half-migration scanning dedicated in its own reader window while matching cost to small PR size |
+| Small changes in Design Review | Pair `mechanism-design` + `stack-leverage` and `invariant-placement` + `module-depth`, keeping `ssot-and-drift` solo (three readers at most) for single-package small PRs; keep all five solo for larger PRs, multi-package/manifest/lint/ADR changes, and `subsystem-audit` (with a Workspace Mechanism & Dependency Index) | Mixing cross-service SSOT searches with local mechanism or module checks, or slicing `ssot-and-drift` into single-service silos | Keeps repository-wide drift and half-migration scanning dedicated across shared boundaries while matching cost to small single-package PRs |
 
 ## What a model run is for
 

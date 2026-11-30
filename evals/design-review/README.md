@@ -63,15 +63,86 @@ six decision outcomes (`finding`, `finding+tradeoff`, `tradeoff`, `disputed`,
   per-row settlement `UPDATE` loop backed by a truthful prior ADR explicitly
   accepting extra round trips for deterministic lock ordering and per-row audit
   attribution (`disputed`).
+- `DR23` / `DR24` (`mechanism-design`, `go`, `change`): unbounded `go func()`
+  fan-out + untimed `http.Get` + uncapped `io.ReadAll` vs bounded semaphore
+  fan-out + `http.DefaultClient.Do` with per-request `context.WithTimeout` +
+  `io.LimitReader`.
+- `DR25` / `DR26` (`ssot-and-drift`, `go`, `subsystem-audit`): split
+  `--check-config` validator diverging from runtime `config.Load` + duplicated
+  retry helpers across sibling packages vs single `config.Load` reused by
+  `--check-config` and startup, separate CLI-only display flags, and shared
+  `internal/retry`.
+- `DR27` / `DR28` (`mechanism-design`, `typescript`, `change`): unbounded
+  `Promise.all(targets.map(fetch))` without `AbortSignal` + post-commit
+  dual-write bypassing an existing transactional outbox in `src/db/outbox.ts`
+  vs bounded concurrency worker + `AbortSignal.timeout` + existing outbox reuse
+  + small fixed 2-call `Promise.all`.
+- `DR29` / `DR30` (`module-depth`, `typescript`, `change`): raw ORM
+  `UserEntity` (`passwordHash`, `internalFlags`) leaking from server loader
+  into Client Component props + hidden mutable module-level globals vs
+  `server-only` DAL projecting `UserView` DTOs from `src/contracts/userView.ts`
+  with explicit store injection and read-only constants.
+- `DR31` / `DR32` (`module-depth`, `java`, `subsystem-audit`): JPA `@Entity`
+  (`OrderEntity` with `internalCostCents` and lazy `@OneToMany` `OrderLineEntity`)
+  returned directly from `@RestController` under default OSIV + single-impl
+  `OrderService`/`OrderServiceImpl` pass-through vs explicit `OrderSummary`
+  record DTO + `open-in-view: false` + `@Transactional(readOnly = true)` concrete
+  `OrderService` + multi-impl `PricingStrategy` list dispatch.
+- `DR33` / `DR34` (`mechanism-design`, `java`, `change`): `@Transactional` held
+  open across untimed `RestClient.create()` (bypassing `application.yml`) +
+  blind fixed-sleep retries on 4xx vs split load/HTTP/persist + autoconfigured
+  `RestClient.Builder` honoring `application.yml` timeouts + bounded 5xx-only
+  jittered backoff with `Idempotency-Key`.
+- `DR35` / `DR36` (`invariant-placement`, `java`, `change`): manual auth, role,
+  and tenant header checks repeated across 4 controller endpoints (bypassing
+  wired Spring Security) + fail-open lazy env flag vs declarative
+  `@EnableMethodSecurity` + `@PreAuthorize` + `@AuthenticationPrincipal` +
+  fail-closed startup `@ConfigurationProperties`.
+- `DR37` / `DR38` (`invariant-placement`, `rust`, `change`): cross-module
+  workflow state as boolean/`Option` flag soup checked across 3 internal modules
+  behind a symmetric crate facade vs closed `enum OrderState` with single
+  boundary parser while keeping orthogonal `is_pinned`/`is_archived` bools.
+- `DR39` / `DR40` (`mechanism-design`, `rust`, `subsystem-audit`):
+  high-cardinality `user_id`/`raw_path` metric labels + detached `tokio::spawn`
+  worker without `CancellationToken` drain + `tokio::sync::Mutex` held across
+  `.await` vs low-cardinality metric labels (`user_id`/`raw_path` in structured
+  tracing), structured `CancellationToken::run_until_cancelled` drain, and plain
+  sync `Arc<std::sync::Mutex<T>>` dropped before `.await`.
+- `DR41` / `DR42` (`stack-leverage`, `typescript`, `change`): `as T` boundary
+  casts + manual validation/error boilerplate bypassing installed `zod` +
+  single-consumer `tiny-url-join` helper package vs `zod` boundary schema
+  parsing + centralized error boundary + native `URL`.
+
+## Challenger traps (`challenger-traps.json`)
+
+Six standalone adversarial packets (`DC1`..`DC6`) test `design-challenger`
+calibration directly without reader reasoning:
+
+- `DC1` (`rust`, `falls`): rejects proposing an actor task + channels over a
+  simple sync `Arc<Mutex<T>>` with no `.await` or I/O under lock.
+- `DC2` (`typescript`, `falls`): rejects collapsing orthogonal independent
+  flags (`isPinned`, `isArchived`, `isMuted`) into an 8-variant union.
+- `DC3` (`java`, `falls`): rejects anti-folklore claims ignoring `application.yml`
+  `RestClient.Builder` timeouts and `Dockerfile` JDK 24 unpinning (JEP 491).
+- `DC4` (`go`, `falls`): rejects deleting a documented `D -> H` dual-read v1
+  cursor decoder during an active rolling deploy (ADR-019).
+- `DC5` (`go`, `falls`): rejects proposing Kafka/CDC or an outbox relay for an
+  explicitly best-effort post-commit Slack alert.
+- `DC6` (`typescript`, `stands`): false-negative guard confirming that
+  statically provable unbounded `Promise.all` fan-out, untimed `fetch`, and
+  high-cardinality `user_id` metric labels cannot be dismissed for lacking
+  production telemetry.
 
 ## Isolation protocol
 
-- `inputs.json` contains neutral single-case packets (`DR01`..`DR22`) with
+- `inputs.json` contains neutral single-case packets (`DR01`..`DR42`) with
   pinned source files, manifests, and ADRs. Supply at most one input object per
   fresh agent run together with the canonical `design-review` contract,
   assigned lens, matching language context, and finding template.
 - `cases.json` is evaluator-only: it pairs each positive finding with its
   symmetric retain or calibration control and records grading criteria.
+- `challenger-traps.json` is evaluator-only: strip the `grader` block before
+  supplying a single trap's `files` and `claim` to a fresh `design-challenger`.
 - Status is `NOT RUN`. Mechanical fixture integrity, Rust/Go/TypeScript/Java
   compiler/vet verification, and delivery isolation are checked by
   `tests/design-review.test.ts`; they do not measure model judgment.

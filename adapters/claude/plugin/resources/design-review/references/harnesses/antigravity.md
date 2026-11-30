@@ -12,9 +12,11 @@ Both roles allow only `view_file` and `grep_search`: no shell, writing or
 delegation tools or MCP servers are configured. The parent acquires source
 read-only as the workflow allows, without cloning, copying, checking out,
 building, or running the project. Give children revision-specific contents, the
-`D..H` diff with removed lines inline, workspace/sibling layout maps, manifests
-and lockfiles, lint configs, relevant ADRs, and any needed out-of-workspace
-library or relevant test excerpts where their tools cannot read them directly
+`D..H` diff with removed lines inline, workspace/sibling layout maps (including
+the Workspace Mechanism & Dependency Index in `subsystem-audit`), manifests
+and lockfiles, lint and runtime configs (`application.yml`, `Dockerfile`),
+relevant ADRs, and any needed out-of-workspace library or relevant test excerpts
+where their tools cannot read them directly
 (resolving missing external library steps from local caches before the
 challenge, without marking code-visible structural or bypass flaws unproven if
 caches are absent); unavailable source is unread coverage.

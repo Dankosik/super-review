@@ -117,20 +117,24 @@ lines in order:
 ## Consequence and confirmation
 
 State who or what pays the cost (transaction/connection pool, async executor,
-operators, maintainers adding the next handler or rule, or cross-service
-consistency) and count concrete sites where applicable (`N` queries inside one
-transaction, `K` handlers repeating auth checks, `2` diverging copies of a
-policy). Never invent milliseconds, traffic volumes, or hypothetical future
-requirements. Statically provable mechanism flaws (per-item queries inside an
-unbounded batch transaction, file-wide lint bypasses hiding blocking I/O,
-imperative auth checks across routes, diverging sibling rule copies, shallow
-pass-through layers) do not require production telemetry.
+metrics backend, operators, maintainers adding the next handler or rule, or
+cross-service consistency) and count concrete sites where applicable (`N`
+queries inside one transaction, `K` handlers repeating auth checks, `2`
+diverging copies of a policy). Never invent milliseconds, traffic volumes, or
+hypothetical future requirements. Statically provable mechanism flaws (per-item
+queries inside an unbounded batch transaction, unbounded fan-out, untimed
+outbound I/O, uncapped reads, high-cardinality metric labels, file-wide lint
+bypasses hiding blocking I/O, imperative auth checks, diverging sibling copies,
+or shallow pass-through layers) do not require production telemetry.
 
-When a claim's static flaw holds except for an unconfirmed operational or
-product fact (whether an upstream boundary caps input count, whether a legacy
-export must stay for external callers, whether a migration is intentionally
-staged, or whether a second implementation exists outside the repo), route it
-to **needs confirmation** with the exact question that settles it.
+When a claim's static flaw holds except for an unconfirmed operational,
+deployment, or product fact (whether an upstream gateway caps input count or
+request size, whether external YAML/Helm config sets client timeouts, which
+target runtime JDK runs virtual threads, whether a downstream endpoint is
+idempotent, whether a legacy export must stay for external callers, whether a
+migration is intentionally staged, or whether a second implementation exists
+outside the repo), route it to **needs confirmation** with the exact question
+that settles it.
 
 ## Sounder design and Deletion Test
 
@@ -143,16 +147,18 @@ guardrail bypasses, single-use dependencies, or diverging rule copies disappear
 unapproved dependencies, or new external services.
 
 Verify what the sounder design preserves: observable results, error semantics,
-transaction and rollback boundaries, cancellation/shutdown cleanup, concurrency
+transaction and rollback boundaries, in-flight rolling-deploy (`D -> H`) state
+and tolerant-reader compatibility, cancellation/shutdown cleanup, concurrency
 bounds, and public API compatibility.
 
-- **Finding**: builds on the existing stack, passes the Deletion Test, keeps
-  public API and observable contracts, and respects documented ADRs and
-  independent domain boundaries.
+- **Finding**: builds on the existing stack (including reusing an existing
+  outbox or shared module already in the repo), passes the Deletion Test, keeps
+  public API, rolling-deploy (`D -> H`), and observable contracts, and respects
+  documented ADRs and independent domain boundaries.
 - **Tradeoff**: valid and passes the Deletion Test, but carries a real cost the
-  team must weigh (breaking a public API or wire contract, adding a dependency
-  or enabling a heavy feature, large cross-service migration blast radius, or
-  altering observable failure or latency semantics). Name both sides clearly.
+  team must weigh (breaking a public API or wire contract, adding a dependency,
+  heavy feature, or new outbox table and relay worker for a critical dual-write,
+  broad cross-service migration, or altering failure/latency semantics).
 - **Disputed**: a confirmed design cost (outside `Not a finding`) backed by a
   prior documented ADR or architecture decision whose stated reason holds on
   this codebase and explicitly accepts that cost. A self-ratifying comment
@@ -164,7 +170,8 @@ public SDK boundary or migrating an external contract), split any cheap
 internal behavior-keeping improvement (such as unifying internal callers or
 removing a file-wide lint allow) into its own finding beside the tradeoff.
 
-A proposed design that fails the Deletion Test, adds net ceremony, merges
-independent domains that evolve separately, violates a valid ADR-protected
-seam, adds unapproved infrastructure, or fails to build on the pinned stack is
-rejected.
+A proposed design that fails the Deletion Test, adds net ceremony, breaks
+rolling-deploy (`D -> H`) tolerant-reader compatibility, merges independent
+domains that evolve separately, violates a valid ADR-protected seam, adds
+unapproved infrastructure (such as a new broker or CDC pipeline), or fails to
+build on the pinned stack is rejected.

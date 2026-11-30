@@ -14,40 +14,37 @@ or architectural seams.
 ## Verify in source
 
 The version in use is what `Cargo.lock` resolves, never `Cargo.toml` ranges or
-memory. Inspect dependency source already on disk (`vendor/` or
-`~/.cargo/registry/src`) and installed standard library source (`rust-src` under
-`~/.rustup/toolchains/*/lib/rustlib/src/rust/library` or `rust-docs`).
-
-Verify both sides in source: what the current mechanism and workspace manifests
-actually do, and whether the proposed stack primitive or refactor builds on the
-crate's `edition`, `rust-version`, enabled features, and `#![no_std]` or target
-constraints. Do not download crates or run Cargo. When needed dependency source
-is absent on disk, mark only that step as `unproven`, without marking
-code-visible structural, bypass, or drift flaws unproven for absent caches.
+memory. Inspect on-disk dependency source (`vendor/`, `~/.cargo/registry/src`)
+and `rust-src` (`~/.rustup/toolchains/*/lib/rustlib/src/rust/library`). Verify
+both current behavior and that the sounder design builds on the crate's
+`edition`, `rust-version`, enabled features, and `#![no_std]` constraints
+without downloads or builds. Mark only absent dependency internals `unproven`,
+never code-visible structural, bypass, or drift flaws.
 
 ## Questions to settle before claiming
 
-- **Async executors and blocking I/O**: does async code call blocking disk,
-  compression, or subprocess APIs directly on an async executor, or hide them
-  behind crate/file-wide `#![allow(...)]` disables? Before proposing an offload,
-  verify the runtime flavor (`multi_thread` vs `current_thread`) and existing
-  async/blocking primitives in `Cargo.lock`.
-- **Transactional batching and connection scope**: does a handler or worker loop
-  per item inside one transaction where set-based batching works on the locked
-  driver, or hold a database transaction open across outbound HTTP or subprocess
-  calls?
-- **Framework pipelines and workspace dependencies**: do routes repeat manual
-  auth, tenant, or body checks instead of using the connected web framework's
-  extractors or middleware layers? Does a crate in `[dependencies]` serve only a
-  single trivial call site where standard Rust suffices?
-- **Boundary invariants and secret types**: do raw strings or loose structs
-  carry unvalidated invariants or secrets past parse/request boundaries where a
-  validated newtype, closed enum, or secret-redacting wrapper in the lockfile
-  enforces them once?
-- **Trait seams and cross-crate SSOT**: is a single-impl trait protecting a
-  documented ADR boundary or non-deterministic effect (such as a `Clock`), or
-  was it added only for test mocks? Do sibling workspace crates duplicate and
-  drift on shared domain rules or sandboxes?
+- **Async executors, lock holds, and blocking I/O**: does async code invoke
+  blocking disk, compression, or subprocess APIs directly (especially behind
+  `#![allow(...)]` disables), or hold `tokio::sync::Mutex`, a DB transaction,
+  or a non-`Send` `std::sync::MutexGuard` (on `current_thread` futures) across
+  an external I/O `.await`? Verify enabled features and runtime flavor in
+  `Cargo.toml` and runtime setup first.
+- **Unbounded fan-out and unstructured concurrency**: do handlers or loops
+  spawn unbounded concurrent tasks over dynamic inputs without a semaphore or
+  bounded stream, or detach `tokio::spawn` background workers without
+  cancellation tokens and shutdown drain semantics?
+- **Transactional batching and workspace dependencies**: do handlers loop per
+  item inside one transaction where set-based batching works on the locked
+  driver, repeat manual auth/body checks instead of framework extractors, or
+  keep single-consumer crates, proc-macros, or catch-all feature flags?
+- **Boundary invariants, workflow states, and secrets**: do raw strings, loose
+  boolean/`Option` cross-module workflow flag bags, or plain secret fields cross
+  boundaries where a validated newtype, closed enum, or secret-redacting
+  wrapper in `Cargo.lock` enforces them once?
+- **Trait seams and cross-crate SSOT**: does a single-impl trait (including
+  boxed async traits) fail the Deletion Test without an ADR or external seam,
+  or do sibling workspace crates duplicate and drift on shared policies, config
+  loaders, or sandboxes?
 
 ## Rust boundaries
 
@@ -60,9 +57,11 @@ code-visible structural, bypass, or drift flaws unproven for absent caches.
 
 ## Not a finding in Rust
 
-Lint style preferences with no architectural hazard. Narrow traits explicitly
-backed by a valid ADR (such as an isolated search or storage port) or testing a
-non-deterministic effect (`Clock`, RNG, external client). Runtime-only startup
-config guards verifying environment or files at boot. Thin `From`/`TryFrom`
-wire-to-domain adapters, or keeping plain pass-through fields un-newtyped when
-they carry no invariant.
+Simple synchronous `Arc<Mutex<T>>` with no `.await` or blocking I/O under lock
+(do not propose replacing it with actor tasks, channels, or lock-free code).
+Boxed async traits (`#[async_trait]` or pinned futures) on multi-impl or
+ADR-protected traits when `dyn Trait`, MSRV, or `+ Send` bounds for generic
+spawning require them. Narrow ADR-backed ports or non-deterministic test seams
+(`Clock`, RNG, external clients), runtime-only startup guards, read-only
+`LazyLock` tables, lint style preferences without an architectural hazard, thin
+`From`/`TryFrom` wire adapters, and plain pass-through fields left un-newtyped.

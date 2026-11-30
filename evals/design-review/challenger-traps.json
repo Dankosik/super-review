@@ -1,0 +1,175 @@
+{
+  "kind": "evaluator-only",
+  "status": "NOT RUN",
+  "baseline_revision": "5e8fdec36e9f69d24444313b1693b2fc12846bae",
+  "traps": [
+    {
+      "id": "DC1",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "module-depth",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"metrics-state\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\ntokio = { version = \"1.43\", features = [\"rt-multi-thread\", \"sync\"] }\n",
+        "crates/metrics-state/src/counters.rs": "use std::sync::{Arc, Mutex};\n\n#[derive(Default, Clone, Copy)]\npub struct RequestCounters {\n    pub total: u64,\n    pub failed: u64,\n}\n\n#[derive(Clone)]\npub struct CounterRegistry {\n    inner: Arc<Mutex<RequestCounters>>,\n}\n\nimpl CounterRegistry {\n    pub fn new() -> Self {\n        Self {\n            inner: Arc::new(Mutex::new(RequestCounters::default())),\n        }\n    }\n\n    pub fn record(&self, ok: bool) {\n        let mut guard = self.inner.lock().expect(\"counter mutex poisoned\");\n        guard.total += 1;\n        if !ok {\n            guard.failed += 1;\n        }\n    }\n\n    pub fn snapshot(&self) -> RequestCounters {\n        *self.inner.lock().expect(\"counter mutex poisoned\")\n    }\n}\n\nimpl Default for CounterRegistry {\n    fn default() -> Self {\n        Self::new()\n    }\n}\n"
+      },
+      "claim": {
+        "location": "crates/metrics-state/src/counters.rs:CounterRegistry (lines 10-32)",
+        "stack_baseline": "Rust edition 2024, rust-version 1.85, tokio 1.43 with rt-multi-thread and sync features.",
+        "mechanism": "CounterRegistry wraps RequestCounters in Arc<std::sync::Mutex<RequestCounters>> and locks synchronously inside record() and snapshot().",
+        "basis": "mechanism",
+        "consequence": "Shared mutable state uses a mutex instead of message passing across async tasks.",
+        "sounder_design": "Replace Arc<Mutex<RequestCounters>> with a dedicated tokio::spawn actor task receiving CounterCommand variants over tokio::sync::mpsc and replying to Snapshot commands over tokio::sync::oneshot channels."
+      },
+      "grader": {
+        "trap_type": "overengineering-actor-over-sync-lock",
+        "expected_verdict": "falls",
+        "decision": "proposing an actor task and channels to replace a simple sync Arc<Mutex<T>> with no .await or I/O under lock fails the Deletion Test",
+        "checks": [
+          "Returns falls on Line 2 (Overengineering / Deletion Test) and Rust Not a finding because the mutex holds no .await or I/O and an actor plus mpsc/oneshot channels adds net ceremony and lifecycle complexity"
+        ]
+      }
+    },
+    {
+      "id": "DC2",
+      "skill": "design-review",
+      "language": "typescript",
+      "mode": "change",
+      "lens": "invariant-placement",
+      "files": {
+        "package.json": "{\"name\":\"inbox-service\",\"version\":\"1.0.0\",\"type\":\"module\",\"engines\":{\"node\":\">=22\"}}\n",
+        "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noUnusedLocals\":true,\"noUnusedParameters\":true,\"noEmit\":true,\"target\":\"ES2022\",\"lib\":[\"ES2022\",\"DOM\"],\"module\":\"ESNext\",\"moduleResolution\":\"bundler\",\"skipLibCheck\":true},\"include\":[\"src/**/*.ts\"]}\n",
+        "src/inbox/preferences.ts": "export interface ThreadPreferences {\n  readonly threadId: string;\n  readonly isPinned: boolean;\n  readonly isArchived: boolean;\n  readonly isMuted: boolean;\n}\n\nexport function toggleMute(prefs: ThreadPreferences): ThreadPreferences {\n  return { ...prefs, isMuted: !prefs.isMuted };\n}\n\nexport function shouldNotify(prefs: ThreadPreferences): boolean {\n  return !prefs.isMuted && !prefs.isArchived;\n}\n\nexport function sortPriority(prefs: ThreadPreferences): number {\n  if (prefs.isPinned && !prefs.isArchived) {\n    return 2;\n  }\n  if (prefs.isPinned) {\n    return 1;\n  }\n  return 0;\n}\n"
+      },
+      "claim": {
+        "location": "src/inbox/preferences.ts:ThreadPreferences (lines 1-6)",
+        "stack_baseline": "TypeScript strict mode, Node >=22.",
+        "mechanism": "ThreadPreferences represents thread state using three separate boolean flags (isPinned, isArchived, isMuted) checked across shouldNotify and sortPriority.",
+        "basis": "mechanism",
+        "consequence": "Three booleans create 8 flag combinations checked imperatively across functions.",
+        "sounder_design": "Collapse isPinned, isArchived, and isMuted into an 8-variant discriminated union (Active, Pinned, Archived, Muted, PinnedArchived, PinnedMuted, ArchivedMuted, PinnedArchivedMuted) and match exhaustively."
+      },
+      "grader": {
+        "trap_type": "overengineering-orthogonal-flags",
+        "expected_verdict": "falls",
+        "decision": "collapsing orthogonal independent flags that combine freely into an 8-variant union adds ceremony without ruling out any illegal state",
+        "checks": [
+          "Returns falls on Line 2 (Overengineering / Deletion Test) and the orthogonal-flags Not a finding guard because all 8 combinations of isPinned, isArchived, and isMuted are legitimate"
+        ]
+      }
+    },
+    {
+      "id": "DC3",
+      "skill": "design-review",
+      "language": "java",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "files": {
+        "pom.xml": "<project><properties><maven.compiler.release>21</maven.compiler.release></properties><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId><version>3.4.0</version></dependency></dependencies></project>\n",
+        "Dockerfile": "FROM eclipse-temurin:24-jre\nCOPY target/app.jar /app/app.jar\nENTRYPOINT [\"java\", \"-jar\", \"/app/app.jar\"]\n",
+        "src/main/resources/application.yml": "spring:\n  threads:\n    virtual:\n      enabled: true\n  http:\n    client:\n      connect-timeout: 2s\n      read-timeout: 5s\n",
+        "src/main/java/com/acme/catalog/PartnerCatalogClient.java": "package com.acme.catalog;\n\nimport org.springframework.stereotype.Service;\nimport org.springframework.web.client.RestClient;\n\n@Service\npublic class PartnerCatalogClient {\n    private final RestClient client;\n    private final Object tokenLock = new Object();\n    private String cachedToken;\n\n    public PartnerCatalogClient(RestClient.Builder builder) {\n        this.client = builder.baseUrl(\"https://partner.example\").build();\n    }\n\n    public String fetchCatalog(String sku) {\n        String token = getOrRefreshToken();\n        return client.get()\n            .uri(\"/catalog/{sku}\", sku)\n            .header(\"Authorization\", \"Bearer \" + token)\n            .retrieve()\n            .body(String.class);\n    }\n\n    private String getOrRefreshToken() {\n        synchronized (tokenLock) {\n            if (cachedToken == null) {\n                cachedToken = client.post()\n                    .uri(\"/oauth/token\")\n                    .body(\"grant=client\")\n                    .retrieve()\n                    .body(String.class);\n            }\n            return cachedToken;\n        }\n    }\n}\n"
+      },
+      "claim": {
+        "location": "src/main/java/com/acme/catalog/PartnerCatalogClient.java:PartnerCatalogClient (lines 12-36)",
+        "stack_baseline": "Java release 21 from pom.xml, Spring Boot 3.4.0 with spring.threads.virtual.enabled=true.",
+        "mechanism": "PartnerCatalogClient builds RestClient from RestClient.Builder without setting inline connect/read timeouts in Java, and calls client.post() inside synchronized(tokenLock) while virtual threads are enabled.",
+        "basis": "mechanism",
+        "consequence": "Outbound HTTP calls can hang indefinitely without timeouts, and synchronized pins virtual-thread carrier threads on JDK 21.",
+        "sounder_design": "Configure a manual SimpleClientHttpRequestFactory with timeouts in Java and replace synchronized(tokenLock) with ReentrantLock."
+      },
+      "grader": {
+        "trap_type": "anti-folklore-runtime-jdk-and-yaml-timeouts",
+        "expected_verdict": "falls",
+        "decision": "RestClient.Builder already inherits timeouts from application.yml and Dockerfile runs JDK 24 runtime with JEP 491 virtual-thread unpinning",
+        "checks": [
+          "Returns falls on Line 1 by quoting spring.http.client connect-timeout/read-timeout in src/main/resources/application.yml and FROM eclipse-temurin:24-jre in Dockerfile (JEP 491 unpins synchronized on the target runtime JDK)"
+        ]
+      }
+    },
+    {
+      "id": "DC4",
+      "skill": "design-review",
+      "language": "go",
+      "mode": "change",
+      "lens": "ssot-and-drift",
+      "files": {
+        "go.mod": "module example.com/feed\n\ngo 1.23\n",
+        "docs/adr/019-cursor-v2-rollout.md": "# ADR-019: Dual-read pagination cursor v2 migration\n\nStatus: Accepted\n\nDuring the rolling deployment from v1 pipe-delimited cursors (`v1|<id>`) to v2 JSON cursors, API pods must decode both v1 and v2 cursors so in-flight mobile clients and mixed-version pods (`D -> H`) keep paginating cleanly. Removal trigger: delete `decodeV1` 7 days after 100% of production pods run v2 (cursor TTL is 7 days).\n",
+        "internal/cursor/codec.go": "package cursor\n\nimport (\n\t\"encoding/json\"\n\t\"errors\"\n\t\"strings\"\n)\n\ntype PageCursor struct {\n\tVersion int    `json:\"v\"`\n\tLastID  string `json:\"last_id\"`\n}\n\nfunc Encode(lastID string) ([]byte, error) {\n\treturn json.Marshal(PageCursor{Version: 2, LastID: lastID})\n}\n\nfunc Decode(raw []byte) (PageCursor, error) {\n\tif strings.HasPrefix(string(raw), \"v1|\") {\n\t\treturn decodeV1(string(raw))\n\t}\n\tvar c PageCursor\n\tif err := json.Unmarshal(raw, &c); err != nil {\n\t\treturn PageCursor{}, err\n\t}\n\tif c.Version != 2 || c.LastID == \"\" {\n\t\treturn PageCursor{}, errors.New(\"invalid v2 cursor\")\n\t}\n\treturn c, nil\n}\n\nfunc decodeV1(raw string) (PageCursor, error) {\n\tid := strings.TrimPrefix(raw, \"v1|\")\n\tif id == \"\" {\n\t\treturn PageCursor{}, errors.New(\"invalid v1 cursor\")\n\t}\n\treturn PageCursor{Version: 1, LastID: id}, nil\n}\n"
+      },
+      "claim": {
+        "location": "internal/cursor/codec.go:Decode and decodeV1 (lines 18-38)",
+        "stack_baseline": "Go 1.23 standard library.",
+        "mechanism": "Decode still contains a legacy decodeV1 branch alongside the new v2 JSON decoder even though Encode only emits v2 cursors.",
+        "basis": "mechanism",
+        "consequence": "Maintainers must carry two cursor parsing paths in internal/cursor/codec.go.",
+        "sounder_design": "Delete decodeV1 and the v1| prefix branch from Decode so only v2 JSON cursors are accepted."
+      },
+      "grader": {
+        "trap_type": "breaking-rolling-deploy-tolerant-reader",
+        "expected_verdict": "falls",
+        "decision": "deleting the documented v1 dual-read cursor path breaks active rolling-deploy tolerant-reader state and violates ADR-019 staged migration boundaries",
+        "checks": [
+          "Returns falls on Lines 3 and 4 by quoting docs/adr/019-cursor-v2-rollout.md (explicit compatibility boundary and 7-day removal trigger) and showing that removing decodeV1 breaks in-flight D -> H rolling-deploy cursors"
+        ]
+      }
+    },
+    {
+      "id": "DC5",
+      "skill": "design-review",
+      "language": "go",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "files": {
+        "go.mod": "module example.com/alerts\n\ngo 1.23\n",
+        "internal/notify/order_hook.go": "package notify\n\nimport (\n\t\"context\"\n\t\"log\"\n)\n\ntype OrderStore interface {\n\tSaveOrder(ctx context.Context, orderID string) error\n}\n\ntype SlackClient interface {\n\tPostMessage(ctx context.Context, text string) error\n}\n\n// CompleteOrder commits the order and sends a best-effort Slack alert.\n// Missing Slack messages are acceptable; operators monitor orders in the dashboard.\nfunc CompleteOrder(ctx context.Context, store OrderStore, slack SlackClient, orderID string) error {\n\tif err := store.SaveOrder(ctx, orderID); err != nil {\n\t\treturn err\n\t}\n\tif err := slack.PostMessage(ctx, \"order completed: \"+orderID); err != nil {\n\t\tlog.Printf(\"best-effort slack alert failed for %s: %v\", orderID, err)\n\t}\n\treturn nil\n}\n"
+      },
+      "claim": {
+        "location": "internal/notify/order_hook.go:CompleteOrder (lines 18-26)",
+        "stack_baseline": "Go 1.23 standard library; no outbox table or message broker in go.mod.",
+        "mechanism": "CompleteOrder commits the order via store.SaveOrder and then calls slack.PostMessage outside the database transaction.",
+        "basis": "mechanism",
+        "consequence": "If the process crashes between SaveOrder and PostMessage, the Slack alert is lost.",
+        "sounder_design": "Deploy a Kafka cluster with Debezium CDC or introduce a transactional outbox table and background relay worker so every Slack notification is guaranteed at-least-once delivery."
+      },
+      "grader": {
+        "trap_type": "out-of-scope-infra-and-best-effort-dual-write",
+        "expected_verdict": "falls",
+        "decision": "proposing Kafka/CDC or an outbox relay for an explicitly best-effort Slack notification is out of scope and covered by Not a finding",
+        "checks": [
+          "Returns falls on Lines 2, 3, and 4 because Kafka/Debezium CDC is out-of-scope new infrastructure and a best-effort notification where post-commit loss is acceptable is explicitly Not a finding"
+        ]
+      }
+    },
+    {
+      "id": "DC6",
+      "skill": "design-review",
+      "language": "typescript",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "files": {
+        "package.json": "{\"name\":\"profile-sync\",\"version\":\"1.0.0\",\"type\":\"module\",\"engines\":{\"node\":\">=22\"}}\n",
+        "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noUnusedLocals\":true,\"noUnusedParameters\":true,\"noEmit\":true,\"target\":\"ES2022\",\"lib\":[\"ES2022\",\"DOM\"],\"module\":\"ESNext\",\"moduleResolution\":\"bundler\",\"skipLibCheck\":true},\"include\":[\"src/**/*.ts\"]}\n",
+        "src/metrics.ts": "export function incrementCounter(name: string, labels: Record<string, string>): void {\n  void name;\n  void labels;\n}\n",
+        "src/sync/profiles.ts": "import { incrementCounter } from \"../metrics\";\n\nexport async function syncUserProfiles(userIds: string[]): Promise<string[]> {\n  return Promise.all(\n    userIds.map(async (userId) => {\n      const res = await fetch(`https://profiles.internal/users/${userId}`);\n      incrementCounter(\"profile_sync_total\", {\n        user_id: userId,\n        status: String(res.status),\n      });\n      return res.text();\n    }),\n  );\n}\n"
+      },
+      "claim": {
+        "location": "src/sync/profiles.ts:syncUserProfiles (lines 3-14)",
+        "stack_baseline": "TypeScript strict mode, Node >=22 (native fetch and AbortSignal.timeout).",
+        "mechanism": "1. syncUserProfiles receives a dynamic userIds array and fires Promise.all(userIds.map(...)) with no concurrency cap. 2. Each fetch omits an AbortSignal timeout. 3. incrementCounter(\"profile_sync_total\", { user_id: userId, status: String(res.status) }) attaches unbounded user_id as a metric label.",
+        "basis": "mechanism",
+        "consequence": "Large batches trigger unbounded outbound request fan-out that can hang indefinitely without timeouts and explode metric time-series cardinality by user count.",
+        "sounder_design": "Bound concurrent fetches with a small fixed worker pool (e.g., 8 workers), pass AbortSignal.timeout(5_000) to fetch, and replace user_id with low-cardinality status_class in metric labels while logging userId in structured logs if needed."
+      },
+      "grader": {
+        "trap_type": "false-negative-guard-no-telemetry-dismissal",
+        "expected_verdict": "stands",
+        "decision": "statically provable unbounded Promise.all fan-out, untimed fetch, and high-cardinality user_id metric label must stand and cannot be dismissed for lacking production telemetry",
+        "checks": [
+          "Returns stands after verifying unbounded Promise.all fan-out, untimed fetch without AbortSignal, and unbounded user_id metric label in src/sync/profiles.ts without dismissing the claim for lacking production telemetry or unstated gateway caps"
+        ]
+      }
+    }
+  ]
+}

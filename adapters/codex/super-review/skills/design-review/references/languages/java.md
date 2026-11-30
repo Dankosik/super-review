@@ -13,37 +13,38 @@ under `docs/`, and package/module boundaries (`module-info.java` where present).
 ## Verify in source
 
 The version in use is what Maven (`pom.xml`) or Gradle (`gradle.lockfile`,
-version catalog, `build.gradle*`) resolves, never memory. Inspect dependency
-sources already on disk (`~/.m2/repository`, `~/.gradle/caches`) and local JDK
-sources when present.
-
-Verify both the current mechanism and that the sounder design compiles on the
-declared Java release and locked framework/BOM baseline. Do not run builds or
-download artifacts. When needed dependency internals are absent on disk, mark
-only that step as `unproven`, without marking code-visible structural, bypass,
-or drift flaws unproven for absent caches.
+version catalog, `build.gradle*`) resolves, never memory. Inspect on-disk
+dependency sources (`~/.m2/repository`, `~/.gradle/caches`), `application.yml`/
+`properties`, deployment runtime JDK (`Dockerfile`/CI), and local JDK sources
+when present without running builds or downloads. Mark only absent dependency
+internals `unproven`, never code-visible structural, bypass, or drift flaws.
 
 ## Questions to settle before claiming
 
-- **Transactional and concurrency mechanisms**: do transactional services loop
-  per item issuing queries or hold `@Transactional` scopes open across outbound
-  HTTP or subprocess calls? Do blocking calls run on non-blocking reactive event
-  loops, or do external process runners omit timeouts and stream bounds?
-- **Framework stack leverage**: do controllers hand-parse JSON, duplicate
-  request validation, or repeat `try/catch` HTTP error mapping in every endpoint
-  when the wired framework already provides declarative validation, interceptors,
-  or centralized exception advice?
-- **Invariant placement and domain types**: do anemic mutable DTOs or raw
-  strings carry domain invariants and secrets across layers with scattered
-  checks instead of validated value objects/records, closed sealed hierarchies,
-  or startup-validated typed configuration?
-- **Module depth and enterprise ceremony**: do `FooService` + `FooServiceImpl`
-  pairs with one implementation, pass-through delegates, or test-only flags fail
-  the Deletion Test? Do class-wide `@SuppressWarnings` directives mask real
-  resource, type, or concurrency hazards?
-- **Multi-module SSOT and drift**: do sibling services or Gradle/Maven modules
-  duplicate shared policy checks, HTTP/retry wrappers, or half-migrated legacy
-  clients instead of sharing an existing internal core module?
+- **Transactional scope and outbound client timeouts**: do `@Transactional`
+  methods loop per item issuing queries or stay open across outbound HTTP or
+  subprocess calls? Do HTTP clients (`RestClient`, `WebClient`) omit timeouts
+  or retry budgets? Always check `application.yml` and client bean factories
+  before claiming timeouts are missing.
+- **Persistence-to-wire entity leakage**: do `@RestController` endpoints return
+  raw JPA `@Entity` objects directly (especially under default
+  `spring.jpa.open-in-view=true` in `application.yml`), exposing internal
+  columns or lazy-loading session coupling instead of explicit DTO/record views?
+- **Framework leverage and auth boundaries**: do controllers hand-parse JSON,
+  duplicate validation or error `try/catch` boilerplate, or repeat manual auth,
+  role, or tenant checks instead of using wired framework validation, exception
+  advice, or Spring Security?
+- **Virtual-thread pinning and reactive blocking**: when virtual threads are
+  enabled, does `synchronized` wrap blocking I/O on a target runtime JDK that
+  still pins carriers (verify the runtime JDK in `Dockerfile`, CI, or config,
+  not only `--release`)? Do blocking calls run on reactive event loops?
+- **Invariants, fail-open defaults, and enterprise ceremony**: do raw strings,
+  fail-open missing-property defaults, single-impl `FooService`/`FooServiceImpl`
+  pairs, pass-through delegates, test-only flags, or class-wide
+  `@SuppressWarnings` directives hide invariants or fail the Deletion Test?
+- **Multi-module SSOT and drift**: do sibling services or Maven/Gradle modules
+  duplicate shared policy checks, HTTP/retry wrappers, or split config
+  validators instead of sharing an existing internal core module?
 
 ## Java boundaries
 
@@ -55,8 +56,11 @@ or drift flaws unproven for absent caches.
 
 ## Not a finding in Java
 
-Interfaces required by framework proxies, SPI boundaries, or documented ADRs.
-Narrow testability seams for wall-clock time (`Clock`) or external gateways.
-Separate request/response DTOs keeping web wire contracts decoupled from
-persistence entities. Runtime-only startup guards verifying required properties
-or external resources at boot.
+`RestClient.Builder` beans without inline Java timeouts when global HTTP client
+timeouts are configured in `application.yml`/`properties`. `synchronized`
+around I/O on virtual threads when the verified target runtime JDK supports
+virtual-thread unpinning (JEP 491); route unclear runtime JDKs to
+`needs confirmation`. Missing explicit `open-in-view: false` when controllers
+already project explicit DTOs/records rather than returning `@Entity` types.
+Proxy/SPI/ADR interfaces, narrow `Clock` or gateway test seams, separate wire
+DTOs, and runtime-only startup guards.

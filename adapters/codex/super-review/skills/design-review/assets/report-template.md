@@ -66,8 +66,9 @@ its explicitly accepted cost. Report both sides without prescribing the choice.
 
 Candidates whose static mechanism flaw held except for an unconfirmed context
 fact (external consumer contract, intentional staged migration, upstream input
-bound, or planned second implementation). One line each: location, mechanism,
-and the exact question or fact that settles it.
+bound, target runtime JDK, external YAML/Helm limits, downstream idempotency,
+or planned second implementation). One line each: location, mechanism, and the
+exact question or fact that settles it.
 
 ## Outside the scope
 

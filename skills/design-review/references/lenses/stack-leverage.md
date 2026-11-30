@@ -25,10 +25,11 @@ library source, request pipelines, and handwritten utility modules.
   connection pooling, graceful-shutdown plumbing, structured batching, URL
   joining, or secret redaction when an already-connected crate or package in
   the lockfile provides the exact primitive.
-- **Single-consumer and dead dependencies**: third-party packages or crates
-  pulled into workspace or package manifests for a single trivial derive,
-  small macro, or ten-line helper that native language features replace
-  cleanly, or orphaned dependencies with zero live imports.
+- **Single-consumer and dead dependencies**: third-party packages, crates, or
+  proc-macro/codegen wrappers pulled into manifests for one trivial call site
+  or small helper that native language features replace cleanly, or orphaned
+  dependencies with zero live imports (verify workspace-wide consumer counts in
+  manifests or the dependency index before claiming single-consumer status).
 - **Heavy feature bloat**: broad default or catch-all feature flags enabled
   in manifests when only one narrow sub-feature is imported, pulling in unused
   runtimes, codecs, or transitive graphs (`tradeoff` when removal requires
