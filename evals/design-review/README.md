@@ -112,10 +112,33 @@ six decision outcomes (`finding`, `finding+tradeoff`, `tradeoff`, `disputed`,
   casts + manual validation/error boilerplate bypassing installed `zod` +
   single-consumer `tiny-url-join` helper package vs `zod` boundary schema
   parsing + centralized error boundary + native `URL`.
+- `DR43` / `DR44` (`mechanism-design`, `rust`, `change`): outbox dispatcher
+  holding open `sqlx` transaction across async `publish` vs properly split
+  claim-publish-mark pipeline containing only a localized one-line off-by-one
+  retry bug (`retain` as out-of-scope localized defect).
+- `DR45` / `DR46` (`invariant-placement`, `rust`, `change`): plain `String`
+  secret threaded across four handlers with repeated format checks vs properly
+  redacting `ApiSecret` newtype with one single-site `expose()` logging mistake
+  under `CODING-STANDARDS.md` (`retain` as out-of-scope compliance defect).
+- `DR47` / `DR48` (`stack-leverage`, `rust`, `subsystem-audit`): two sibling
+  workspace crates hand-rolling diverging manual backoff loops while `backon`
+  is locked in workspace `Cargo.toml` vs both crates delegating to `backon`.
+- `DR49` / `DR50` (`module-depth`, `rust`, `subsystem-audit`): repo-disallowed
+  mock-only `Clock` trait + fail-open `UnavailableSigner` stub in `OrderService`
+  vs concrete `SystemTime`, concrete `HmacSigner`, and intentional `NoopMetrics`
+  observability Null Object.
+- `DR51` / `DR52` (`invariant-placement`, `rust`, `subsystem-audit`): raw
+  `org_id` tightened to `OrgId` in an unpublished workspace crate
+  (`publish = false`, two in-repo callers -> `finding`) vs identical change in
+  a published external SDK crate (`publish = true` -> `tradeoff`).
+- `DR53` / `DR54` (`module-depth`, `rust`, `subsystem-audit`): monolithic
+  multi-domain `process_order` god-function tangling parse, auth, pricing,
+  formatting, and persistence vs cohesive single-domain `tokenizer::tokenize`
+  parser hiding one focused mechanism behind a narrow public API.
 
 ## Challenger traps (`challenger-traps.json`)
 
-Six standalone adversarial packets (`DC1`..`DC6`) test `design-challenger`
+Nine standalone adversarial packets (`DC1`..`DC9`) test `design-challenger`
 calibration directly without reader reasoning:
 
 - `DC1` (`rust`, `falls`): rejects proposing an actor task + channels over a
@@ -132,10 +155,19 @@ calibration directly without reader reasoning:
   statically provable unbounded `Promise.all` fan-out, untimed `fetch`, and
   high-cardinality `user_id` metric labels cannot be dismissed for lacking
   production telemetry.
+- `DC7` (`rust`, `falls`): rejects an SSE chunk-boundary framing bug inside an
+  otherwise properly bounded streaming client as an out-of-scope localized
+  runtime defect.
+- `DC8` (`rust`, `falls`): rejects a trivial 10-line `BufReader` / buffer-size
+  micro-swap failing the Deletion Test.
+- `DC9` (`rust`, `stands`): false-negative guard confirming that removing a
+  repo-disallowed `Clock` trait and fail-open `UnavailableKms` stub in an
+  unpublished workspace crate (`publish = false`) must stand (neither `falls`
+  on blanket seam guards nor `tradeoff` on internal workspace `pub`).
 
 ## Isolation protocol
 
-- `inputs.json` contains neutral single-case packets (`DR01`..`DR42`) with
+- `inputs.json` contains neutral single-case packets (`DR01`..`DR54`) with
   pinned source files, manifests, and ADRs. Supply at most one input object per
   fresh agent run together with the canonical `design-review` contract,
   assigned lens, matching language context, and finding template.

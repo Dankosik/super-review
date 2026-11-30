@@ -21,10 +21,11 @@ library source, request pipelines, and handwritten utility modules.
   parsing headers, cookies, auth claims, query parameters, JSON bodies, or
   mapping errors across every handler instead of using the connected web
   framework's typed extractors, middleware, or centralized error handler.
-- **Re-implementing locked library primitives**: handwritten retry backoff,
-  connection pooling, graceful-shutdown plumbing, structured batching, URL
-  joining, or secret redaction when an already-connected crate or package in
-  the lockfile provides the exact primitive.
+- **Re-implementing locked library or workspace primitives**: handwritten
+  retry/backoff loops, durable job or outbox leasing, connection pooling,
+  graceful-shutdown plumbing, structured batching, URL joining, or auth
+  verifiers when a locked dependency or shared workspace crate already provides
+  the mechanism.
 - **Single-consumer and dead dependencies**: third-party packages, crates, or
   proc-macro/codegen wrappers pulled into manifests for one trivial call site
   or small helper that native language features replace cleanly, or orphaned
@@ -40,6 +41,9 @@ library source, request pipelines, and handwritten utility modules.
 
 ## Not a finding
 
+- Trivial local micro-swaps (replacing 5 to 15 lines of clear standard-library
+  or local helper code with a marginally different buffer size or utility) that
+  delete no real boilerplate, sibling duplication, or dependency footprint.
 - A thin 10 to 30 line adapter isolating a volatile vendor SDK or avoiding a
   heavy new dependency for one small helper.
 - Deliberate standard-library code that is simpler and clearer than adding a

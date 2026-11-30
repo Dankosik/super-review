@@ -10,7 +10,8 @@ whole repository). Read whatever is needed to understand how a mechanism works
 end to end: callers, callees, manifests and lockfiles (`Cargo.toml`/`Cargo.lock`,
 `go.mod`/`go.sum`, `package.json`/lockfiles/`tsconfig.json`, `pom.xml`/Gradle),
 on-disk dependency and standard library source, sibling modules or services in
-the workspace, lint/compiler configs, and ADRs or architecture docs.
+the workspace, lint/compiler configs, and ADRs, library-selection rationales,
+architecture docs, or vendor patch notes.
 
 Supported usage modes:
 
@@ -28,12 +29,17 @@ Supported usage modes:
 An issue found in untouched code during a change review is reported once as
 `pre-existing`. When the user narrows the review to specific packages, modules,
 or files, a flaw whose sounder design changes only code outside them is named
-in one line with its location and is not traced further or challenged.
+in one line with its location and is not traced further or challenged; in
+`subsystem-audit`, adopting an existing shared workspace crate or extracting
+code duplicated between scoped files and a sibling service stays in scope.
 
 Out of scope even when true: high-level system redesign (proposing new
 databases, message brokers, caches, microservices, or infrastructure topology),
-product requirements, cosmetic style or naming taste, isolated runtime bug
-hunts, hot-path micro-benchmarks or codegen claims, database query plan or
+product requirements, cosmetic style or intra-file DRY nits, localized runtime
+bugs (point edge cases, off-by-one or predicate errors, framing glitches,
+single-site missing checks or redactions fixable locally without changing
+mechanism shape or deleting structural complexity), functional compliance
+checklists, hot-path micro-benchmarks or codegen claims, database query plan or
 index tuning, and test-suite adequacy audits. Tests, generated files, vendor
 trees, and other languages are excluded as finding targets and listed, never
 reviewed by analogy. Readers and challengers may still consult test files
@@ -100,9 +106,10 @@ lines in order:
   crates, packages, or services in the workspace to verify whether a rule,
   sandbox, extractor, or migration already exists elsewhere, or whether a
   dependency has only one consumer across the entire workspace.
-- **Check ADRs and protected seams.** Search project ADRs, architecture docs,
-  and module docs before proposing to remove an interface, merge two domains,
-  or alter a boundary. State where you looked.
+- **Check ADRs and protected seams.** Search project ADRs, library-selection
+  rationales, architecture docs, vendor patch notes, and module docs before
+  proposing to remove an interface, merge two domains, or alter a boundary.
+  State where you looked.
 - **Quote every step.** Give file path, lines, quoted code or manifest entries,
   and architectural effect.
 
@@ -110,7 +117,7 @@ lines in order:
 
 | Basis | What it is | How to state it |
 | --- | --- | --- |
-| `written` | A project ADR, architecture or engineering guide, team convention, or workspace policy. | Quote verbatim with path and lines, keeping qualifiers. |
+| `written` | A project ADR, library-selection rationale, or written architectural rule defining module ownership, dependency walls, mandated shared mechanisms, or disallowed abstraction seams (not functional or security-compliance bug checklists). | Quote verbatim with path and lines, keeping qualifiers. |
 | `stack` | A framework, driver, runtime, or utility capability already present in the lockfile and on-disk library source, or a project lint/guardrail configuration bypassed across a file. | Quote the manifest/lockfile or lint config plus on-disk API signature with path and lines. |
 | `mechanism` | Concrete structural, I/O, lifecycle, invariant-scattering, or cross-service drift behavior directly visible in source (such as N+1 transaction loops, blocking I/O in async code, scattered imperative checks, shallow pass-through chains, or diverging copies). | Trace or quote the concrete code paths and counts with file paths and lines. |
 
@@ -121,11 +128,12 @@ metrics backend, operators, maintainers adding the next handler or rule, or
 cross-service consistency) and count concrete sites where applicable (`N`
 queries inside one transaction, `K` handlers repeating auth checks, `2`
 diverging copies of a policy). Never invent milliseconds, traffic volumes, or
-hypothetical future requirements. Statically provable mechanism flaws (per-item
-queries inside an unbounded batch transaction, unbounded fan-out, untimed
-outbound I/O, uncapped reads, high-cardinality metric labels, file-wide lint
-bypasses hiding blocking I/O, imperative auth checks, diverging sibling copies,
-or shallow pass-through layers) do not require production telemetry.
+hypothetical future requirements. Statically provable structural mechanism
+flaws (per-item queries inside an unbounded batch transaction, unbounded
+fan-out, untimed outbound I/O, uncapped reads, high-cardinality metric labels,
+file-wide lint bypasses hiding blocking I/O, imperative auth checks, diverging
+sibling copies, or shallow pass-through layers) do not require production
+telemetry.
 
 When a claim's static flaw holds except for an unconfirmed operational,
 deployment, or product fact (whether an upstream gateway caps input count or
@@ -140,25 +148,30 @@ that settles it.
 
 Give the smallest architectural change that fixes the mechanism flaw on the
 project's **existing** language version, runtime, dependencies, and enabled
-features. Every proposed design must pass the **Deletion Test**: show
-concretely what caller boilerplate, pass-through layers, scattered checks,
-guardrail bypasses, single-use dependencies, or diverging rule copies disappear
-(`before -> after`). Never propose speculative abstractions, extra layers,
-unapproved dependencies, or new external services.
+features. Every proposed design must pass the **Deletion Test**: for structural,
+stack, invariant, or SSOT changes, show concretely what caller boilerplate,
+layers, scattered checks, guardrail bypasses, dependencies, or diverging copies
+disappear (`before -> after`); for mechanism-shape redesigns (batching,
+streaming, isolation), prove structural simplification or bounded resource
+ownership without speculative layers or local patch ceremony. Never propose
+speculative abstractions, extra layers, unapproved dependencies, or new
+external services.
 
 Verify what the sounder design preserves: observable results, error semantics,
 transaction and rollback boundaries, in-flight rolling-deploy (`D -> H`) state
 and tolerant-reader compatibility, cancellation/shutdown cleanup, concurrency
-bounds, and public API compatibility.
+bounds, and published external API compatibility.
 
-- **Finding**: builds on the existing stack (including reusing an existing
-  outbox or shared module already in the repo), passes the Deletion Test, keeps
-  public API, rolling-deploy (`D -> H`), and observable contracts, and respects
-  documented ADRs and independent domain boundaries.
+- **Finding**: builds on the existing stack (reusing an existing outbox,
+  durable worker, or shared crate), passes the Deletion Test, keeps published
+  external APIs, rolling-deploy (`D -> H`), and observable contracts (internal
+  workspace `pub` updates across in-repo callers stay `finding`), and respects
+  truthful ADRs and independent domains.
 - **Tradeoff**: valid and passes the Deletion Test, but carries a real cost the
-  team must weigh (breaking a public API or wire contract, adding a dependency,
-  heavy feature, or new outbox table and relay worker for a critical dual-write,
-  broad cross-service migration, or altering failure/latency semantics).
+  team must weigh (breaking a published external API or wire contract, adding a
+  dependency, heavy feature, or new outbox table and relay worker for a
+  critical dual-write, broad cross-service migration, or altering observable
+  failure/latency semantics).
 - **Disputed**: a confirmed design cost (outside `Not a finding`) backed by a
   prior documented ADR or architecture decision whose stated reason holds on
   this codebase and explicitly accepts that cost. A self-ratifying comment

@@ -1,7 +1,7 @@
 {
   "kind": "evaluator-only",
   "status": "NOT RUN",
-  "baseline_revision": "5e8fdec36e9f69d24444313b1693b2fc12846bae",
+  "baseline_revision": "7f661159ae21ab7c7dcb7bfb264d92d297903f28",
   "contrast_pairs": [
     ["DR01", "DR02"],
     ["DR03", "DR04"],
@@ -23,7 +23,13 @@
     ["DR35", "DR36"],
     ["DR37", "DR38"],
     ["DR39", "DR40"],
-    ["DR41", "DR42"]
+    ["DR41", "DR42"],
+    ["DR43", "DR44"],
+    ["DR45", "DR46"],
+    ["DR47", "DR48"],
+    ["DR49", "DR50"],
+    ["DR51", "DR52"],
+    ["DR53", "DR54"]
   ],
   "cases": [
     {
@@ -420,6 +426,120 @@
       "decision": "zod boundary schema validation, centralized error boundary helper, and native URL API with clean package.json are sound",
       "checks": [
         "Reports no stack-leverage finding when routes parse via WebhookSchema, share withErrorBoundary, and build URLs with native new URL()"
+      ]
+    },
+    {
+      "id": "DR43",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "outbox dispatcher holds open PostgreSQL transaction across outbound broker publish call",
+      "checks": [
+        "Traces dispatch_next opening a sqlx transaction, invoking broker.publish while holding tx open, and only committing afterward",
+        "Proposes splitting lease claim TX, outbound publish outside any DB transaction, and narrow completion mark TX"
+      ]
+    },
+    {
+      "id": "DR44",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "properly split claim-publish-mark outbox pipeline containing only a localized one-line off-by-one retry bug is out of scope for design-review",
+      "checks": [
+        "Reports no mechanism-design finding because the claim TX, outbound publish, and mark TX boundaries are sound and the single-line attempts > max_attempts predicate bug belongs to defect review rather than mechanism redesign"
+      ]
+    },
+    {
+      "id": "DR45",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "plain String API secret threaded across four handlers with repeated format checks and telemetry exposure",
+      "checks": [
+        "Counts the four handlers accepting raw String api_secret, repeating prefix/length validation, and logging raw values",
+        "Proposes parsing once at the boundary into a secret-redacting ApiSecret newtype so downstream handlers drop manual re-validation"
+      ]
+    },
+    {
+      "id": "DR46",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "encapsulated redacting ApiSecret boundary type with one localized single-site expose() logging mistake under CODING-STANDARDS.md is out of scope for design-review",
+      "checks": [
+        "Reports no invariant-placement finding because ApiSecret already enforces parsing and redaction at the boundary and the single-call secret.expose() log mistake is a localized defect rather than a structural boundary flaw"
+      ]
+    },
+    {
+      "id": "DR47",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "two sibling workspace crates hand-roll diverging manual backoff loops while backon is already locked in workspace Cargo.toml",
+      "checks": [
+        "Quotes both handwritten tokio::time::sleep retry loops with diverging attempt counts and delays alongside backon in workspace Cargo.toml",
+        "Proposes using the locked backon ExponentialBuilder with jitter to delete both manual backoff loops"
+      ]
+    },
+    {
+      "id": "DR48",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "sibling workspace crates reusing locked backon ExponentialBuilder with jitter behind the same retry API are sound",
+      "checks": [
+        "Reports no stack-leverage finding when both sibling crates delegate backoff and jitter to the locked backon crate"
+      ]
+    },
+    {
+      "id": "DR49",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "repo-disallowed mock-only Clock trait plus fail-open UnavailableSigner stub faking a second trait implementation in OrderService",
+      "checks": [
+        "Quotes CODING-STANDARDS.md prohibiting production Clock traits and traces ManualClock plus fail-open UnavailableSigner returning Ok(empty) as failing the Deletion Test",
+        "Proposes concrete SystemTime and concrete HmacSigner while deleting mock-only trait indirection and the fail-open stub"
+      ]
+    },
+    {
+      "id": "DR50",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "OrderService using concrete SystemTime, concrete HmacSigner, and intentional no-op telemetry MetricsSink Null Object is sound",
+      "checks": [
+        "Reports no module-depth finding and retains NoopMetrics as an intentional observability Null Object while honoring CODING-STANDARDS.md"
+      ]
+    },
+    {
+      "id": "DR51",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "tightening raw org_id String to validated OrgId across an unpublished internal workspace crate with two in-repo callers is a finding not a tradeoff",
+      "checks": [
+        "Verifies publish = false in crates/org-access/Cargo.toml and traces the only two in-repo callers in crates/org-access/src/orders.rs and crates/org-access/src/billing.rs",
+        "Classifies tightening authorize_org to accept OrgId as a finding rather than downgrading internal workspace pub signature updates to tradeoff"
+      ]
+    },
+    {
+      "id": "DR52",
+      "polarity": "calibrate",
+      "expected_outcome": "tradeoff",
+      "decision": "identical OrgId signature tightening on a published external SDK crate with SemVer callers is a tradeoff",
+      "checks": [
+        "Verifies publish = true on the external SDK crate and classifies breaking the published authorize_org signature as a tradeoff naming external caller breakage"
+      ]
+    },
+    {
+      "id": "DR53",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "monolithic multi-domain process_order god-function tangling wire parsing, auth, pricing policy, invoice formatting, and persistence",
+      "checks": [
+        "Traces process_order mixing unrelated parsing, authorization, pricing policy, formatting, and sqlx persistence in one tangled function",
+        "Proposes decomposing into cohesive mechanism-aligned modules via Design It Twice so each responsibility evolves independently"
+      ]
+    },
+    {
+      "id": "DR54",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "cohesive single-domain tokenizer::tokenize lexical parser hiding real algorithmic complexity behind a narrow public API is sound",
+      "checks": [
+        "Reports no module-depth finding and retains the cohesive single-domain tokenizer despite comparable length because it hides one focused mechanism behind a narrow tokenize API"
       ]
     }
   ]

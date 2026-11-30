@@ -48,9 +48,12 @@ test("the workflow's lens table and lens resources name the same five lenses wit
   expect(flat("skills/design-review/references/lenses/mechanism-design.md")).toContain("Unbounded concurrent fan-out");
   expect(flat("skills/design-review/references/lenses/mechanism-design.md")).toContain("high-cardinality metrics");
   expect(flat("skills/design-review/references/lenses/stack-leverage.md")).toContain("Single-consumer and dead dependencies");
+  expect(flat("skills/design-review/references/lenses/stack-leverage.md")).toContain("Trivial local micro-swaps");
   expect(flat("skills/design-review/references/lenses/invariant-placement.md")).toContain("Runtime-only checks");
   expect(flat("skills/design-review/references/lenses/invariant-placement.md")).toContain("Orthogonal independent flags");
   expect(flat("skills/design-review/references/lenses/module-depth.md")).toContain("Deletion Test");
+  expect(flat("skills/design-review/references/lenses/module-depth.md")).toContain("Design It Twice");
+  expect(flat("skills/design-review/references/lenses/module-depth.md")).toContain("Unavailable*");
   expect(flat("skills/design-review/references/lenses/module-depth.md")).toContain("Persistence-to-wire entity leakage");
   expect(flat("skills/design-review/references/lenses/module-depth.md")).toContain("Hidden mutable global state");
   expect(flat("skills/design-review/references/lenses/ssot-and-drift.md")).toContain("independent domains");
@@ -132,12 +135,17 @@ test("a finding requires four checkable parts, Deletion Test, explicit bases, bo
   expect(flatContract).toContain("A self-ratifying comment added in the same change, a false premise, or a decision omitting the shown cost is not disputed.");
   expect(flatContract).toContain("split any cheap internal behavior-keeping improvement");
   expect(flatContract).toContain("rolling-deploy (`D -> H`)");
+  expect(flatContract).toContain("localized runtime bugs");
+  expect(flatContract).toContain("internal workspace `pub` updates");
+  expect(flatContract).toContain("library-selection rationales");
   expect(flatContract).toContain("existing outbox");
   expect(flatContract).toContain("target runtime JDK");
   expect(read("skills/design-review/references/contract.md")).not.toContain("@SuppressWarnings");
   expect(read("skills/design-review/references/lenses/module-depth.md")).not.toContain("@SuppressWarnings");
   expect(read("skills/design-review/assets/finding-template.md")).toContain("- Confirmation (if context-dependent):");
   expect(flat("skills/design-review/references/harnesses/antigravity.md")).toContain("workspace/sibling layout maps");
+  expect(flat("skills/design-review/references/harnesses/codex.md")).toContain("pass absolute paths to every child");
+  expect(flat("skills/design-review/references/harnesses/codex.md")).toContain("all five structured fields");
 });
 
 test("the challenge filters overengineering, protects ADRs/seams/domains, and the orchestrator owns all six outcomes", () => {
@@ -286,7 +294,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["design-review", "design-reader", "design-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"design-review"');
   const skillMeta = metadata("skills/design-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.2.0");
+  expect(skillMeta.metadata.version).toBe("0.3.0");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/design-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);
@@ -323,7 +331,7 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
   expect(suite.status).toBe("NOT RUN");
   expect(suite.baseline_revision).toMatch(/^[0-9a-f]{40}$/);
 
-  expect(inputs.length).toBe(42);
+  expect(inputs.length).toBe(54);
   const ids = inputs.map(item => item.id);
   expect(new Set(ids).size).toBe(ids.length);
   expect(suite.cases.map(item => item.id).sort()).toEqual([...ids].sort());
@@ -367,8 +375,8 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
   expect(trapSuite.kind).toBe("evaluator-only");
   expect(trapSuite.status).toBe("NOT RUN");
   expect(trapSuite.baseline_revision).toMatch(/^[0-9a-f]{40}$/);
-  expect(trapSuite.traps.length).toBe(6);
-  expect(trapSuite.traps.map(t => t.id)).toEqual(["DC1", "DC2", "DC3", "DC4", "DC5", "DC6"]);
+  expect(trapSuite.traps.length).toBe(9);
+  expect(trapSuite.traps.map(t => t.id)).toEqual(["DC1", "DC2", "DC3", "DC4", "DC5", "DC6", "DC7", "DC8", "DC9"]);
   expect(new Set(trapSuite.traps.map(t => t.grader.expected_verdict))).toEqual(new Set(["falls", "stands"]));
   for (const trap of trapSuite.traps) {
     expect(trap.skill).toBe("design-review");
@@ -577,6 +585,26 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
           "    impl<T> std::ops::Deref for Lazy<T> { type Target = T; fn deref(&self) -> &T { &self.0 } }",
           "}",
         ].join("\n"),
+        backon: [
+          "use std::future::Future;",
+          "use std::time::Duration;",
+          "#[derive(Default, Clone, Copy)]",
+          "pub struct ExponentialBuilder;",
+          "impl ExponentialBuilder {",
+          "    pub fn with_min_delay(self, _d: Duration) -> Self { self }",
+          "    pub fn with_max_times(self, _n: usize) -> Self { self }",
+          "    pub fn with_jitter(self) -> Self { self }",
+          "}",
+          "pub struct Retry<F>(F);",
+          "impl<F, Fut, T, E> Retry<F> where F: FnMut() -> Fut, Fut: Future<Output = Result<T, E>> {",
+          "    pub fn with_backoff(self, _b: ExponentialBuilder) -> Self { self }",
+          "    pub async fn run(mut self) -> Result<T, E> { (self.0)().await }",
+          "}",
+          "pub trait Retryable<Fut, T, E>: Sized + FnMut() -> Fut where Fut: Future<Output = Result<T, E>> {",
+          "    fn retry(self, _b: ExponentialBuilder) -> Retry<Self> { Retry(self) }",
+          "}",
+          "impl<F, Fut, T, E> Retryable<Fut, T, E> for F where F: FnMut() -> Fut, Fut: Future<Output = Result<T, E>> {}",
+        ].join("\n"),
       };
       for (const [crateName, source] of Object.entries(stubCrates)) {
         const srcPath = join(rustStubs, `${crateName}.rs`);
@@ -636,6 +664,7 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
             "--extern", `tracing=${join(rustStubs, "libtracing.rlib")}`,
             "--extern", `axum=${join(rustStubs, "libaxum.rlib")}`,
             "--extern", `once_cell=${join(rustStubs, "libonce_cell.rlib")}`,
+            "--extern", `backon=${join(rustStubs, "libbackon.rlib")}`,
             "--emit=metadata",
             "-o", join(dir, "check.rmeta"),
             rsPath,

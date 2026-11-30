@@ -18,29 +18,29 @@ ADRs itself.
 Take each claim through all four.
 
 1. **The mechanism flaw does not hold on this codebase and stack.** Re-read
-   source, callers, siblings, manifests, and runtime/YAML/Dockerfile configs
-   yourself (bounded `ctx`, YAML timeouts, unpinning runtime JDKs). Never
+   source, callers, siblings, manifests, library-selection docs, and runtime/
+   YAML/Dockerfile configs (bounded `ctx`, YAML timeouts, runtime JDKs). Never
    dismiss statically provable loop, blocking, bypass, or drift flaws for
    lacking production telemetry. Unbounded fan-out, untimed I/O, uncapped
-   reads, and high-cardinality metric labels need no telemetry either.
-2. **Overengineering or Deletion Test failure.** Does the proposed design
-   delete net boilerplate, indirection, or drift, or add ceremony (e.g.,
-   collapsing orthogonal flags into a state machine, replacing a simple sync
-   lock with actors/channels, or adding premature batching or outbox tables)?
-   Reject merging superficially similar code from independent domains evolving
-   for different reasons (accidental duplication).
+   reads, and high-cardinality metric labels need no telemetry when structural.
+2. **Overengineering or Deletion Test failure.** Apply the contract's Deletion
+   Test: does the design delete net boilerplate, indirection, or drift (or fix
+   a mechanism-shape flaw without ceremony), rather than proposing a trivial
+   micro-swap, orthogonal-flag state machine, actors over sync locks, or
+   premature batching/outbox? Reject merging superficially similar code from
+   independent domains evolving for different reasons (accidental duplication).
 3. **Protected seam, valid ADR, or legitimate runtime/test boundary.** Return
-   `falls` for removing a valid ADR seam, a non-deterministic test seam
-   (wall-clock `Clock`, RNG, external gateways; not broad repository mock
-   interfaces), a startup/env config guard, prod Null Objects, read-only
-   globals, or a `Not a finding` guard. Return `disputed` when a real cost
-   outside `Not a finding` is explicitly accepted by a truthful prior ADR.
+   `falls` for removing a valid ADR seam, wall-clock `Clock` or RNG/gateway
+   seam (unless repo standards forbid it; never broad repo mocks), startup/env
+   config guard, no-op telemetry Null Object (not fail-open `Unavailable*`
+   stubs), read-only global, or `Not a finding` guard. Return `disputed` (not
+   `tradeoff`) when a real cost is explicitly accepted by a truthful prior ADR.
 4. **Invalid baseline, broken contract, or unestablished scope/tradeoff.**
-   Verify the design builds on the existing stack without new services or
-   breaking APIs, transactions, error/cancellation contracts, or rolling-deploy
-   (`D -> H`) tolerant-reader state (`falls` if invalid/breaking; `tradeoff`
-   for API, dependency, new-outbox, or migration cost, preserving any cheap
-   internal `finding` split). Name unconfirmed external bounds or plans (`falls`).
+   Return `falls` for out-of-scope localized runtime/compliance bugs, style/DRY
+   nits, or micro-perf counts fixable without changing mechanism shape. Verify
+   the design builds on the stack without breaking workspace DAG layering,
+   `D -> H` state, or published external APIs (`tradeoff` for external API/dep/
+   new-outbox/migration; internal workspace `pub` `stands`; unconfirmed `falls`).
 
 ## Verdicts
 

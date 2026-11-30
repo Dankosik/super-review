@@ -23,9 +23,11 @@ and services that share the same domain or technical boundary.
   packages implementing copies of the same validation, normalization, MIME/
   size-limit, or parsing rules that have already diverged or must change in
   lockstep whenever the rule changes.
-- **Duplicated technical mechanisms**: multiple independent implementations of
-  the same subprocess sandbox, HTTP client wrapper, auth/signature verifier,
-  or retry loop with subtly inconsistent timeouts, error handling, or limits.
+- **Duplicated technical mechanisms and split codecs**: multiple independent
+  implementations of the same subprocess sandbox, HTTP/retry client, durable
+  queue, or auth/signature verifier with drifting limits, or one protocol/
+  dialect split across unrelated files (Shotgun Surgery) so adding a variant
+  forces coordinated edits across modules.
 - **Split config validation (`--check-config` vs runtime startup)**: separate
   config-check commands or preflight validators duplicating parsing, defaults,
   or constraints instead of calling the authoritative startup loader, letting

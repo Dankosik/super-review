@@ -7,12 +7,12 @@ flow, isolation, and lifecycle?**
 
 - Batch and set-based operations replace unbounded per-item I/O loops inside
   transactions, locks, or request paths.
-- Streaming, chunking, and explicit size, decompression, and nesting-depth caps
-  bound memory and avoid copying whole payloads across internal hops.
+- Streaming, chunking, and explicit size and decompression-ratio caps bound
+  memory and avoid copying whole payloads across internal hops.
 - Blocking disk, CPU, or subprocess work stays off async executors; outbound
   I/O and fan-out enforce deadlines, concurrency limits, cancellation, and caps.
-- Transactions stay narrow, retries classify errors with jittered budgets, state
-  files write atomically, metric labels stay low-cardinality, and workers drain.
+- Transactions and locks stay narrow, retry pipelines classify errors with
+  budgets, metric labels stay low-cardinality, and workers drain cleanly.
 
 ## Look for
 
@@ -24,8 +24,9 @@ workers, transaction scopes, metrics, and lifecycle coordinators end to end.
   database transaction, pooled connection, or shared lock where chunked
   set-based batching works on the existing driver.
 - **Unbounded buffering, decompression, and payload hops**: reading whole files,
-  documents, or HTTP responses without size, decompression-ratio, or parse-depth
-  caps, or decoding and re-encoding payloads across stages where streaming fits.
+  documents, or HTTP responses into memory without streaming or size and
+  decompression-ratio caps, or decoding and re-encoding payloads across stages
+  where streaming or borrowing fits.
 - **Blocking work on async executors**: synchronous filesystem, compression,
   parsing, or heavy CPU calls invoked directly inside async handlers or tasks
   (especially behind lint suppressions) instead of blocking pools or async APIs.
@@ -36,20 +37,25 @@ workers, transaction scopes, metrics, and lifecycle coordinators end to end.
 - **Unbounded concurrent fan-out**: spawning parallel goroutines, tasks, or
   outbound requests per element of a dynamic input collection without a
   semaphore, worker pool, or concurrency cap, risking memory or downstream storms.
-- **Long-lived transactions and dual-writes**: holding a DB transaction open
-  across external I/O, or committing state then publishing a critical event
-  while bypassing an existing outbox in the repo (`finding`; adding a new outbox
-  table and relay worker is a `tradeoff`; new brokers or CDC are out of scope).
-- **Blind retries, non-atomic state writes, and high-cardinality metrics**:
-  retrying permanent errors or lacking backoff jitter, time budgets, or an
-  idempotency seam (`tradeoff` if needing a new table/header); overwriting state
-  files in place without temp+rename; or putting user/request IDs in metric tags.
+- **Long-lived transactions, coarse locks, and dual-writes**: holding a DB
+  transaction or coarse lock open across external I/O or heavy batching, or
+  publishing a critical event after commit while bypassing an existing outbox
+  in the repo (`finding`; adding a new outbox table/relay is `tradeoff`; new
+  brokers or CDC are out of scope).
+- **Systemic retry storms and high-cardinality metrics**: retry pipelines
+  retrying permanent errors without error-class separation, jittered time
+  budgets, or an idempotency seam (`tradeoff` if needing a new table/header),
+  or placing unbounded user/request IDs in metric labels across a pipeline.
 - **Missing lifecycle and shutdown coordination**: detached background loops,
   timers, or worker pools spawned without structured cancellation trees, bounded
   queues, or drain semantics so shutdown drops in-flight work or leaks tasks.
 
 ## Not a finding
 
+- Localized runtime, parser, state-predicate, or chunk-boundary bugs inside an
+  otherwise sound mechanism (off-by-one checks, single-site error mapping
+  mistakes, or framing edge cases fixable locally without altering mechanism
+  shape).
 - Bounded small fixed-count loops or small fixed fan-out (for example, 2 to 5
   known static calls) where batching or worker-pool plumbing adds ceremony.
 - Deliberate synchronous CLIs, build scripts, or single-threaded batch jobs

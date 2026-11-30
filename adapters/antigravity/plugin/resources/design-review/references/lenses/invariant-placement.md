@@ -25,18 +25,18 @@ handling, startup config loaders, and persistence write paths.
   unvalidated strings, IDs, or maps through multiple layers that re-check format
   or bounds, or re-validating already-parsed boundary domain types across
   internal layers instead of parsing and enforcing once at the entry boundary.
-- **Raw secrets crossing logging and serialization boundaries**: carrying API
-  keys, tokens, or passwords in plain string fields on config or request
-  structs where debug formatting or telemetry can leak them instead of using a
-  secret-redacting wrapper type already in the stack.
+- **Raw secrets crossing architectural boundaries**: threading API keys, tokens,
+  or passwords as plain string fields across multiple handlers, configs, or
+  untyped boundaries where debug formatting or telemetry can leak them instead
+  of parsing once into a secret-redacting wrapper type already in the stack.
 - **Cross-module workflow states represented as flag soup**: multi-field
   boolean or nullable/optional flag bags driving cross-module or cross-handler
   workflow state transitions through scattered runtime checks instead of closed
   sum types, state enums, or private-field constructors (not local UI state).
-- **Application-only enforcement of persistence invariants**: check-then-insert
-  or soft uniqueness loops in application code where concurrent writers race
-  and the owning schema/migration already supports an atomic constraint or
-  upsert conflict target.
+- **Application-only enforcement of persistence invariants**: systemic
+  check-then-insert or soft uniqueness loops in application code where
+  concurrent writers race and the owning schema/migration already supports an
+  atomic constraint or upsert conflict target.
 - **Deferred or fail-open config and policy defaults**: reading optional env
   variables lazily on first request, or defaulting missing security policies,
   auth modes, or critical feature flags to permissive fail-open behavior instead
@@ -44,6 +44,9 @@ handling, startup config loaders, and persistence write paths.
 
 ## Not a finding
 
+- Isolated single-site validation bugs, single-call secret logging mistakes on
+  an already-encapsulated secret type, or functional security-compliance defects
+  fixable locally without changing boundary types or layer ownership.
 - Runtime-only checks whose inputs legitimately cannot be known statically
   (such as startup guards verifying environment variables, file presence, or
   bind addresses at boot, or dynamic per-request user input).

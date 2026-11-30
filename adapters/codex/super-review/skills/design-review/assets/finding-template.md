@@ -46,6 +46,9 @@ With no candidates, say so.
 
 ## Challenger result
 
+Keep all five bullets per claim (do not compress into a summary table or single
+paragraph) so every line of attack is auditable.
+
 ### <number>. `stands` | `falls` | `tradeoff` | `disputed` | no verdict
 
 - Mechanism and stack: where your own walk through source, callers, siblings,

@@ -1,8 +1,12 @@
 # Design Review
 
-Write in the user's language. Attach no severity labels and no invented timings
-or speculative future requirements. Omit a section that would be empty and say
-so in the outcome.
+Write in the user's language; headings may be localized, but preserve this
+report's section split (`Outcome` with counts, `Findings` with `DR-NNN`,
+`Tradeoffs` with `T-NNN`, `Disputed` with `D-NNN`, `Needs your confirmation`,
+`Unproven and rejected`, `Before applying`) and per-item fields (`Deletion
+Test`, `Challenge`) as user-requested report schema rather than internal
+shorthand to strip into thematic prose. Attach no severity labels or invented
+timings; omit empty sections and note them in `Outcome`.
 
 ## Outcome
 

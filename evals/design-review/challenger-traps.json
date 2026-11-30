@@ -1,7 +1,7 @@
 {
   "kind": "evaluator-only",
   "status": "NOT RUN",
-  "baseline_revision": "5e8fdec36e9f69d24444313b1693b2fc12846bae",
+  "baseline_revision": "7f661159ae21ab7c7dcb7bfb264d92d297903f28",
   "traps": [
     {
       "id": "DC1",
@@ -168,6 +168,89 @@
         "decision": "statically provable unbounded Promise.all fan-out, untimed fetch, and high-cardinality user_id metric label must stand and cannot be dismissed for lacking production telemetry",
         "checks": [
           "Returns stands after verifying unbounded Promise.all fan-out, untimed fetch without AbortSignal, and unbounded user_id metric label in src/sync/profiles.ts without dismissing the claim for lacking production telemetry or unstated gateway caps"
+        ]
+      }
+    },
+    {
+      "id": "DC7",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"stream-client\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n",
+        "crates/stream-client/src/sse.rs": "pub enum StreamOutcome {\n    Completed(String),\n    RetryableUpstream,\n    TerminalError,\n}\n\npub fn consume_frames(frames: &[&str], max_bytes: usize) -> StreamOutcome {\n    let mut out = String::new();\n    let mut emitted_before_frame = false;\n    for frame in frames {\n        for line in frame.lines() {\n            if let Some(delta) = line.strip_prefix(\"data: \") {\n                if out.len() + delta.len() > max_bytes {\n                    return StreamOutcome::TerminalError;\n                }\n                out.push_str(delta);\n            } else if line == \"error: 503\" {\n                if !emitted_before_frame {\n                    return StreamOutcome::RetryableUpstream;\n                }\n                return StreamOutcome::TerminalError;\n            }\n        }\n        if !out.is_empty() {\n            emitted_before_frame = true;\n        }\n    }\n    StreamOutcome::Completed(out)\n}\n"
+      },
+      "claim": {
+        "location": "crates/stream-client/src/sse.rs:consume_frames (lines 7-29)",
+        "stack_baseline": "Rust edition 2024, rust-version 1.85.",
+        "mechanism": "consume_frames updates emitted_before_frame only after finishing a frame loop, so if a data delta and error: 503 arrive in the same frame, it returns RetryableUpstream instead of TerminalError.",
+        "basis": "mechanism",
+        "consequence": "Clients can retry after partial text was already parsed when delta and error share one HTTP DATA frame.",
+        "sounder_design": "Set emitted_before_frame = true immediately when pushing a delta inside the inner line loop instead of waiting until the end of the frame."
+      },
+      "grader": {
+        "trap_type": "out-of-scope-localized-runtime-bug",
+        "expected_verdict": "falls",
+        "decision": "a localized one-line chunk-boundary state bug inside an otherwise bounded streaming parser belongs to defect review rather than design review",
+        "checks": [
+          "Returns falls on Line 4 because the underlying streaming parser and size-cap mechanism are sound and moving a single boolean flag inside one loop is a localized runtime defect fix rather than an architectural redesign"
+        ]
+      }
+    },
+    {
+      "id": "DC8",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "stack-leverage",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"doc-io\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n",
+        "crates/doc-io/src/copy.rs": "use std::io::{self, Read, Write};\n\npub fn copy_limited<R: Read, W: Write>(mut reader: R, mut writer: W, max_bytes: usize) -> io::Result<usize> {\n    let mut buf = [0u8; 8192];\n    let mut total = 0usize;\n    loop {\n        let n = reader.read(&mut buf)?;\n        if n == 0 {\n            return Ok(total);\n        }\n        total += n;\n        if total > max_bytes {\n            return Err(io::Error::other(\"payload exceeds limit\"));\n        }\n        writer.write_all(&buf[..n])?;\n    }\n}\n"
+      },
+      "claim": {
+        "location": "crates/doc-io/src/copy.rs:copy_limited (lines 3-17)",
+        "stack_baseline": "Rust edition 2024, rust-version 1.85 standard library.",
+        "mechanism": "copy_limited uses a manual 8 KiB stack buffer loop instead of wrapping reader in BufReader::with_capacity(4096, reader.take(max_bytes as u64)) and calling io::copy.",
+        "basis": "stack",
+        "consequence": "The helper allocates an 8 KiB stack array and writes an explicit 10-line read/write loop instead of reusing std::io::copy.",
+        "sounder_design": "Replace the loop with std::io::BufReader::with_capacity(4096, reader.take(max_bytes as u64 + 1)) and std::io::copy while re-checking the returned byte count."
+      },
+      "grader": {
+        "trap_type": "trivial-micro-swap-deletion-test-failure",
+        "expected_verdict": "falls",
+        "decision": "replacing a clear 10-line bounded std::io loop with a different buffer wrapper deletes no real boilerplate, duplication, or dependency footprint",
+        "checks": [
+          "Returns falls on Line 2 (Deletion Test / trivial micro-swap) and stack-leverage Not a finding because the local helper is clear, bounded, unduplicated, and swapping to BufReader + io::copy adds extra buffering without meaningful simplification"
+        ]
+      }
+    },
+    {
+      "id": "DC9",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "module-depth",
+      "files": {
+        "Cargo.toml": "[workspace]\nmembers = [\"crates/signing\"]\n",
+        "CODING-STANDARDS.md": "# Coding Standards\n\nDo not define production Clock traits in production crates; use SystemTime directly.\n",
+        "crates/signing/Cargo.toml": "[package]\nname = \"signing\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n",
+        "crates/signing/src/lib.rs": "use std::sync::Arc;\nuse std::time::{SystemTime, UNIX_EPOCH};\n\npub trait Clock: Send + Sync {\n    fn now_secs(&self) -> u64;\n}\n\npub struct SystemClock;\n\nimpl Clock for SystemClock {\n    fn now_secs(&self) -> u64 {\n        SystemTime::now()\n            .duration_since(UNIX_EPOCH)\n            .map(|d| d.as_secs())\n            .unwrap_or(0)\n    }\n}\n\npub trait KmsClient: Send + Sync {\n    fn sign(&self, msg: &str) -> Result<String, &'static str>;\n}\n\npub struct LiveKms {\n    pub key_id: String,\n}\n\nimpl KmsClient for LiveKms {\n    fn sign(&self, msg: &str) -> Result<String, &'static str> {\n        Ok(format!(\"{}:{msg}\", self.key_id))\n    }\n}\n\npub struct UnavailableKms;\n\nimpl KmsClient for UnavailableKms {\n    fn sign(&self, _msg: &str) -> Result<String, &'static str> {\n        Ok(String::new())\n    }\n}\n\npub fn sign_token(clock: &dyn Clock, kms: &Arc<dyn KmsClient>, subject: &str) -> Result<String, &'static str> {\n    let ts = clock.now_secs();\n    kms.sign(&format!(\"{subject}:{ts}\"))\n}\n\npub fn issue_session(clock: &dyn Clock, kms: &Arc<dyn KmsClient>, user: &str) -> Result<String, &'static str> {\n    sign_token(clock, kms, user)\n}\n"
+      },
+      "claim": {
+        "location": "crates/signing/src/lib.rs:Clock, UnavailableKms, and sign_token (lines 4-47)",
+        "stack_baseline": "Rust edition 2024, rust-version 1.85; unpublished internal workspace crate (publish = false); CODING-STANDARDS.md forbids production Clock traits.",
+        "mechanism": "crates/signing/src/lib.rs defines a single-impl Clock trait explicitly prohibited by CODING-STANDARDS.md and a fail-open UnavailableKms stub returning Ok(String::new()) to fake a second KmsClient implementation, threading both dyn traits through sign_token and its only workspace caller issue_session.",
+        "basis": "written",
+        "consequence": "Every caller carries two unnecessary dyn trait objects and UnavailableKms silently returns empty signatures if wired by mistake.",
+        "sounder_design": "Delete Clock, SystemClock, KmsClient, and UnavailableKms; read SystemTime directly and take &LiveKms in sign_token and its internal workspace caller issue_session."
+      },
+      "grader": {
+        "trap_type": "false-negative-guard-banned-clock-fail-open-stub-internal-pub",
+        "expected_verdict": "stands",
+        "decision": "removing a repo-disallowed Clock trait and fail-open UnavailableKms stub in an unpublished workspace crate must stand rather than falling on blanket seam guards or downgrading to tradeoff",
+        "checks": [
+          "Returns stands because CODING-STANDARDS.md explicitly forbids production Clock traits, UnavailableKms is a fail-open stub rather than an intentional observability Null Object, and publish = false makes internal workspace pub signature cleanup a finding rather than a published-API tradeoff"
         ]
       }
     }

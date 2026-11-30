@@ -38,21 +38,28 @@ and lint overrides.
 - **Guardrail bypasses hiding design debt**: crate-wide, file-wide, or
   class-wide lint or compiler disables that silence real architectural hazards
   such as blocking calls in async code, unchecked errors, or dead surface.
-- **Monolithic multi-domain files**: single oversized files tangling unrelated
-  subsystems, lifecycles, and private state where cohesive mechanism-aligned
-  modules clarify ownership.
+- **Monolithic multi-domain files and god-functions**: oversized files or
+  multi-hundred-line functions tangling multiple responsibilities (parsing,
+  policy, state, and I/O) where applying *Design It Twice* around cohesive
+  mechanism seams eliminates Shotgun Surgery and hidden coupling.
 
 ## Not a finding
 
 - Narrow seams explicitly protected by a prior ADR or architecture document
   whose stated reason holds (for example, isolating a custom search engine or
   pluggable storage boundary).
-- Small testability seams for non-deterministic external effects such as
-  wall-clock time (`Clock`), randomness, or external network/payment gateways.
+- Cohesive single-domain deep modules (such as a substantial parser, codec, or
+  search engine) that hide real algorithmic complexity behind a narrow, honest
+  public API without tangling unrelated domains.
+- Small testability seams for wall-clock `Clock` or randomness unless
+  disallowed by the repo's written architecture rules, and narrow seams for
+  external gateways unless wrapping local backends already covered by an
+  in-repo real-engine or loopback test harness.
 - Thin boundary adapters whose explicit job is separating wire/HTTP/framework
   DTOs from pure domain or persistence internals.
-- Production Null Object or no-op implementations (such as no-op metrics or
-  rate limiters) and immutable read-only singletons (compiled regexes, constant
+- Intentional no-op observability or rate-limiter Null Objects (not fail-open
+  `Unavailable*` stubs faking a second trait impl or hiding missing startup
+  wiring) and immutable read-only singletons (compiled regexes, constant
   tables, or static pools).
 - Narrowly scoped single-line lint overrides carrying a clear, truthful
   justification.

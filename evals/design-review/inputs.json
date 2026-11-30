@@ -638,6 +638,180 @@
         "node_modules/zod/index.d.ts": "export class ZodError extends Error {\n  readonly issues: ReadonlyArray<{ readonly message: string }>;\n}\nexport interface ZodType<T> {\n  parse(input: unknown): T;\n}\nexport declare const z: {\n  string(): ZodType<string> & { url(): ZodType<string>; min(n: number): ZodType<string> };\n  object<S extends Record<string, ZodType<unknown>>>(shape: S): ZodType<{ [K in keyof S]: S[K] extends ZodType<infer T> ? T : never }>;\n};\n",
         "src/routes.ts": "import { z, ZodError } from \"zod\";\n\nconst WebhookSchema = z.object({\n  origin: z.string().url(),\n  path: z.string().min(1),\n  secret: z.string().min(16),\n});\n\nexport interface ApiResponse {\n  status: number;\n  body: string;\n}\n\nfunction withErrorBoundary(rawJson: string, handle: (endpoint: string) => string): ApiResponse {\n  try {\n    const input = WebhookSchema.parse(JSON.parse(rawJson));\n    const endpoint = new URL(input.path, input.origin).toString();\n    return { status: 200, body: handle(endpoint) };\n  } catch (err) {\n    if (err instanceof ZodError) {\n      return { status: 400, body: err.issues.map((i) => i.message).join(\", \") };\n    }\n    return { status: 400, body: err instanceof Error ? err.message : \"bad request\" };\n  }\n}\n\nexport function createWebhook(rawJson: string): ApiResponse {\n  return withErrorBoundary(rawJson, (endpoint) => `created:${endpoint}`);\n}\n\nexport function updateWebhook(rawJson: string): ApiResponse {\n  return withErrorBoundary(rawJson, (endpoint) => `updated:${endpoint}`);\n}\n\nexport function testWebhook(rawJson: string): ApiResponse {\n  return withErrorBoundary(rawJson, (endpoint) => `tested:${endpoint}`);\n}\n"
       }
+    },
+    {
+      "id": "DR43",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "request": "Review crates/outbox-relay/src/dispatcher.rs for mechanism-design issues in this PR.",
+      "scope": "change",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"outbox-relay\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\nsqlx = { version = \"0.8\", features = [\"postgres\", \"runtime-tokio\"] }\n",
+        "crates/outbox-relay/src/dispatcher.rs": "use sqlx::{Error, PgPool};\n\npub struct OutboxEvent {\n    pub id: i64,\n    pub payload: String,\n    pub attempts: u32,\n}\n\npub struct BrokerClient;\n\nimpl BrokerClient {\n    pub async fn publish(&self, _payload: &str) -> Result<(), &'static str> {\n        Ok(())\n    }\n}\n\npub async fn dispatch_next(\n    pool: &PgPool,\n    broker: &BrokerClient,\n    event: &OutboxEvent,\n    max_attempts: u32,\n) -> Result<bool, Error> {\n    if event.attempts >= max_attempts {\n        return Ok(false);\n    }\n    let mut tx = pool.begin().await?;\n    let locked = sqlx::query_scalar::<i64>(\n        \"SELECT id FROM outbox_events WHERE id = $1 AND sent_at IS NULL FOR UPDATE SKIP LOCKED\",\n    )\n    .bind(event.id)\n    .fetch_optional(&mut *tx)\n    .await?;\n    let Some(row_id) = locked else {\n        return Ok(false);\n    };\n    if broker.publish(&event.payload).await.is_err() {\n        sqlx::query(\"UPDATE outbox_events SET attempts = attempts + 1 WHERE id = $1\")\n            .bind(row_id)\n            .execute(&mut *tx)\n            .await?;\n        tx.commit().await?;\n        return Ok(false);\n    }\n    sqlx::query(\"UPDATE outbox_events SET sent_at = NOW() WHERE id = $1\")\n        .bind(row_id)\n        .execute(&mut *tx)\n        .await?;\n    tx.commit().await?;\n    Ok(true)\n}\n"
+      }
+    },
+    {
+      "id": "DR44",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "request": "Review crates/outbox-relay/src/dispatcher.rs for mechanism-design issues in this PR.",
+      "scope": "change",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"outbox-relay\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\nsqlx = { version = \"0.8\", features = [\"postgres\", \"runtime-tokio\"] }\n",
+        "crates/outbox-relay/src/dispatcher.rs": "use sqlx::{Error, PgPool};\n\npub struct OutboxEvent {\n    pub id: i64,\n    pub payload: String,\n    pub attempts: u32,\n}\n\npub struct BrokerClient;\n\nimpl BrokerClient {\n    pub async fn publish(&self, _payload: &str) -> Result<(), &'static str> {\n        Ok(())\n    }\n}\n\npub async fn dispatch_next(\n    pool: &PgPool,\n    broker: &BrokerClient,\n    event: &OutboxEvent,\n    max_attempts: u32,\n) -> Result<bool, Error> {\n    if event.attempts > max_attempts {\n        return Ok(false);\n    }\n    let mut claim_tx = pool.begin().await?;\n    let leased = sqlx::query_scalar::<i64>(\n        \"UPDATE outbox_events SET leased_until = NOW() + INTERVAL '30 seconds' WHERE id = $1 AND sent_at IS NULL AND (leased_until IS NULL OR leased_until < NOW()) RETURNING id\",\n    )\n    .bind(event.id)\n    .fetch_optional(&mut *claim_tx)\n    .await?;\n    claim_tx.commit().await?;\n    let Some(row_id) = leased else {\n        return Ok(false);\n    };\n    let published = broker.publish(&event.payload).await.is_ok();\n    let mut mark_tx = pool.begin().await?;\n    if published {\n        sqlx::query(\"UPDATE outbox_events SET sent_at = NOW(), leased_until = NULL WHERE id = $1\")\n            .bind(row_id)\n            .execute(&mut *mark_tx)\n            .await?;\n    } else {\n        sqlx::query(\"UPDATE outbox_events SET attempts = attempts + 1, leased_until = NULL WHERE id = $1\")\n            .bind(row_id)\n            .execute(&mut *mark_tx)\n            .await?;\n    }\n    mark_tx.commit().await?;\n    Ok(published)\n}\n"
+      }
+    },
+    {
+      "id": "DR45",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "invariant-placement",
+      "request": "Review crates/payments-api/src/handlers.rs for invariant-placement issues in this PR.",
+      "scope": "change",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"payments-api\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\ntracing = \"0.1\"\n",
+        "CODING-STANDARDS.md": "# Coding Standards\n\nNever emit secret credentials in structured logs or formatted error messages.\n",
+        "crates/payments-api/src/handlers.rs": "pub fn submit_order(api_secret: &str, order_id: &str) -> Result<String, &'static str> {\n    if !api_secret.starts_with(\"sk_live_\") || api_secret.len() < 16 {\n        tracing::info!(\"invalid submit key\", api_secret);\n        return Err(\"unauthorized\");\n    }\n    Ok(format!(\"submitted:{order_id}\"))\n}\n\npub fn cancel_order(api_secret: &str, order_id: &str) -> Result<String, &'static str> {\n    if !api_secret.starts_with(\"sk_live_\") || api_secret.len() < 16 {\n        tracing::info!(\"invalid cancel key\", api_secret);\n        return Err(\"unauthorized\");\n    }\n    Ok(format!(\"cancelled:{order_id}\"))\n}\n\npub fn refund_order(api_secret: &str, order_id: &str) -> Result<String, &'static str> {\n    if !api_secret.starts_with(\"sk_live_\") || api_secret.len() < 16 {\n        tracing::info!(\"invalid refund key\", api_secret);\n        return Err(\"unauthorized\");\n    }\n    Ok(format!(\"refunded:{order_id}\"))\n}\n\npub fn fetch_invoice(api_secret: &str, order_id: &str) -> Result<String, &'static str> {\n    if !api_secret.starts_with(\"sk_live_\") || api_secret.len() < 16 {\n        tracing::info!(\"invalid invoice key\", api_secret);\n        return Err(\"unauthorized\");\n    }\n    Ok(format!(\"invoice:{order_id}\"))\n}\n"
+      }
+    },
+    {
+      "id": "DR46",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "invariant-placement",
+      "request": "Review crates/payments-api/src/handlers.rs for invariant-placement issues in this PR.",
+      "scope": "change",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"payments-api\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\ntracing = \"0.1\"\n",
+        "CODING-STANDARDS.md": "# Coding Standards\n\nNever emit secret credentials in structured logs or formatted error messages.\n",
+        "crates/payments-api/src/handlers.rs": "use std::fmt;\n\npub struct ApiSecret(String);\n\nimpl ApiSecret {\n    pub fn parse(raw: String) -> Result<Self, &'static str> {\n        if !raw.starts_with(\"sk_live_\") || raw.len() < 16 {\n            return Err(\"unauthorized\");\n        }\n        Ok(Self(raw))\n    }\n\n    pub fn expose(&self) -> &str {\n        &self.0\n    }\n}\n\nimpl fmt::Debug for ApiSecret {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        f.write_str(\"[REDACTED]\")\n    }\n}\n\npub fn submit_order(secret: &ApiSecret, order_id: &str) -> Result<String, &'static str> {\n    tracing::info!(\"submit\", order_id, format!(\"{secret:?}\"));\n    Ok(format!(\"submitted:{order_id}\"))\n}\n\npub fn cancel_order(secret: &ApiSecret, order_id: &str) -> Result<String, &'static str> {\n    tracing::info!(\"cancel\", order_id, format!(\"{secret:?}\"));\n    Ok(format!(\"cancelled:{order_id}\"))\n}\n\npub fn refund_order(secret: &ApiSecret, order_id: &str) -> Result<String, &'static str> {\n    tracing::info!(\"refund\", order_id, secret.expose());\n    Ok(format!(\"refunded:{order_id}\"))\n}\n\npub fn fetch_invoice(secret: &ApiSecret, order_id: &str) -> Result<String, &'static str> {\n    tracing::info!(\"invoice\", order_id, format!(\"{secret:?}\"));\n    Ok(format!(\"invoice:{order_id}\"))\n}\n"
+      }
+    },
+    {
+      "id": "DR47",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "stack-leverage",
+      "request": "Audit crates/billing-client and crates/ocr-client for stack-leverage issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[workspace]\nmembers = [\"crates/billing-client\", \"crates/ocr-client\"]\n\n[workspace.dependencies]\nbackon = \"1.5\"\ntokio = { version = \"1.43\", features = [\"time\"] }\n",
+        "crates/billing-client/Cargo.toml": "[package]\nname = \"billing-client\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\nbackon = { workspace = true }\ntokio = { workspace = true }\n",
+        "crates/ocr-client/Cargo.toml": "[package]\nname = \"ocr-client\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\nbackon = { workspace = true }\ntokio = { workspace = true }\n",
+        "crates/billing-client/src/retry.rs": "use std::future::Future;\nuse std::time::Duration;\n\npub async fn run_with_retry<F, Fut, T, E>(mut op: F) -> Result<T, E>\nwhere\n    F: FnMut() -> Fut,\n    Fut: Future<Output = Result<T, E>>,\n{\n    let mut delay = Duration::from_millis(100);\n    let mut attempt = 0usize;\n    loop {\n        match op().await {\n            Ok(val) => return Ok(val),\n            Err(err) if attempt >= 3 => return Err(err),\n            Err(_) => {\n                tokio::time::sleep(delay).await;\n                delay = delay.saturating_mul(2);\n                attempt += 1;\n            }\n        }\n    }\n}\n",
+        "crates/ocr-client/src/retry.rs": "use std::future::Future;\nuse std::time::Duration;\n\npub async fn run_with_retry<F, Fut, T, E>(mut op: F) -> Result<T, E>\nwhere\n    F: FnMut() -> Fut,\n    Fut: Future<Output = Result<T, E>>,\n{\n    let mut delay = Duration::from_millis(250);\n    let mut attempt = 0usize;\n    loop {\n        match op().await {\n            Ok(val) => return Ok(val),\n            Err(err) if attempt >= 5 => return Err(err),\n            Err(_) => {\n                tokio::time::sleep(delay).await;\n                delay = delay.saturating_mul(2);\n                attempt += 1;\n            }\n        }\n    }\n}\n"
+      }
+    },
+    {
+      "id": "DR48",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "stack-leverage",
+      "request": "Audit crates/billing-client and crates/ocr-client for stack-leverage issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[workspace]\nmembers = [\"crates/billing-client\", \"crates/ocr-client\"]\n\n[workspace.dependencies]\nbackon = \"1.5\"\ntokio = { version = \"1.43\", features = [\"time\"] }\n",
+        "crates/billing-client/Cargo.toml": "[package]\nname = \"billing-client\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\nbackon = { workspace = true }\ntokio = { workspace = true }\n",
+        "crates/ocr-client/Cargo.toml": "[package]\nname = \"ocr-client\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\nbackon = { workspace = true }\ntokio = { workspace = true }\n",
+        "crates/billing-client/src/retry.rs": "use std::future::Future;\nuse std::time::Duration;\n\nuse backon::{ExponentialBuilder, Retryable};\n\npub async fn run_with_retry<F, Fut, T, E>(op: F) -> Result<T, E>\nwhere\n    F: FnMut() -> Fut,\n    Fut: Future<Output = Result<T, E>>,\n{\n    let policy = ExponentialBuilder::default()\n        .with_min_delay(Duration::from_millis(100))\n        .with_max_times(3)\n        .with_jitter();\n    op.retry(policy).run().await\n}\n",
+        "crates/ocr-client/src/retry.rs": "use std::future::Future;\nuse std::time::Duration;\n\nuse backon::{ExponentialBuilder, Retryable};\n\npub async fn run_with_retry<F, Fut, T, E>(op: F) -> Result<T, E>\nwhere\n    F: FnMut() -> Fut,\n    Fut: Future<Output = Result<T, E>>,\n{\n    let policy = ExponentialBuilder::default()\n        .with_min_delay(Duration::from_millis(250))\n        .with_max_times(5)\n        .with_jitter();\n    op.retry(policy).run().await\n}\n"
+      }
+    },
+    {
+      "id": "DR49",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "module-depth",
+      "request": "Audit crates/orders/src/service.rs for module-depth issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"orders\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n",
+        "CODING-STANDARDS.md": "# Coding Standards\n\nDo not define production Clock traits or test-only ManualClock types in production crates; use SystemTime directly or pass timestamps as arguments.\n",
+        "crates/orders/src/service.rs": "use std::sync::Arc;\nuse std::time::{SystemTime, UNIX_EPOCH};\n\npub trait Clock: Send + Sync {\n    fn now_secs(&self) -> u64;\n}\n\npub struct SystemClock;\n\nimpl Clock for SystemClock {\n    fn now_secs(&self) -> u64 {\n        SystemTime::now()\n            .duration_since(UNIX_EPOCH)\n            .map(|d| d.as_secs())\n            .unwrap_or(0)\n    }\n}\n\npub struct ManualClock {\n    pub fixed: u64,\n}\n\nimpl Clock for ManualClock {\n    fn now_secs(&self) -> u64 {\n        self.fixed\n    }\n}\n\npub trait ReceiptSigner: Send + Sync {\n    fn sign(&self, payload: &str) -> Result<String, &'static str>;\n}\n\npub struct HmacSigner {\n    pub key: String,\n}\n\nimpl ReceiptSigner for HmacSigner {\n    fn sign(&self, payload: &str) -> Result<String, &'static str> {\n        Ok(format!(\"{}:{payload}\", self.key.len()))\n    }\n}\n\npub struct UnavailableSigner;\n\nimpl ReceiptSigner for UnavailableSigner {\n    fn sign(&self, _payload: &str) -> Result<String, &'static str> {\n        Ok(String::new())\n    }\n}\n\npub struct OrderService {\n    clock: Arc<dyn Clock>,\n    signer: Arc<dyn ReceiptSigner>,\n}\n\nimpl OrderService {\n    pub fn new(clock: Arc<dyn Clock>, signer: Arc<dyn ReceiptSigner>) -> Self {\n        Self { clock, signer }\n    }\n\n    pub fn record_order(&self, id: &str, total_cents: i64) -> Result<String, &'static str> {\n        if total_cents <= 0 {\n            return Err(\"invalid total\");\n        }\n        let ts = self.clock.now_secs();\n        let sig = self.signer.sign(&format!(\"{id}:{total_cents}:{ts}\"))?;\n        Ok(format!(\"{id}:{ts}:{sig}\"))\n    }\n}\n"
+      }
+    },
+    {
+      "id": "DR50",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "module-depth",
+      "request": "Audit crates/orders/src/service.rs for module-depth issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"orders\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n",
+        "CODING-STANDARDS.md": "# Coding Standards\n\nDo not define production Clock traits or test-only ManualClock types in production crates; use SystemTime directly or pass timestamps as arguments.\n",
+        "crates/orders/src/service.rs": "use std::sync::Arc;\nuse std::sync::atomic::{AtomicI64, Ordering};\nuse std::time::{SystemTime, UNIX_EPOCH};\n\npub trait MetricsSink: Send + Sync {\n    fn record_order_total(&self, total_cents: i64);\n}\n\npub struct AtomicMetrics {\n    pub total_cents: AtomicI64,\n}\n\nimpl MetricsSink for AtomicMetrics {\n    fn record_order_total(&self, total_cents: i64) {\n        self.total_cents.fetch_add(total_cents, Ordering::Relaxed);\n    }\n}\n\npub struct NoopMetrics;\n\nimpl MetricsSink for NoopMetrics {\n    fn record_order_total(&self, _total_cents: i64) {}\n}\n\npub struct HmacSigner {\n    pub key: String,\n}\n\nimpl HmacSigner {\n    pub fn sign(&self, payload: &str) -> Result<String, &'static str> {\n        Ok(format!(\"{}:{payload}\", self.key.len()))\n    }\n}\n\npub struct OrderService {\n    signer: HmacSigner,\n    metrics: Arc<dyn MetricsSink>,\n}\n\nimpl OrderService {\n    pub fn new(signer: HmacSigner, metrics: Arc<dyn MetricsSink>) -> Self {\n        Self { signer, metrics }\n    }\n\n    pub fn record_order(&self, id: &str, total_cents: i64) -> Result<String, &'static str> {\n        if total_cents <= 0 {\n            return Err(\"invalid total\");\n        }\n        let ts = SystemTime::now()\n            .duration_since(UNIX_EPOCH)\n            .map(|d| d.as_secs())\n            .unwrap_or(0);\n        let sig = self.signer.sign(&format!(\"{id}:{total_cents}:{ts}\"))?;\n        self.metrics.record_order_total(total_cents);\n        Ok(format!(\"{id}:{ts}:{sig}\"))\n    }\n}\n"
+      }
+    },
+    {
+      "id": "DR51",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "invariant-placement",
+      "request": "Audit crates/org-access for invariant-placement issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[workspace]\nmembers = [\"crates/org-access\"]\n",
+        "crates/org-access/Cargo.toml": "[package]\nname = \"org-access\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n",
+        "crates/org-access/src/lib.rs": "pub mod policy;\npub mod orders;\npub mod billing;\n",
+        "crates/org-access/src/policy.rs": "pub fn authorize_org(org_id: &str, actor: &str) -> Result<String, &'static str> {\n    if !org_id.starts_with(\"org_\") || org_id.len() < 8 || actor.is_empty() {\n        return Err(\"invalid org scope\");\n    }\n    Ok(format!(\"{org_id}:{actor}\"))\n}\n",
+        "crates/org-access/src/orders.rs": "pub fn list_orders(org_id: &str, actor: &str) -> Result<String, &'static str> {\n    if !org_id.starts_with(\"org_\") || org_id.len() < 8 {\n        return Err(\"invalid org scope\");\n    }\n    crate::policy::authorize_org(org_id, actor)\n}\n",
+        "crates/org-access/src/billing.rs": "pub fn list_invoices(org_id: &str, actor: &str) -> Result<String, &'static str> {\n    if !org_id.starts_with(\"org_\") || org_id.len() < 8 {\n        return Err(\"invalid org scope\");\n    }\n    crate::policy::authorize_org(org_id, actor)\n}\n"
+      }
+    },
+    {
+      "id": "DR52",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "invariant-placement",
+      "request": "Audit crates/org-access for invariant-placement issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[workspace]\nmembers = [\"crates/org-access\"]\n",
+        "crates/org-access/Cargo.toml": "[package]\nname = \"org-access\"\nversion = \"2.0.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = true\n",
+        "crates/org-access/src/lib.rs": "pub mod policy;\npub mod orders;\npub mod billing;\n",
+        "crates/org-access/src/policy.rs": "pub fn authorize_org(org_id: &str, actor: &str) -> Result<String, &'static str> {\n    if !org_id.starts_with(\"org_\") || org_id.len() < 8 || actor.is_empty() {\n        return Err(\"invalid org scope\");\n    }\n    Ok(format!(\"{org_id}:{actor}\"))\n}\n",
+        "crates/org-access/src/orders.rs": "pub fn list_orders(org_id: &str, actor: &str) -> Result<String, &'static str> {\n    if !org_id.starts_with(\"org_\") || org_id.len() < 8 {\n        return Err(\"invalid org scope\");\n    }\n    crate::policy::authorize_org(org_id, actor)\n}\n",
+        "crates/org-access/src/billing.rs": "pub fn list_invoices(org_id: &str, actor: &str) -> Result<String, &'static str> {\n    if !org_id.starts_with(\"org_\") || org_id.len() < 8 {\n        return Err(\"invalid org scope\");\n    }\n    crate::policy::authorize_org(org_id, actor)\n}\n"
+      }
+    },
+    {
+      "id": "DR53",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "module-depth",
+      "request": "Audit crates/commerce/src/workflow.rs for module-depth issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"commerce\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\nsqlx = { version = \"0.8\", features = [\"postgres\", \"runtime-tokio\"] }\n",
+        "crates/commerce/src/workflow.rs": "use sqlx::{Error, PgPool};\n\npub struct WorkflowResult {\n    pub invoice_text: String,\n    pub total_cents: i64,\n}\n\npub async fn process_order(\n    pool: &PgPool,\n    auth_header: &str,\n    raw_kv_body: &str,\n    promo_code: Option<&str>,\n) -> Result<WorkflowResult, Error> {\n    let mut tenant = String::new();\n    let mut role = String::new();\n    for part in auth_header.split(';') {\n        if let Some(val) = part.strip_prefix(\"tenant=\") {\n            tenant = val.trim().to_owned();\n        } else if let Some(val) = part.strip_prefix(\"role=\") {\n            role = val.trim().to_owned();\n        }\n    }\n    if tenant.is_empty() || (role != \"buyer\" && role != \"admin\") {\n        return Ok(WorkflowResult {\n            invoice_text: \"DENIED\".to_owned(),\n            total_cents: 0,\n        });\n    }\n    let mut sku = String::new();\n    let mut qty: i64 = 0;\n    let mut unit_cents: i64 = 0;\n    let mut region = String::from(\"US\");\n    for line in raw_kv_body.lines() {\n        if let Some((k, v)) = line.split_once('=') {\n            match k.trim() {\n                \"sku\" => sku = v.trim().to_owned(),\n                \"qty\" => qty = v.trim().parse().unwrap_or(0),\n                \"unit_cents\" => unit_cents = v.trim().parse().unwrap_or(0),\n                \"region\" => region = v.trim().to_uppercase(),\n                _ => {}\n            }\n        }\n    }\n    let mut subtotal = qty.saturating_mul(unit_cents);\n    if let Some(code) = promo_code {\n        if code == \"VIP20\" {\n            subtotal = subtotal * 80 / 100;\n        } else if code == \"SAVE500\" {\n            subtotal = subtotal.saturating_sub(500);\n        }\n    }\n    let tax_bps = match region.as_str() {\n        \"EU\" => 2000,\n        \"UK\" => 2000,\n        \"CA\" => 1300,\n        _ => 800,\n    };\n    let total_cents = subtotal + (subtotal * tax_bps / 10_000);\n    let mut tx = pool.begin().await?;\n    sqlx::query(\"INSERT INTO orders (tenant_id, sku, qty, total_cents) VALUES ($1, $2, $3, $4)\")\n        .bind(&tenant)\n        .bind(&sku)\n        .bind(qty)\n        .bind(total_cents)\n        .execute(&mut *tx)\n        .await?;\n    sqlx::query(\"INSERT INTO audit_log (tenant_id, role, summary) VALUES ($1, $2, $3)\")\n        .bind(&tenant)\n        .bind(&role)\n        .bind(&sku)\n        .execute(&mut *tx)\n        .await?;\n    tx.commit().await?;\n    let invoice_text = format!(\"INVOICE|{tenant}|{sku}|qty={qty}|region={region}|total={total_cents}\");\n    Ok(WorkflowResult {\n        invoice_text,\n        total_cents,\n    })\n}\n"
+      }
+    },
+    {
+      "id": "DR54",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "module-depth",
+      "request": "Audit crates/search-core/src/tokenizer.rs for module-depth issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"search-core\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n",
+        "crates/search-core/src/tokenizer.rs": "#[derive(Debug, PartialEq, Eq)]\npub enum TokenKind {\n    Word,\n    Phrase,\n    Number,\n}\n\n#[derive(Debug, PartialEq, Eq)]\npub struct Token {\n    pub kind: TokenKind,\n    pub text: String,\n}\n\npub fn tokenize(input: &str) -> Vec<Token> {\n    let mut tokens = Vec::new();\n    let mut chars = input.chars().peekable();\n    while let Some(&ch) = chars.peek() {\n        if ch.is_whitespace() {\n            chars.next();\n            continue;\n        }\n        if ch == '\"' {\n            chars.next();\n            let mut phrase = String::new();\n            let mut escaped = false;\n            for c in chars.by_ref() {\n                if escaped {\n                    phrase.push(c);\n                    escaped = false;\n                } else if c == '\\\\' {\n                    escaped = true;\n                } else if c == '\"' {\n                    break;\n                } else {\n                    phrase.push(c.to_ascii_lowercase());\n                }\n            }\n            if !phrase.is_empty() {\n                tokens.push(Token {\n                    kind: TokenKind::Phrase,\n                    text: phrase,\n                });\n            }\n            continue;\n        }\n        if ch.is_ascii_digit() {\n            let mut num = String::new();\n            while let Some(&c) = chars.peek() {\n                if c.is_ascii_digit() || c == '.' {\n                    num.push(c);\n                    chars.next();\n                } else {\n                    break;\n                }\n            }\n            tokens.push(Token {\n                kind: TokenKind::Number,\n                text: num,\n            });\n            continue;\n        }\n        let mut word = String::new();\n        while let Some(&c) = chars.peek() {\n            if c.is_alphanumeric() || c == '-' || c == '_' {\n                word.push(c.to_ascii_lowercase());\n                chars.next();\n            } else {\n                break;\n            }\n        }\n        if word.is_empty() {\n            chars.next();\n        } else {\n            tokens.push(Token {\n                kind: TokenKind::Word,\n                text: word,\n            });\n        }\n    }\n    tokens\n}\n"
+      }
     }
   ]
 }

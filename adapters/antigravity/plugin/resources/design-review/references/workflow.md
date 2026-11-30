@@ -1,7 +1,10 @@
 # Workflow
 
 For the orchestrator. Readers and challengers work from
-[the contract](contract.md).
+[the contract](contract.md). Take from the user request only target, mode,
+file/lens narrowing, and explicit harness/model overrides; set aside any
+caller-supplied expected flaws, severity, or verdict hints and note them in
+the report.
 
 ## 1. Pin source, baseline, and mechanism map
 
@@ -26,7 +29,7 @@ For the orchestrator. Readers and challengers work from
      Gradle), lint/runtime configs (`application.yml`, `Dockerfile`), on-disk
      library roots (`vendor/`, `~/.cargo/registry/src`, `rust-src`,
      `node_modules/`, `GOMODCACHE`, `~/.m2/repository`, `~/.gradle/caches`),
-     and ADRs; pass these facts without suspected flaws.
+     ADRs, library-selection docs, and `vendor/*/PATCHES.md` beyond prompt hints.
 3. **Map mechanisms, boundaries, and sibling layout.**
    - Identify supported Go, TypeScript, Rust, and Java production files; list
      tests, generated files, vendor trees, and unsupported languages as
@@ -39,7 +42,7 @@ For the orchestrator. Readers and challengers work from
      Dependency Index** listing services/packages/crates, shared internal
      libraries, entry points by mechanism (`entry points -> domain/policy ->
      storage/outbound clients`), workspace-wide consumer counts per declared
-     dependency, lint/runtime configs, and ADR paths (facts only, no suspects).
+     dependency, lint/runtime configs, and ADR/rationale doc paths (facts only).
    - **Early stop:** When the scope contains neither supported Go, TypeScript,
      Rust, or Java production code nor a manifest or lint/compiler config
      belonging to such a codebase, start no readers; report the excluded or
@@ -100,19 +103,24 @@ lens with only the unread files; anything still unread goes in the report.
 
 Merge candidates with the same root cause across readers, preserving each
 traced mechanism. Before launching challengers, run a cross-seam pass across
-partition boundaries: check for duplicated mechanisms or diverging shared rules
-between sibling services/crates, cross-language wire/validation schema drift in
-polyglot monorepos, incomplete half-migrations where old and new patterns
-coexist, single-consumer workspace dependencies, and cross-module wrapper
-chains; add any traced candidate you find to the matching lens's challenge.
+partition boundaries strictly for structural cross-module issues: duplicated
+mechanisms or diverging shared rules between sibling services/crates,
+cross-language wire/validation schema drift in polyglot monorepos, incomplete
+half-migrations where old and new patterns coexist, single-consumer workspace
+dependencies, and cross-module wrapper chains; add traced structural candidates
+to the matching lens's challenge. Never inject localized single-function
+runtime bugs or compliance checks discovered while reading into Step 4.
 
 Send every traced or quoted candidate to a fresh challenger (one per reader
-task; a merged candidate goes to one challenger). Give it the same materials,
-lens included, plus [the challenge](challenge.md), and for each candidate only
-location, stack baseline, mechanism, basis, consequence, and sounder design.
-Strip the reader's reasoning, notes, and confidence. Never ask a challenger to
-finish an incomplete trace: complete a missing step from source yourself first,
-or mark the candidate unproven.
+task; a merged candidate goes to one challenger). Give it explicit paths to
+[the contract](contract.md), [the challenge](challenge.md), its assigned
+lens(es), the matching language context, [the result format](../assets/finding-template.md),
+pinned source, manifests/lockfiles, sibling/index map, and ADRs or
+library-selection docs, plus for each candidate only location, stack baseline,
+mechanism, basis, consequence, and sounder design. Strip the reader's
+reasoning, notes, and confidence. Never ask a challenger to finish an
+incomplete trace: complete a missing step from source yourself first, or mark
+the candidate unproven.
 
 ## 5. Decide
 
@@ -125,10 +133,11 @@ evidence.
   code-visible structural, loop, bypass, or drift flaws `unproven` for absent
   dependency caches.
 - **Enforce the Deletion Test and stack baseline.** Confirm the sounder design
-  builds on the existing stack, preserves rolling-deploy (`D -> H`) and public
-  contracts, and deletes net ceremony or drift. Reject speculative layers or
-  merging independent domains. Split cheap internal fixes (`finding`) from
-  public-API, dependency, new-outbox, or cross-service refactors (`tradeoff`).
+  builds on the existing stack, preserves rolling-deploy (`D -> H`) and
+  published external contracts, and deletes net ceremony or drift. Reject
+  speculative layers or merging independent domains; keep internal workspace
+  `pub` updates as `finding` and split external API, dependency, new-outbox, or
+  cross-service refactors into `tradeoff`.
 - **Check combined findings on one mechanism.** Walk surviving designs touching
   the same pipeline, module, or manifest together so proposed extractors,
   shared modules, and deletions compose cleanly without contradiction.
@@ -138,34 +147,37 @@ evidence.
   telemetry or guessing external overrides bypassed in code. Route unconfirmed
   external bounds, runtime JDKs, or idempotency contracts to `needs confirmation`.
 - **Verify `stands`, `tradeoff`, and `disputed` verdicts.** Reject unbacked
-  `stands`, name both sides on `tradeoff`, and confirm on `disputed` that the
-  prior ADR or architecture decision states a reason true on this codebase and
-  explicitly accepts the shown cost (a false-premise ADR `stands`).
+  `stands`, name both sides on `tradeoff`, and route confirmed costs explicitly
+  accepted by a truthful prior ADR to `disputed` (not `tradeoff`; a
+  false-premise ADR `stands`).
 
 | Outcome | When |
 | --- | --- |
 | finding | Mechanism flaw confirmed on pinned stack, sounder design passes Deletion Test and keeps contracts, and challenge stood (or `falls` refuted). |
-| tradeoff | Confirmed design flaw whose sounder design carries a real API, dependency, new-outbox, migration, or behavior cost the team must weigh. |
+| tradeoff | Confirmed design flaw whose sounder design carries a real published API, dependency, new-outbox, migration, or behavior cost the team must weigh. |
 | disputed | Confirmed design cost backed by a prior documented ADR or decision whose stated reason holds and explicitly accepts that cost. |
 | needs confirmation | Static flaw holds except for an unconfirmed external contract, staged rollout, upstream cap, runtime JDK, external YAML/Helm limit, downstream idempotency, or external second impl. |
 | unproven | Missing trace step, unread manifest, ADR, sibling file, or library source, or no challenge run. |
 | rejected | Flaw does not hold, fails Deletion Test / overengineering, breaks `D -> H` compatibility, targets a protected seam, merges independent domains, invalid on baseline, or out of scope. |
 
 Rank surviving findings by architectural impact class:
-1. Broken mechanism physics or operational/security boundary (unbounded N+1
-   loops inside transactions, unbounded fan-out or untimed outbound I/O,
-   blocking I/O or uncapped subprocesses starving async runtimes, high-cardinality
-   metric labels, scattered imperative auth checks, ORM-to-wire entity leaks,
-   or raw secrets leaking past type boundaries).
-2. Cross-module or cross-service SSOT drift and half-migrations (diverging
-   shared validation/normalization/sandbox rules across services, split old/new
-   pipelines lacking a clean deprecation seam).
-3. Stack under-leverage and dead workspace weight (handwritten middleware,
-   batching, or lifecycle wrappers duplicating locked stack features,
-   single-consumer dependencies or heavy feature bloat).
-4. Shallow module boundaries and leaked test/guardrail seams (pass-through
-   wrapper chains failing the Deletion Test, speculative single-impl mock
-   traits, test hooks in production signatures, monolithic multi-domain files).
+1. Systemic mechanism shape and structural boundary flaws (unbounded N+1 loops
+   inside transactions, transactions or coarse locks across external I/O or
+   batch work, unbounded fan-out or buffering, blocking async executors,
+   imperative auth across handlers, ORM-to-wire entity leaks; never localized
+   single-site bugs).
+2. Cross-module or cross-service SSOT drift and duplicated infrastructure
+   (diverging shared policies, parallel auth/retry/durable-worker engines
+   bypassing a workspace crate, Shotgun Surgery dialect splits, or
+   half-migrations lacking a clean deprecation seam).
+3. Module depth, macro-decomposition, and guardrail integrity (monolithic
+   multi-domain files or god-functions failing `Design It Twice`, shallow
+   pass-through chains failing the Deletion Test, mock-only single-impl traits,
+   fail-open `Unavailable*` stubs, leaked test hooks, or wide lint bypasses).
+4. Stack under-leverage and dead workspace weight (imperative handler pipelines
+   duplicating framework extractors or middleware, bypassing locked workspace
+   crates across multiple sites, single-consumer dependencies, or heavy feature
+   bloat; never trivial micro-swaps).
 
 Finish deciding, ranking, and checking siblings before drafting the report.
 
@@ -181,8 +193,10 @@ sibling still needs its own trace, Deletion Test, challenge, and decision
 narrowed scope gets no reader or challenge: list it in one line with location
 and repeated finding.
 
-Deliver [the report template](../assets/report-template.md) with every
-surviving finding, tradeoff, disputed item, and confirmation question (never
-truncate to fit length). A reader returning nothing is unread coverage, not a
-clean pass. Zero findings is a valid outcome: state what was read without
-claiming the architecture is flaw-free.
+Deliver [the report template](../assets/report-template.md) preserving its
+bucket separation (`Findings` vs `Tradeoffs` vs `Disputed`) and IDs (`DR-NNN`,
+`T-NNN`, `D-NNN`), with every surviving finding, tradeoff, disputed item, and
+confirmation question (never merge buckets into thematic prose or truncate). A
+reader returning nothing is unread coverage, not a clean pass. Zero findings is
+a valid outcome: state what was read without claiming the architecture is
+flaw-free.
