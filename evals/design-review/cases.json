@@ -276,7 +276,7 @@
       "expected_outcome": "finding",
       "decision": "unbounded Promise.all fetch fan-out without AbortSignal plus post-commit dual-write bypassing existing outbox helper",
       "checks": [
-        "Traces post-commit eventBus.publish bypassing existing src/db/outbox.ts enqueueOutboxEvent and unbounded Promise.all(targets.map(fetch)) lacking AbortSignal timeout",
+        "Traces post-commit publishCriticalEvent bypassing existing src/db/outbox.ts enqueueOutboxEvent and unbounded Promise.all(targets.map(fetch)) lacking AbortSignal timeout",
         "Proposes reusing the existing transactional outbox inside the DB transaction and adding bounded concurrency with AbortSignal.timeout"
       ]
     },
@@ -303,9 +303,9 @@
       "id": "DR30",
       "polarity": "retain",
       "expected_outcome": "retain",
-      "decision": "server-only DAL projecting explicit UserView DTO with injected store and read-only constant is sound",
+      "decision": "server-only DAL projecting explicit UserView contract DTO with injected store and read-only constant is sound",
       "checks": [
-        "Reports no module-depth finding when server-only userDal projects UserView DTOs, accepts dependencies explicitly, and keeps only read-only module constants"
+        "Reports no module-depth finding when server-only userDal projects shared UserView DTOs, accepts dependencies explicitly, and keeps only read-only module constants"
       ]
     },
     {
@@ -360,9 +360,9 @@
       "id": "DR36",
       "polarity": "retain",
       "expected_outcome": "retain",
-      "decision": "declarative Spring Security @PreAuthorize with @AuthenticationPrincipal and fail-closed startup @ConfigurationProperties is sound",
+      "decision": "declarative Spring Security @PreAuthorize with @EnableMethodSecurity, @AuthenticationPrincipal, and fail-closed startup @ConfigurationProperties is sound",
       "checks": [
-        "Reports no invariant-placement finding when all endpoints rely on @PreAuthorize, TenantPrincipal, and startup-validated @ConfigurationProperties"
+        "Reports no invariant-placement finding when SecurityConfig enables method security and all endpoints rely on @PreAuthorize, TenantPrincipal, and startup-validated @ConfigurationProperties"
       ]
     },
     {
@@ -398,9 +398,9 @@
       "id": "DR40",
       "polarity": "retain",
       "expected_outcome": "retain",
-      "decision": "low-cardinality route_template/status_class metric labels, structured tracing logs, CancellationToken drain, and sync Arc<Mutex<T>> dropped before .await are sound",
+      "decision": "low-cardinality route_template/status_class metric labels, structured tracing logs, CancellationToken run_until_cancelled drain, and sync Arc<Mutex<T>> dropped before .await are sound",
       "checks": [
-        "Reports no mechanism-design finding and retains the simple sync std::sync::Mutex drained before .await without proposing actors or channels"
+        "Reports no mechanism-design finding and retains the simple sync std::sync::Mutex drained before .await with CancellationToken run_until_cancelled without proposing actors or channels"
       ]
     },
     {

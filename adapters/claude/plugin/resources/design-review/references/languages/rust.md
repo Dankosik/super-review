@@ -27,7 +27,8 @@ never code-visible structural, bypass, or drift flaws.
   blocking disk, compression, or subprocess APIs directly (especially behind
   `#![allow(...)]` disables), or hold `tokio::sync::Mutex`, a DB transaction,
   or a non-`Send` `std::sync::MutexGuard` (on `current_thread` futures) across
-  an external I/O `.await`? Verify the runtime flavor in `Cargo.lock` first.
+  an external I/O `.await`? Verify enabled features and runtime flavor in
+  `Cargo.toml` and runtime setup first.
 - **Unbounded fan-out and unstructured concurrency**: do handlers or loops
   spawn unbounded concurrent tasks over dynamic inputs without a semaphore or
   bounded stream, or detach `tokio::spawn` background workers without

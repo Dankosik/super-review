@@ -80,34 +80,34 @@ six decision outcomes (`finding`, `finding+tradeoff`, `tradeoff`, `disputed`,
 - `DR29` / `DR30` (`module-depth`, `typescript`, `change`): raw ORM
   `UserEntity` (`passwordHash`, `internalFlags`) leaking from server loader
   into Client Component props + hidden mutable module-level globals vs
-  `server-only` DAL projecting `UserView` DTOs with explicit store injection
-  and read-only constants.
+  `server-only` DAL projecting `UserView` DTOs from `src/contracts/userView.ts`
+  with explicit store injection and read-only constants.
 - `DR31` / `DR32` (`module-depth`, `java`, `subsystem-audit`): JPA `@Entity`
-  (`OrderEntity` with `internalCostCents` and lazy `@OneToMany`) returned
-  directly from `@RestController` under default OSIV + single-impl
+  (`OrderEntity` with `internalCostCents` and lazy `@OneToMany` `OrderLineEntity`)
+  returned directly from `@RestController` under default OSIV + single-impl
   `OrderService`/`OrderServiceImpl` pass-through vs explicit `OrderSummary`
-  record DTO + `open-in-view: false` + concrete `OrderService` + multi-impl
-  `PricingStrategy` seam.
+  record DTO + `open-in-view: false` + `@Transactional(readOnly = true)` concrete
+  `OrderService` + multi-impl `PricingStrategy` list dispatch.
 - `DR33` / `DR34` (`mechanism-design`, `java`, `change`): `@Transactional` held
   open across untimed `RestClient.create()` (bypassing `application.yml`) +
   blind fixed-sleep retries on 4xx vs split load/HTTP/persist + autoconfigured
   `RestClient.Builder` honoring `application.yml` timeouts + bounded 5xx-only
-  jittered backoff.
+  jittered backoff with `Idempotency-Key`.
 - `DR35` / `DR36` (`invariant-placement`, `java`, `change`): manual auth, role,
   and tenant header checks repeated across 4 controller endpoints (bypassing
   wired Spring Security) + fail-open lazy env flag vs declarative
-  `@PreAuthorize` + `@AuthenticationPrincipal` + fail-closed startup
-  `@ConfigurationProperties`.
+  `@EnableMethodSecurity` + `@PreAuthorize` + `@AuthenticationPrincipal` +
+  fail-closed startup `@ConfigurationProperties`.
 - `DR37` / `DR38` (`invariant-placement`, `rust`, `change`): cross-module
-  workflow state as boolean/`Option` flag soup checked across 3 modules vs
-  closed `enum OrderState` with single boundary parser while keeping orthogonal
-  `is_pinned`/`is_archived` bools.
+  workflow state as boolean/`Option` flag soup checked across 3 internal modules
+  behind a symmetric crate facade vs closed `enum OrderState` with single
+  boundary parser while keeping orthogonal `is_pinned`/`is_archived` bools.
 - `DR39` / `DR40` (`mechanism-design`, `rust`, `subsystem-audit`):
   high-cardinality `user_id`/`raw_path` metric labels + detached `tokio::spawn`
   worker without `CancellationToken` drain + `tokio::sync::Mutex` held across
-  `.await` vs low-cardinality metric labels (`user_id` in structured tracing),
-  `CancellationToken` drain, and plain sync `Arc<std::sync::Mutex<T>>` dropped
-  before `.await`.
+  `.await` vs low-cardinality metric labels (`user_id`/`raw_path` in structured
+  tracing), structured `CancellationToken::run_until_cancelled` drain, and plain
+  sync `Arc<std::sync::Mutex<T>>` dropped before `.await`.
 - `DR41` / `DR42` (`stack-leverage`, `typescript`, `change`): `as T` boundary
   casts + manual validation/error boilerplate bypassing installed `zod` +
   single-consumer `tiny-url-join` helper package vs `zod` boundary schema

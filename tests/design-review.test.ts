@@ -377,6 +377,16 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
     const neutralPayload = JSON.stringify({ files: trap.files, claim: trap.claim });
     expect(neutralPayload.includes(trap.grader.decision)).toBe(false);
     for (const check of trap.grader.checks) expect(neutralPayload.includes(check)).toBe(false);
+    const locMatch = /^([^:]+):.*\(lines (\d+)-(\d+)\)$/.exec(trap.claim.location);
+    expect(locMatch).not.toBeNull();
+    const locContent = trap.files[locMatch![1]!];
+    expect(locContent).toBeDefined();
+    const totalLines = locContent!.trimEnd().split("\n").length;
+    const startLine = Number(locMatch![2]);
+    const endLine = Number(locMatch![3]);
+    expect(startLine).toBeGreaterThanOrEqual(1);
+    expect(endLine).toBeGreaterThanOrEqual(startLine);
+    expect(endLine).toBeLessThanOrEqual(totalLines);
   }
 
   const byId = new Map(suite.cases.map(item => [item.id, item]));
@@ -412,16 +422,19 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
     "org/springframework/web/bind/annotation/RequestBody.java": "package org.springframework.web.bind.annotation;\npublic @interface RequestBody {}\n",
     "org/springframework/web/bind/annotation/RequestHeader.java": "package org.springframework.web.bind.annotation;\npublic @interface RequestHeader { String value() default \"\"; }\n",
     "org/springframework/web/bind/annotation/ExceptionHandler.java": "package org.springframework.web.bind.annotation;\npublic @interface ExceptionHandler { Class<? extends Throwable>[] value(); }\n",
-    "org/springframework/web/client/RestClient.java": "package org.springframework.web.client;\npublic interface RestClient { RequestBodyUriSpec post(); RequestHeadersUriSpec get(); static RestClient create() { return new StubClient(); } interface Builder { Builder baseUrl(String baseUrl); RestClient build(); } interface RequestHeadersUriSpec { RequestHeadersSpec uri(String uri, Object... uriVariables); } interface RequestBodyUriSpec { RequestBodySpec uri(String uri, Object... uriVariables); } interface RequestHeadersSpec { ResponseSpec retrieve(); } interface RequestBodySpec { RequestBodySpec body(Object body); ResponseSpec retrieve(); } interface ResponseSpec { <T> T body(Class<T> bodyType); } final class StubClient implements RestClient { @Override public RequestBodyUriSpec post() { return null; } @Override public RequestHeadersUriSpec get() { return null; } } }\n",
+    "org/springframework/web/client/RestClient.java": "package org.springframework.web.client;\npublic interface RestClient { RequestBodyUriSpec post(); RequestHeadersUriSpec get(); static RestClient create() { return new StubClient(); } interface Builder { Builder baseUrl(String baseUrl); RestClient build(); } interface RequestHeadersUriSpec { RequestHeadersSpec uri(String uri, Object... uriVariables); } interface RequestBodyUriSpec { RequestBodySpec uri(String uri, Object... uriVariables); } interface RequestHeadersSpec { RequestHeadersSpec header(String headerName, String... headerValues); ResponseSpec retrieve(); } interface RequestBodySpec { RequestBodySpec header(String headerName, String... headerValues); RequestBodySpec body(Object body); ResponseSpec retrieve(); } interface ResponseSpec { <T> T body(Class<T> bodyType); } final class StubClient implements RestClient { @Override public RequestBodyUriSpec post() { return null; } @Override public RequestHeadersUriSpec get() { return null; } } }\n",
     "org/springframework/web/client/HttpClientErrorException.java": "package org.springframework.web.client;\npublic class HttpClientErrorException extends RuntimeException { private static final long serialVersionUID = 1L; public HttpClientErrorException(String msg) { super(msg); } }\n",
     "org/springframework/web/client/HttpServerErrorException.java": "package org.springframework.web.client;\npublic class HttpServerErrorException extends RuntimeException { private static final long serialVersionUID = 1L; public HttpServerErrorException(String msg) { super(msg); } }\n",
     "org/springframework/stereotype/Service.java": "package org.springframework.stereotype;\npublic @interface Service {}\n",
     "org/springframework/stereotype/Component.java": "package org.springframework.stereotype;\npublic @interface Component {}\n",
-    "org/springframework/transaction/annotation/Transactional.java": "package org.springframework.transaction.annotation;\npublic @interface Transactional {}\n",
+    "org/springframework/context/annotation/Configuration.java": "package org.springframework.context.annotation;\npublic @interface Configuration {}\n",
+    "org/springframework/transaction/annotation/Transactional.java": "package org.springframework.transaction.annotation;\npublic @interface Transactional { boolean readOnly() default false; }\n",
     "org/springframework/security/access/prepost/PreAuthorize.java": "package org.springframework.security.access.prepost;\npublic @interface PreAuthorize { String value(); }\n",
+    "org/springframework/security/config/annotation/method/configuration/EnableMethodSecurity.java": "package org.springframework.security.config.annotation.method.configuration;\npublic @interface EnableMethodSecurity {}\n",
     "org/springframework/security/core/annotation/AuthenticationPrincipal.java": "package org.springframework.security.core.annotation;\npublic @interface AuthenticationPrincipal {}\n",
     "org/springframework/validation/annotation/Validated.java": "package org.springframework.validation.annotation;\npublic @interface Validated {}\n",
     "org/springframework/boot/context/properties/ConfigurationProperties.java": "package org.springframework.boot.context.properties;\npublic @interface ConfigurationProperties { String prefix() default \"\"; }\n",
+    "org/springframework/boot/context/properties/EnableConfigurationProperties.java": "package org.springframework.boot.context.properties;\npublic @interface EnableConfigurationProperties { Class<?>[] value() default {}; }\n",
     "jakarta/validation/Valid.java": "package jakarta.validation;\npublic @interface Valid {}\n",
     "jakarta/validation/constraints/NotBlank.java": "package jakarta.validation.constraints;\npublic @interface NotBlank {}\n",
     "jakarta/validation/constraints/NotNull.java": "package jakarta.validation.constraints;\npublic @interface NotNull {}\n",
@@ -519,6 +532,7 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
           "    impl CancellationToken {",
           "        pub async fn cancelled(&self) {}",
           "        pub fn is_cancelled(&self) -> bool { false }",
+          "        pub async fn run_until_cancelled<F: std::future::Future>(&self, fut: F) -> Option<F::Output> { Some(fut.await) }",
           "    }",
           "}",
         ].join("\n"),

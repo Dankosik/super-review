@@ -194,23 +194,26 @@ or pruning route to `Needs your confirmation`.
 Design Review sits between local readability (Super Review) and high-level
 system design (out of scope). A codebase can compile cleanly, read locally, and
 pass unit tests while still implementing a technical mechanism poorly: running
-hundreds of N+1 queries inside one transaction, hiding blocking disk I/O behind
-a file-wide lint allow, scattering imperative auth checks across dozens of
-handlers instead of using a wired framework extractor, duplicating subprocess
-sandboxes, carrying single-use dependencies, or leaving half-migrated copies of
-a shared rule drifting across services.
+hundreds of N+1 queries inside one transaction, firing unbounded concurrent
+fan-out or untimed outbound HTTP calls, hiding blocking disk I/O behind
+a file-wide lint allow, leaking raw ORM entities past wire boundaries,
+scattering imperative auth checks across dozens of handlers instead of using a
+wired framework extractor, duplicating subprocess sandboxes, carrying
+single-use dependencies, or leaving half-migrated copies of a shared rule
+drifting across services.
 
 Five lenses (`mechanism-design`, `stack-leverage`, `invariant-placement`,
 `module-depth`, `ssot-and-drift`) trace these structural flaws in both pre-merge
 PR reviews and periodic subsystem/repository audits. Every finding requires four
 checkable parts (mechanism trace grounded in manifests/siblings/ADRs, `written`/
 `stack`/`mechanism` basis, concrete consequence with counts, and a sounder
-design valid on the existing stack that passes the **Deletion Test**) plus
-survival of an independent challenger (`design-challenger`). The challenger is
-specifically calibrated to reject overengineering, fake abstractions, and
-accidental merging of independent domains, while protecting valid ADR seams,
-narrow non-deterministic test seams (`Clock`), and runtime-only startup config
-guards.
+design valid on the existing stack that passes the **Deletion Test** while
+preserving rolling-deploy `D -> H` state) plus survival of an independent
+challenger (`design-challenger`). The challenger is specifically calibrated to
+reject overengineering, fake abstractions, and accidental merging of independent
+domains, while protecting valid ADR seams, narrow non-deterministic test seams
+(`Clock`), runtime-only startup config guards, prod Null Objects, and read-only
+globals.
 
 ## Why nothing is run
 
