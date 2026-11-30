@@ -15,26 +15,32 @@ complexity hidden behind simple seams?**
 ## Look for
 
 Inspect module hierarchies, trait/interface implementations, wrapper layers,
-production signatures with test hooks, oversized files, and lint overrides.
+ORM/wire boundaries, mutable globals, production test hooks, oversized files,
+and lint overrides.
 
 - **Shallow pass-through chains failing the Deletion Test**: multi-layer
-  facade/service/adapter/repository wrappers that forward identical signatures
-  one-to-one without encapsulating policy, state, or translation, so deleting
-  the middle layer strictly simplifies callers.
+  facade/service/adapter/repository wrappers or one-to-one internal DTO mirrors
+  between internal service and repository layers that forward identical shapes
+  without encapsulating policy, state, or translation.
+- **Persistence-to-wire entity leakage**: returning raw ORM or persistence
+  entities directly from public HTTP/RPC handlers or client boundaries, coupling
+  schema columns, internal/sensitive fields, or lazy-loading sessions to
+  external contracts instead of projecting explicit boundary DTOs.
 - **Speculative single-implementation mock traits**: production interfaces or
-  traits with one concrete implementation and no ADR or external-boundary
-  justification, introduced solely to inject mocks where a concrete type or
-  real boundary fixture suffices.
+  traits with one concrete implementation and no ADR, proxy/SPI, or external
+  boundary justification, added solely for mocks where a concrete type suffices.
 - **Test hooks leaking into production signatures**: test-only boolean flags,
-  backdoor constructors, or conditional test branches threaded through
-  production code where a narrow seam or test helper belongs outside
-  production APIs.
+  `override_*` hooks, public mock setters, backdoor constructors, or conditional
+  test branches threaded through production APIs.
+- **Hidden mutable global state**: package- or module-level mutable singletons,
+  registries, or caches mutated implicitly across calls, creating hidden
+  coupling and ordering hazards instead of explicit dependency ownership.
 - **Guardrail bypasses hiding design debt**: crate-wide, file-wide, or
   class-wide lint or compiler disables that silence real architectural hazards
   such as blocking calls in async code, unchecked errors, or dead surface.
-- **Monolithic multi-domain files**: single oversized files combining
-  unrelated subsystems, lifecycles, and domain policies with tangled private
-  state where cohesive mechanism-aligned modules clarify ownership.
+- **Monolithic multi-domain files**: single oversized files tangling unrelated
+  subsystems, lifecycles, and private state where cohesive mechanism-aligned
+  modules clarify ownership.
 
 ## Not a finding
 
@@ -44,6 +50,9 @@ production signatures with test hooks, oversized files, and lint overrides.
 - Small testability seams for non-deterministic external effects such as
   wall-clock time (`Clock`), randomness, or external network/payment gateways.
 - Thin boundary adapters whose explicit job is separating wire/HTTP/framework
-  DTOs from pure domain logic.
+  DTOs from pure domain or persistence internals.
+- Production Null Object or no-op implementations (such as no-op metrics or
+  rate limiters) and immutable read-only singletons (compiled regexes, constant
+  tables, or static pools).
 - Narrowly scoped single-line lint overrides carrying a clear, truthful
   justification.

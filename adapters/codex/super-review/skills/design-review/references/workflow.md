@@ -23,11 +23,10 @@ For the orchestrator. Readers and challengers work from
      or repository audit).
    - Locate workspace manifests/lockfiles (`Cargo.toml`/`Cargo.lock`,
      `go.mod`/`go.sum`, `package.json`/`tsconfig.json`/lockfiles, `pom.xml`/
-     Gradle), lint/compiler configs, on-disk library/stdlib roots (`vendor/`,
-     `~/.cargo/registry/src`, `rust-src`, `node_modules/`, `GOMODCACHE`,
-     `~/.m2/repository`, `~/.gradle/caches`), and ADRs or architecture docs.
-   - Hand this factual baseline to every reader and challenger as context only,
-     never as suspected flaws or decisions to enforce blindly.
+     Gradle), lint/runtime configs (`application.yml`, `Dockerfile`), on-disk
+     library roots (`vendor/`, `~/.cargo/registry/src`, `rust-src`,
+     `node_modules/`, `GOMODCACHE`, `~/.m2/repository`, `~/.gradle/caches`),
+     and ADRs; pass these facts without suspected flaws.
 3. **Map mechanisms, boundaries, and sibling layout.**
    - Identify supported Go, TypeScript, Rust, and Java production files; list
      tests, generated files, vendor trees, and unsupported languages as
@@ -36,10 +35,11 @@ For the orchestrator. Readers and challengers work from
    - For `change` reviews, map the changed files, their callers/callees, and
      sibling crates/packages/services in the workspace so readers can spot
      cross-service drift and half-migrations beyond the diff.
-   - For `subsystem-audit`, map the key technical mechanisms (request/auth
-     pipelines, ingestion/parsers, transactional writers, subprocess/worker
-     runners, shared domain policies, workspace crate/package layout) and entry
-     points first so readers inspect mechanisms end to end.
+   - For `subsystem-audit`, build a compact factual **Workspace Mechanism &
+     Dependency Index** listing services/packages/crates, shared internal
+     libraries, entry points by mechanism (`entry points -> domain/policy ->
+     storage/outbound clients`), workspace-wide consumer counts per declared
+     dependency, lint/runtime configs, and ADR paths (facts only, no suspects).
    - **Early stop:** When the scope contains neither supported Go, TypeScript,
      Rust, or Java production code nor a manifest or lint/compiler config
      belonging to such a codebase, start no readers; report the excluded or
@@ -49,11 +49,11 @@ For the orchestrator. Readers and challengers work from
 
 | Lens | Asks | Selected when the area has |
 | --- | --- | --- |
-| [mechanism-design](lenses/mechanism-design.md) | Is the technical mechanism or pipeline shaped properly for its I/O, data flow, isolation, and lifecycle? | Database transactions, loops doing I/O, parsers/streams, subprocesses, async workers, retries, queues, or shutdown/cancellation paths. |
+| [mechanism-design](lenses/mechanism-design.md) | Is the technical mechanism or pipeline shaped properly for its I/O, data flow, isolation, and lifecycle? | DB transactions, I/O loops, fan-out, outbound clients, parsers/streams, subprocesses, async workers, retries, dual-writes, metrics, or shutdown paths. |
 | [stack-leverage](lenses/stack-leverage.md) | Does the code use the frameworks, drivers, runtimes, and libraries already in the manifest instead of re-implementing or carrying dead weight? | Web/RPC frameworks, DB/HTTP/async libraries, utility crates/packages, workspace manifests, or handwritten wrappers around stack features. |
-| [invariant-placement](lenses/invariant-placement.md) | Is each domain, security, or operational invariant enforced at the strongest layer available instead of scattered runtime checks? | Auth/tenant checks, boundary validation, secret/credential handling, state transitions, config/startup loading, or schema-enforced constraints. |
-| [module-depth](lenses/module-depth.md) | Are modules, abstractions, and boundaries deep and honest, with real complexity hidden behind simple seams? | Traits/interfaces, wrapper layers, multi-module seams, test hooks in production code, large multi-domain files, or lint/guardrail suppressions. |
-| [ssot-and-drift](lenses/ssot-and-drift.md) | Does each shared rule, policy, mechanism, or migration live in one authoritative place across modules and services? | Multi-module or multi-service workspaces, shared validation/normalization/sandbox rules, config constants, or ongoing/partial migrations. |
+| [invariant-placement](lenses/invariant-placement.md) | Is each domain, security, or operational invariant enforced at the strongest layer available instead of scattered runtime checks? | Auth/tenant checks, boundary validation, secret/credential handling, cross-module workflow states, config/startup loading, or schema constraints. |
+| [module-depth](lenses/module-depth.md) | Are modules, abstractions, and boundaries deep and honest, with real complexity hidden behind simple seams? | Traits/interfaces, wrapper layers, ORM-to-wire boundaries, mutable globals, test hooks in production code, multi-domain files, or lint suppressions. |
+| [ssot-and-drift](lenses/ssot-and-drift.md) | Does each shared rule, policy, mechanism, or migration live in one authoritative place across modules and services? | Multi-module or multi-service workspaces, shared validation/normalization/sandbox rules, split config validators, constants, or partial migrations. |
 
 Select every lens whose signal is present and state which were omitted and why
 (never drop a lens just because a change is small).
@@ -63,10 +63,15 @@ in one package/module), pair related lenses while keeping cross-module SSOT
 search isolated: pair `mechanism-design` with `stack-leverage`, pair
 `invariant-placement` with `module-depth`, and keep `ssot-and-drift` solo (at
 most three readers). Each paired reader runs both full passes and reports
-coverage separately. For larger PRs and all `subsystem-audit` runs, keep all five
-lenses solo. Partition mixed-language scopes by language, and split large
-subsystems along mechanism or service boundaries when one reader cannot read
-its files, manifests, and relevant ADRs in full. When splitting a large
+coverage separately. Keep all five lenses solo for larger PRs, any small change
+touching multiple packages/services, workspace manifests, lint configs, ADRs,
+or shared packages, and all `subsystem-audit` runs. Partition mixed-language
+scopes by language, and split large subsystems along mechanism or service
+boundaries (walking `entry points -> domain/policy -> storage/outbound clients`
+from the index rather than alphabetical directories) when one reader cannot
+read its files, manifests, and relevant ADRs in full. Never slice
+`ssot-and-drift` into isolated single-service silos: group its scope across
+shared packages and common domain/contract boundaries. When splitting a large
 `subsystem-audit` across partitions would start more than 20 reader tasks,
 announce the partition map and task count and confirm scope with the user
 before dispatching. Readers overlap on purpose; you merge their outputs.
@@ -75,14 +80,16 @@ before dispatching. Readers overlap on purpose; you merge their outputs.
 
 Start each reader in a fresh context with no conversation history and no peer
 results. Supply: target, mode (`change` or `subsystem-audit`), pinned revision,
-assigned lens or pair, exact files, workspace/sibling layout map, manifest and
-lockfile paths, ADR paths, on-disk source roots (plus the `D..H` diff with
-removed lines inline, manifest/ADR excerpts, and sibling excerpts when readers
-lack Git/shell access), and paths to [the contract](contract.md), its assigned
-lens(es), the matching language context ([Go](languages/go.md),
-[TypeScript](languages/typescript.md), [Rust](languages/rust.md), or
-[Java](languages/java.md)), and [the result format](../assets/finding-template.md).
-Never supply suspected flaws, prior findings, decisions to respect, or severity.
+assigned lens or pair, exact files, workspace/sibling layout map (including the
+Workspace Mechanism & Dependency Index in `subsystem-audit`), manifest,
+lockfile, runtime/lint config, and ADR paths, on-disk source roots (plus the
+`D..H` diff with removed lines inline, manifest/config/ADR excerpts, and
+sibling excerpts when readers lack Git/shell access), and paths to
+[the contract](contract.md), its assigned lens(es), the matching language
+context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
+[Rust](languages/rust.md), or [Java](languages/java.md)), and
+[the result format](../assets/finding-template.md). Never supply suspected
+flaws, prior findings, decisions to respect, or severity.
 
 Run up to eight agents concurrently unless the user overrides the limit,
 honoring explicit user model/effort overrides through native configuration. If
@@ -94,10 +101,10 @@ lens with only the unread files; anything still unread goes in the report.
 Merge candidates with the same root cause across readers, preserving each
 traced mechanism. Before launching challengers, run a cross-seam pass across
 partition boundaries: check for duplicated mechanisms or diverging shared rules
-between sibling services/crates, incomplete half-migrations where old and new
-patterns coexist, single-consumer workspace dependencies, and cross-module
-wrapper chains; add any traced candidate you find to the matching lens's
-challenge.
+between sibling services/crates, cross-language wire/validation schema drift in
+polyglot monorepos, incomplete half-migrations where old and new patterns
+coexist, single-consumer workspace dependencies, and cross-module wrapper
+chains; add any traced candidate you find to the matching lens's challenge.
 
 Send every traced or quoted candidate to a fresh challenger (one per reader
 task; a merged candidate goes to one challenger). Give it the same materials,
@@ -118,20 +125,18 @@ evidence.
   code-visible structural, loop, bypass, or drift flaws `unproven` for absent
   dependency caches.
 - **Enforce the Deletion Test and stack baseline.** Confirm the sounder design
-  builds within the project's existing language version, runtime, dependencies,
-  and enabled features, keeps contracts, and demonstrably simplifies callers or
-  deletes drift. Reject overengineering, speculative interfaces, or merging
-  independent domains. Split cheap internal improvements (`finding`) from
-  heavier public-API, dependency, or cross-service refactors (`tradeoff`).
+  builds on the existing stack, preserves rolling-deploy (`D -> H`) and public
+  contracts, and deletes net ceremony or drift. Reject speculative layers or
+  merging independent domains. Split cheap internal fixes (`finding`) from
+  public-API, dependency, new-outbox, or cross-service refactors (`tradeoff`).
 - **Check combined findings on one mechanism.** Walk surviving designs touching
   the same pipeline, module, or manifest together so proposed extractors,
   shared modules, and deletions compose cleanly without contradiction.
 - **Weigh the challenge as an argument, not a ruling.** Verify quoted evidence
-  on `falls`: protect valid ADR seams, narrow non-deterministic test seams
-  (such as `Clock` or external gateways), and runtime-only startup guards;
-  refute `falls` demanding telemetry on statically provable structural flaws.
-  When `falls` rests only on an unconfirmed external contract, staged rollout,
-  or upstream bound while the flaw holds, route to `needs confirmation`.
+  on `falls`: protect valid ADRs, narrow non-deterministic seams (`Clock`),
+  startup guards, and verified YAML/runtime configs; refute `falls` demanding
+  telemetry or guessing external overrides bypassed in code. Route unconfirmed
+  external bounds, runtime JDKs, or idempotency contracts to `needs confirmation`.
 - **Verify `stands`, `tradeoff`, and `disputed` verdicts.** Reject unbacked
   `stands`, name both sides on `tradeoff`, and confirm on `disputed` that the
   prior ADR or architecture decision states a reason true on this codebase and
@@ -140,17 +145,18 @@ evidence.
 | Outcome | When |
 | --- | --- |
 | finding | Mechanism flaw confirmed on pinned stack, sounder design passes Deletion Test and keeps contracts, and challenge stood (or `falls` refuted). |
-| tradeoff | Confirmed design flaw whose sounder design carries a real API, dependency, migration, or behavior cost the team must weigh. |
+| tradeoff | Confirmed design flaw whose sounder design carries a real API, dependency, new-outbox, migration, or behavior cost the team must weigh. |
 | disputed | Confirmed design cost backed by a prior documented ADR or decision whose stated reason holds and explicitly accepts that cost. |
-| needs confirmation | Static flaw holds except for an unconfirmed external consumer contract, intentional staged migration, upstream input bound, or external second impl. |
+| needs confirmation | Static flaw holds except for an unconfirmed external contract, staged rollout, upstream cap, runtime JDK, external YAML/Helm limit, downstream idempotency, or external second impl. |
 | unproven | Missing trace step, unread manifest, ADR, sibling file, or library source, or no challenge run. |
-| rejected | Flaw does not hold, fails Deletion Test / overengineering, targets an ADR-protected or non-deterministic test seam, merges independent domains, invalid on stack baseline, or out of scope. |
+| rejected | Flaw does not hold, fails Deletion Test / overengineering, breaks `D -> H` compatibility, targets a protected seam, merges independent domains, invalid on baseline, or out of scope. |
 
 Rank surviving findings by architectural impact class:
 1. Broken mechanism physics or operational/security boundary (unbounded N+1
-   loops inside transactions, blocking I/O or unbounded subprocesses starving
-   async runtimes behind lint bypasses, scattered imperative auth/tenant checks
-   bypassing framework boundaries, raw secrets leaking past type boundaries).
+   loops inside transactions, unbounded fan-out or untimed outbound I/O,
+   blocking I/O or uncapped subprocesses starving async runtimes, high-cardinality
+   metric labels, scattered imperative auth checks, ORM-to-wire entity leaks,
+   or raw secrets leaking past type boundaries).
 2. Cross-module or cross-service SSOT drift and half-migrations (diverging
    shared validation/normalization/sandbox rules across services, split old/new
    pipelines lacking a clean deprecation seam).

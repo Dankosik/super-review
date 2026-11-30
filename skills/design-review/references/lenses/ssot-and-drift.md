@@ -26,13 +26,18 @@ and services that share the same domain or technical boundary.
 - **Duplicated technical mechanisms**: multiple independent implementations of
   the same subprocess sandbox, HTTP client wrapper, auth/signature verifier,
   or retry loop with subtly inconsistent timeouts, error handling, or limits.
+- **Split config validation (`--check-config` vs runtime startup)**: separate
+  config-check commands or preflight validators duplicating parsing, defaults,
+  or constraints instead of calling the authoritative startup loader, letting
+  checked configs diverge from live startup behavior.
 - **Incomplete half-migrations**: a new shared helper, extractor, config
-  loader, or pipeline introduced for one path while sibling callers continue
-  running the legacy path with no deprecation boundary or tracked rollout
-  plan (`tradeoff` when the remaining boundary is a public API/SDK contract).
+  loader, or pipeline introduced for one path while sibling callers keep
+  running the legacy path with no documented deprecation boundary and removal
+  trigger (a bare `// TODO` is not a staged migration; `tradeoff` when the
+  remaining boundary is a public API/SDK contract).
 - **Shadow constants and drifting limits**: hardcoded timeouts, batch sizes,
-  status strings, or schema limits copied across modules instead of referencing
-  the owning shared constant, config struct, or schema module.
+  or schema limits copied across modules instead of referencing the owning
+  shared constant, config struct, or schema module.
 
 ## Not a finding
 

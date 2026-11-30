@@ -36,8 +36,8 @@ With no candidates, say so.
   or cross-service drift consequence (with concrete site, loop, or copy counts)
   and who observes it.
 - Confirmation (if context-dependent): exact fact or question that settles it
-  (external consumer contract, intentional staged migration, or upstream input
-  bound); omit when statically proven.
+  (external consumer contract, staged migration, upstream bound, target runtime
+  JDK, external YAML/Helm limits, or downstream idempotency); omit when proven.
 - Sounder design: minimal sketch valid on the existing language version,
   runtime, dependencies, and features; **Deletion Test** (what caller code,
   boilerplate, indirection, bypasses, or duplicate rules disappear, before ->

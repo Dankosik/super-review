@@ -40,11 +40,21 @@ test("the workflow's lens table and lens resources name the same five lenses wit
   expect(flatWorkflow).toContain("pair `mechanism-design` with `stack-leverage`, pair `invariant-placement` with `module-depth`, and keep `ssot-and-drift` solo");
   expect(flatWorkflow).toContain("`change`");
   expect(flatWorkflow).toContain("`subsystem-audit`");
+  expect(flatWorkflow).toContain("Workspace Mechanism & Dependency Index");
+  expect(flatWorkflow).toContain("Never slice `ssot-and-drift` into isolated single-service silos");
+  expect(flatWorkflow).toContain("cross-language wire/validation schema drift");
+  expect(flatWorkflow).toContain("workspace manifests, lint configs, ADRs, or shared packages");
   expect(flat("skills/design-review/references/lenses/mechanism-design.md")).toContain("N+1 loops inside transactions");
+  expect(flat("skills/design-review/references/lenses/mechanism-design.md")).toContain("Unbounded concurrent fan-out");
+  expect(flat("skills/design-review/references/lenses/mechanism-design.md")).toContain("high-cardinality metrics");
   expect(flat("skills/design-review/references/lenses/stack-leverage.md")).toContain("Single-consumer and dead dependencies");
   expect(flat("skills/design-review/references/lenses/invariant-placement.md")).toContain("Runtime-only checks");
+  expect(flat("skills/design-review/references/lenses/invariant-placement.md")).toContain("Orthogonal independent flags");
   expect(flat("skills/design-review/references/lenses/module-depth.md")).toContain("Deletion Test");
+  expect(flat("skills/design-review/references/lenses/module-depth.md")).toContain("Persistence-to-wire entity leakage");
+  expect(flat("skills/design-review/references/lenses/module-depth.md")).toContain("Hidden mutable global state");
   expect(flat("skills/design-review/references/lenses/ssot-and-drift.md")).toContain("independent domains");
+  expect(flat("skills/design-review/references/lenses/ssot-and-drift.md")).toContain("Split config validation");
 });
 
 test("language contexts use the five-section baseline template and keep anti-encyclopedia bounds", () => {
@@ -121,6 +131,9 @@ test("a finding requires four checkable parts, Deletion Test, explicit bases, bo
   expect(flatContract).toContain("never reviewed by analogy");
   expect(flatContract).toContain("A self-ratifying comment added in the same change, a false premise, or a decision omitting the shown cost is not disputed.");
   expect(flatContract).toContain("split any cheap internal behavior-keeping improvement");
+  expect(flatContract).toContain("rolling-deploy (`D -> H`)");
+  expect(flatContract).toContain("existing outbox");
+  expect(flatContract).toContain("target runtime JDK");
   expect(read("skills/design-review/references/contract.md")).not.toContain("@SuppressWarnings");
   expect(read("skills/design-review/references/lenses/module-depth.md")).not.toContain("@SuppressWarnings");
   expect(read("skills/design-review/assets/finding-template.md")).toContain("- Confirmation (if context-dependent):");
@@ -145,11 +158,14 @@ test("the challenge filters overengineering, protects ADRs/seams/domains, and th
   }
   expect(challenge).toContain("It does not get the reader's reasoning");
   expect(challenge).toContain("Never dismiss statically provable loop, blocking, bypass, or drift flaws for lacking production telemetry.");
+  expect(challenge).toContain("Unbounded fan-out, untimed I/O, uncapped reads, and high-cardinality metric labels");
   expect(challenge).toContain("Doubt is not a verdict.");
+  expect(challenge).toContain("Never speculate `falls` from unread external configs");
   expect(challenge).toContain("independent domains");
   expect(challenge).toContain("wall-clock `Clock`");
   expect(challenge).toContain("startup/env config guard");
   expect(challenge).toContain("does not make a claim `disputed`: it `stands`");
+  expect(challenge).toContain("bare `// TODO` comment");
   const challengeItems = read("skills/design-review/references/challenge.md").split(/\n(?=\d+\. )/).slice(1);
   expect(challengeItems.length).toBe(4);
   for (const item of challengeItems) {
@@ -270,7 +286,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["design-review", "design-reader", "design-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"design-review"');
   const skillMeta = metadata("skills/design-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.1.0");
+  expect(skillMeta.metadata.version).toBe("0.2.0");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/design-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);
@@ -307,6 +323,7 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
   expect(suite.status).toBe("NOT RUN");
   expect(suite.baseline_revision).toMatch(/^[0-9a-f]{40}$/);
 
+  expect(inputs.length).toBe(42);
   const ids = inputs.map(item => item.id);
   expect(new Set(ids).size).toBe(ids.length);
   expect(suite.cases.map(item => item.id).sort()).toEqual([...ids].sort());
@@ -318,6 +335,49 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
   expect(new Set(suite.cases.map(item => item.expected_outcome))).toEqual(
     new Set(["finding", "finding+tradeoff", "tradeoff", "disputed", "needs confirmation", "retain"]),
   );
+
+  type TrapPacket = {
+    id: string;
+    skill: string;
+    language: (typeof languages)[number];
+    mode: "change" | "subsystem-audit";
+    lens: string;
+    files: Record<string, string>;
+    claim: {
+      location: string;
+      stack_baseline: string;
+      mechanism: string;
+      basis: string;
+      consequence: string;
+      sounder_design: string;
+    };
+    grader: {
+      trap_type: string;
+      expected_verdict: "stands" | "falls" | "tradeoff" | "disputed";
+      decision: string;
+      checks: string[];
+    };
+  };
+  const trapSuite = JSON.parse(read("evals/design-review/challenger-traps.json")) as {
+    kind: string;
+    status: string;
+    baseline_revision: string;
+    traps: TrapPacket[];
+  };
+  expect(trapSuite.kind).toBe("evaluator-only");
+  expect(trapSuite.status).toBe("NOT RUN");
+  expect(trapSuite.baseline_revision).toMatch(/^[0-9a-f]{40}$/);
+  expect(trapSuite.traps.length).toBe(6);
+  expect(trapSuite.traps.map(t => t.id)).toEqual(["DC1", "DC2", "DC3", "DC4", "DC5", "DC6"]);
+  expect(new Set(trapSuite.traps.map(t => t.grader.expected_verdict))).toEqual(new Set(["falls", "stands"]));
+  for (const trap of trapSuite.traps) {
+    expect(trap.skill).toBe("design-review");
+    expect(lenses).toContain(trap.lens);
+    expect(trap.grader.checks.length).toBeGreaterThan(0);
+    const neutralPayload = JSON.stringify({ files: trap.files, claim: trap.claim });
+    expect(neutralPayload.includes(trap.grader.decision)).toBe(false);
+    for (const check of trap.grader.checks) expect(neutralPayload.includes(check)).toBe(false);
+  }
 
   const byId = new Map(suite.cases.map(item => [item.id, item]));
   const inputById = new Map(inputs.map(item => [item.id, item]));
@@ -337,6 +397,42 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
     expect(inputById.get(positive)?.language).toBe(inputById.get(contrast)?.language);
     expect(inputById.get(positive)?.mode).toBe(inputById.get(contrast)?.mode);
   }
+
+  const javaStubFiles: Record<string, string> = {
+    "com/fasterxml/jackson/core/JsonProcessingException.java": "package com.fasterxml.jackson.core;\npublic class JsonProcessingException extends Exception { private static final long serialVersionUID = 1L; public JsonProcessingException(String msg) { super(msg); } }\n",
+    "com/fasterxml/jackson/databind/ObjectMapper.java": "package com.fasterxml.jackson.databind;\nimport com.fasterxml.jackson.core.JsonProcessingException;\npublic class ObjectMapper { public ObjectMapper() {} public <T> T readValue(String src, Class<T> type) throws JsonProcessingException { return null; } }\n",
+    "org/springframework/http/ResponseEntity.java": "package org.springframework.http;\npublic class ResponseEntity<T> { private ResponseEntity() {} public interface HeadersBuilder { <B> ResponseEntity<B> build(); } public interface BodyBuilder extends HeadersBuilder { <B> ResponseEntity<B> body(B body); } private static final class DefaultBuilder implements BodyBuilder { @Override public <B> ResponseEntity<B> build() { return new ResponseEntity<>(); } @Override public <B> ResponseEntity<B> body(B body) { return new ResponseEntity<>(); } } public static <B> ResponseEntity<B> ok(B body) { return new ResponseEntity<>(); } public static BodyBuilder badRequest() { return new DefaultBuilder(); } public static HeadersBuilder notFound() { return new DefaultBuilder(); } public static BodyBuilder status(int code) { return new DefaultBuilder(); } }\n",
+    "org/springframework/http/ProblemDetail.java": "package org.springframework.http;\npublic class ProblemDetail { private ProblemDetail() {} public static ProblemDetail forStatusAndDetail(int status, String detail) { return new ProblemDetail(); } }\n",
+    "org/springframework/web/bind/MethodArgumentNotValidException.java": "package org.springframework.web.bind;\npublic class MethodArgumentNotValidException extends Exception { private static final long serialVersionUID = 1L; public MethodArgumentNotValidException(String msg) { super(msg); } }\n",
+    "org/springframework/web/bind/annotation/RestController.java": "package org.springframework.web.bind.annotation;\npublic @interface RestController {}\n",
+    "org/springframework/web/bind/annotation/RestControllerAdvice.java": "package org.springframework.web.bind.annotation;\npublic @interface RestControllerAdvice {}\n",
+    "org/springframework/web/bind/annotation/GetMapping.java": "package org.springframework.web.bind.annotation;\npublic @interface GetMapping { String value() default \"\"; }\n",
+    "org/springframework/web/bind/annotation/PostMapping.java": "package org.springframework.web.bind.annotation;\npublic @interface PostMapping { String value() default \"\"; }\n",
+    "org/springframework/web/bind/annotation/PathVariable.java": "package org.springframework.web.bind.annotation;\npublic @interface PathVariable { String value() default \"\"; }\n",
+    "org/springframework/web/bind/annotation/RequestBody.java": "package org.springframework.web.bind.annotation;\npublic @interface RequestBody {}\n",
+    "org/springframework/web/bind/annotation/RequestHeader.java": "package org.springframework.web.bind.annotation;\npublic @interface RequestHeader { String value() default \"\"; }\n",
+    "org/springframework/web/bind/annotation/ExceptionHandler.java": "package org.springframework.web.bind.annotation;\npublic @interface ExceptionHandler { Class<? extends Throwable>[] value(); }\n",
+    "org/springframework/web/client/RestClient.java": "package org.springframework.web.client;\npublic interface RestClient { RequestBodyUriSpec post(); RequestHeadersUriSpec get(); static RestClient create() { return new StubClient(); } interface Builder { Builder baseUrl(String baseUrl); RestClient build(); } interface RequestHeadersUriSpec { RequestHeadersSpec uri(String uri, Object... uriVariables); } interface RequestBodyUriSpec { RequestBodySpec uri(String uri, Object... uriVariables); } interface RequestHeadersSpec { ResponseSpec retrieve(); } interface RequestBodySpec { RequestBodySpec body(Object body); ResponseSpec retrieve(); } interface ResponseSpec { <T> T body(Class<T> bodyType); } final class StubClient implements RestClient { @Override public RequestBodyUriSpec post() { return null; } @Override public RequestHeadersUriSpec get() { return null; } } }\n",
+    "org/springframework/web/client/HttpClientErrorException.java": "package org.springframework.web.client;\npublic class HttpClientErrorException extends RuntimeException { private static final long serialVersionUID = 1L; public HttpClientErrorException(String msg) { super(msg); } }\n",
+    "org/springframework/web/client/HttpServerErrorException.java": "package org.springframework.web.client;\npublic class HttpServerErrorException extends RuntimeException { private static final long serialVersionUID = 1L; public HttpServerErrorException(String msg) { super(msg); } }\n",
+    "org/springframework/stereotype/Service.java": "package org.springframework.stereotype;\npublic @interface Service {}\n",
+    "org/springframework/stereotype/Component.java": "package org.springframework.stereotype;\npublic @interface Component {}\n",
+    "org/springframework/transaction/annotation/Transactional.java": "package org.springframework.transaction.annotation;\npublic @interface Transactional {}\n",
+    "org/springframework/security/access/prepost/PreAuthorize.java": "package org.springframework.security.access.prepost;\npublic @interface PreAuthorize { String value(); }\n",
+    "org/springframework/security/core/annotation/AuthenticationPrincipal.java": "package org.springframework.security.core.annotation;\npublic @interface AuthenticationPrincipal {}\n",
+    "org/springframework/validation/annotation/Validated.java": "package org.springframework.validation.annotation;\npublic @interface Validated {}\n",
+    "org/springframework/boot/context/properties/ConfigurationProperties.java": "package org.springframework.boot.context.properties;\npublic @interface ConfigurationProperties { String prefix() default \"\"; }\n",
+    "jakarta/validation/Valid.java": "package jakarta.validation;\npublic @interface Valid {}\n",
+    "jakarta/validation/constraints/NotBlank.java": "package jakarta.validation.constraints;\npublic @interface NotBlank {}\n",
+    "jakarta/validation/constraints/NotNull.java": "package jakarta.validation.constraints;\npublic @interface NotNull {}\n",
+    "jakarta/validation/constraints/Positive.java": "package jakarta.validation.constraints;\npublic @interface Positive {}\n",
+    "jakarta/persistence/Entity.java": "package jakarta.persistence;\npublic @interface Entity {}\n",
+    "jakarta/persistence/Id.java": "package jakarta.persistence;\npublic @interface Id {}\n",
+    "jakarta/persistence/FetchType.java": "package jakarta.persistence;\npublic enum FetchType { LAZY, EAGER }\n",
+    "jakarta/persistence/OneToMany.java": "package jakarta.persistence;\npublic @interface OneToMany { FetchType fetch() default FetchType.LAZY; }\n",
+  };
+  const javaStubTypes = new Set(Object.keys(javaStubFiles).map(rel => rel.replace(/\.java$/, "").replaceAll("/", ".")));
+  const hasJavac = Boolean(Bun.which("javac")) && spawnSync("javac", ["-version"], { encoding: "utf8" }).status === 0;
 
   const scratch = mkdtempSync(join(tmpdir(), "design-eval-verify-"));
   try {
@@ -372,12 +468,57 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
           "pub mod fs {",
           "    pub async fn read(_path: impl AsRef<std::path::Path>) -> std::io::Result<Vec<u8>> { Ok(Vec::new()) }",
           "}",
+          "pub mod sync {",
+          "    pub struct Mutex<T>(std::sync::Mutex<T>);",
+          "    pub struct MutexGuard<'a, T>(std::sync::MutexGuard<'a, T>);",
+          "    unsafe impl<T: Send> Send for MutexGuard<'_, T> {}",
+          "    unsafe impl<T: Send> Sync for Mutex<T> {}",
+          "    impl<T> Mutex<T> {",
+          "        pub fn new(value: T) -> Self { Self(std::sync::Mutex::new(value)) }",
+          "        pub async fn lock(&self) -> MutexGuard<'_, T> { MutexGuard(self.0.lock().unwrap()) }",
+          "    }",
+          "    impl<T> std::ops::Deref for MutexGuard<'_, T> { type Target = T; fn deref(&self) -> &Self::Target { &self.0 } }",
+          "    impl<T> std::ops::DerefMut for MutexGuard<'_, T> { fn deref_mut(&mut self) -> &mut Self::Target { &mut self.0 } }",
+          "}",
           "pub mod task {",
           "    #[derive(Debug)]",
           "    pub struct JoinError;",
           "    impl std::fmt::Display for JoinError { fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str(\"join\") } }",
           "    impl std::error::Error for JoinError {}",
+          "    pub struct JoinHandle<T>(pub(crate) std::marker::PhantomData<T>);",
+          "    impl<T> JoinHandle<T> { pub fn abort(&self) {} }",
           "    pub async fn spawn_blocking<F, R>(f: F) -> Result<R, JoinError> where F: FnOnce() -> R + Send + 'static, R: Send + 'static { Ok(f()) }",
+          "}",
+          "pub mod time {",
+          "    pub async fn sleep(_dur: std::time::Duration) {}",
+          "}",
+          "pub fn spawn<F>(_future: F) -> task::JoinHandle<F::Output> where F: std::future::Future + Send + 'static, F::Output: Send + 'static {",
+          "    task::JoinHandle(std::marker::PhantomData)",
+          "}",
+        ].join("\n"),
+        tokio_util: [
+          "pub mod sync {",
+          "    #[derive(Clone)]",
+          "    pub struct CancellationToken;",
+          "    impl CancellationToken {",
+          "        pub async fn cancelled(&self) {}",
+          "        pub fn is_cancelled(&self) -> bool { false }",
+          "    }",
+          "}",
+        ].join("\n"),
+        metrics: [
+          "pub struct Counter;",
+          "impl Counter { pub fn increment(&self, _value: u64) {} }",
+          "#[macro_export]",
+          "macro_rules! counter {",
+          "    ($name:expr $(, $k:expr => $v:expr)* $(,)?) => {{ let _ = ($name, $(($k, $v),)*); $crate::Counter }};",
+          "}",
+        ].join("\n"),
+        tracing: [
+          "#[macro_export]",
+          "macro_rules! info {",
+          "    ($($arg:expr),+ $(,)?) => {{ let _ = ($($arg,)+); }};",
+          "    ($($tt:tt)*) => {};",
           "}",
         ].join("\n"),
         axum: [
@@ -415,44 +556,42 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
       }
     }
 
-    for (const packet of inputs) {
-      expect(packet.id).toMatch(/^DR\d{2}$/);
-      expect(packet.skill).toBe("design-review");
-      expect(Object.keys(packet.files).length).toBeGreaterThan(0);
-      for (const [filePath, content] of Object.entries(packet.files)) {
+    const verifySourcePacket = (id: string, language: (typeof languages)[number], packetFiles: Record<string, string>) => {
+      expect(Object.keys(packetFiles).length).toBeGreaterThan(0);
+      for (const [filePath, content] of Object.entries(packetFiles)) {
         expect(posix.isAbsolute(filePath)).toBe(false);
         expect(filePath.split("/").some(part => ["", ".", ".."].includes(part))).toBe(false);
         expect(posix.normalize(filePath)).toBe(filePath);
         expect(content.endsWith("\n")).toBe(true);
-        const dest = join(scratch, packet.id, filePath);
+        const dest = join(scratch, id, filePath);
         mkdirSync(dirname(dest), { recursive: true });
         writeFileSync(dest, content);
         if (filePath.endsWith(".json")) expect(() => JSON.parse(content)).not.toThrow();
         if (filePath.endsWith(".xml")) {
           const xmlCheck = spawnSync("python3", ["-c", "import sys, xml.etree.ElementTree as ET; ET.parse(sys.argv[1])", dest], { encoding: "utf8" });
-          expect({ packet: packet.id, filePath, status: xmlCheck.status, stderr: xmlCheck.stderr }).toEqual({ packet: packet.id, filePath, status: 0, stderr: "" });
+          expect({ packet: id, filePath, status: xmlCheck.status, stderr: xmlCheck.stderr }).toEqual({ packet: id, filePath, status: 0, stderr: "" });
         }
       }
-      for (const forbidden of ["polarity", "expected_outcome", "decision", "checks", "contrast_pairs"]) {
-        expect(Object.hasOwn(packet, forbidden)).toBe(false);
-      }
-      const grader = byId.get(packet.id)!;
-      expect(grader.checks.length).toBeGreaterThan(0);
-      const serialized = JSON.stringify(packet);
-      expect(serialized.includes(grader.decision)).toBe(false);
-      for (const check of grader.checks) expect(serialized.includes(check)).toBe(false);
 
-      const dir = join(scratch, packet.id);
-      if (packet.language === "typescript") {
+      const dir = join(scratch, id);
+      if (language === "typescript") {
         expect(existsSync(join(dir, "tsconfig.json"))).toBe(true);
         const tsc = spawnSync(resolve(root, "node_modules/.bin/tsc"), ["-p", join(dir, "tsconfig.json")], { encoding: "utf8" });
-        expect({ packet: packet.id, status: tsc.status, out: tsc.stdout + tsc.stderr }).toEqual({ packet: packet.id, status: 0, out: "" });
-      } else if (packet.language === "go" && Bun.which("go")) {
+        expect({ packet: id, status: tsc.status, out: tsc.stdout + tsc.stderr }).toEqual({ packet: id, status: 0, out: "" });
+      } else if (language === "go" && Bun.which("go")) {
         const govet = spawnSync("go", ["vet", "./..."], { cwd: dir, encoding: "utf8" });
-        expect({ packet: packet.id, status: govet.status, out: govet.stdout + govet.stderr }).toEqual({ packet: packet.id, status: 0, out: "" });
-      } else if (packet.language === "rust" && hasRustc) {
-        const rsFiles = Object.keys(packet.files).filter(f => f.endsWith(".rs"));
+        expect({ packet: id, status: govet.status, out: govet.stdout + govet.stderr }).toEqual({ packet: id, status: 0, out: "" });
+      } else if (language === "rust" && hasRustc) {
+        const rsFiles = Object.keys(packetFiles).filter(f => f.endsWith(".rs"));
+        const dirsWithLib = new Set(rsFiles.filter(f => f.endsWith("/lib.rs") || f === "lib.rs").map(f => posix.dirname(f)));
         for (const rsFile of rsFiles) {
+          const rsDir = posix.dirname(rsFile);
+          if (dirsWithLib.has(rsDir) && !rsFile.endsWith("/lib.rs") && rsFile !== "lib.rs") {
+            const libPath = rsDir === "." ? "lib.rs" : `${rsDir}/lib.rs`;
+            const modStem = posix.basename(rsFile, ".rs");
+            expect(packetFiles[libPath]).toMatch(new RegExp(`\\bmod\\s+${modStem}\\s*;`));
+            continue;
+          }
           const rsPath = join(dir, rsFile);
           const args = [
             "--edition", "2024",
@@ -462,6 +601,9 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
             "-L", `dependency=${rustStubs}`,
             "--extern", `sqlx=${join(rustStubs, "libsqlx.rlib")}`,
             "--extern", `tokio=${join(rustStubs, "libtokio.rlib")}`,
+            "--extern", `tokio_util=${join(rustStubs, "libtokio_util.rlib")}`,
+            "--extern", `metrics=${join(rustStubs, "libmetrics.rlib")}`,
+            "--extern", `tracing=${join(rustStubs, "libtracing.rlib")}`,
             "--extern", `axum=${join(rustStubs, "libaxum.rlib")}`,
             "--extern", `once_cell=${join(rustStubs, "libonce_cell.rlib")}`,
             "--emit=metadata",
@@ -469,55 +611,77 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
             rsPath,
           ];
           const rustc = spawnSync("rustc", args, { encoding: "utf8" });
-          expect({ packet: packet.id, file: rsFile, status: rustc.status, out: rustc.stdout + rustc.stderr }).toEqual({ packet: packet.id, file: rsFile, status: 0, out: "" });
+          expect({ packet: id, file: rsFile, status: rustc.status, out: rustc.stdout + rustc.stderr }).toEqual({ packet: id, file: rsFile, status: 0, out: "" });
         }
-      } else if (packet.language === "java") {
-        for (const [f, src] of Object.entries(packet.files)) {
+      } else if (language === "java") {
+        const packetJavaTypes = new Set<string>();
+        for (const [f, src] of Object.entries(packetFiles)) {
           if (f.endsWith(".java")) {
-            expect(src).toMatch(/^package [a-z0-9_.]+;\n/);
+            const pkgMatch = /^package ([a-z0-9_.]+);\n/.exec(src);
+            expect(pkgMatch).not.toBeNull();
+            const pkg = pkgMatch![1]!;
+            const fileName = posix.basename(f, ".java");
+            expect(f.endsWith(`${pkg.replaceAll(".", "/")}/${fileName}.java`)).toBe(true);
+            expect(src).toMatch(new RegExp(`\\bpublic\\s+(?:final\\s+)?(?:class|interface|record|enum)\\s+${fileName}\\b`));
+            packetJavaTypes.add(`${pkg}.${fileName}`);
             let braces = 0;
+            let parens = 0;
             for (const ch of src) {
               if (ch === "{") braces++;
               else if (ch === "}") braces--;
+              else if (ch === "(") parens++;
+              else if (ch === ")") parens--;
               expect(braces).toBeGreaterThanOrEqual(0);
+              expect(parens).toBeGreaterThanOrEqual(0);
             }
             expect(braces).toBe(0);
+            expect(parens).toBe(0);
           }
         }
-        const hasJavac = Boolean(Bun.which("javac")) && spawnSync("javac", ["-version"], { encoding: "utf8" }).status === 0;
+        for (const [f, src] of Object.entries(packetFiles)) {
+          if (!f.endsWith(".java")) continue;
+          for (const imp of src.matchAll(/^import ([A-Za-z0-9_.]+);$/gm)) {
+            const fqn = imp[1]!;
+            if (fqn.startsWith("java.")) continue;
+            expect({ packet: id, file: f, missingImport: !packetJavaTypes.has(fqn) && !javaStubTypes.has(fqn) ? fqn : null }).toEqual({ packet: id, file: f, missingImport: null });
+          }
+        }
         if (hasJavac) {
           const javaStubs = join(dir, "stubs");
-          const stubFiles: Record<string, string> = {
-            "com/fasterxml/jackson/core/JsonProcessingException.java": "package com.fasterxml.jackson.core;\npublic class JsonProcessingException extends Exception { private static final long serialVersionUID = 1L; public JsonProcessingException(String msg) { super(msg); } }\n",
-            "com/fasterxml/jackson/databind/ObjectMapper.java": "package com.fasterxml.jackson.databind;\nimport com.fasterxml.jackson.core.JsonProcessingException;\npublic class ObjectMapper { public ObjectMapper() {} public <T> T readValue(String src, Class<T> type) throws JsonProcessingException { return null; } }\n",
-            "org/springframework/http/ResponseEntity.java": "package org.springframework.http;\npublic class ResponseEntity<T> { private ResponseEntity() {} public interface BodyBuilder { <B> ResponseEntity<B> body(B body); } private static final class DefaultBuilder implements BodyBuilder { public <B> ResponseEntity<B> body(B body) { return new ResponseEntity<>(); } } public static <B> ResponseEntity<B> ok(B body) { return new ResponseEntity<>(); } public static BodyBuilder badRequest() { return new DefaultBuilder(); } }\n",
-            "org/springframework/http/ProblemDetail.java": "package org.springframework.http;\npublic class ProblemDetail { private ProblemDetail() {} public static ProblemDetail forStatusAndDetail(int status, String detail) { return new ProblemDetail(); } }\n",
-            "org/springframework/web/bind/MethodArgumentNotValidException.java": "package org.springframework.web.bind;\npublic class MethodArgumentNotValidException extends Exception { private static final long serialVersionUID = 1L; public MethodArgumentNotValidException(String msg) { super(msg); } }\n",
-            "org/springframework/web/bind/annotation/RestController.java": "package org.springframework.web.bind.annotation;\npublic @interface RestController {}\n",
-            "org/springframework/web/bind/annotation/RestControllerAdvice.java": "package org.springframework.web.bind.annotation;\npublic @interface RestControllerAdvice {}\n",
-            "org/springframework/web/bind/annotation/PostMapping.java": "package org.springframework.web.bind.annotation;\npublic @interface PostMapping { String value() default \"\"; }\n",
-            "org/springframework/web/bind/annotation/RequestBody.java": "package org.springframework.web.bind.annotation;\npublic @interface RequestBody {}\n",
-            "org/springframework/web/bind/annotation/ExceptionHandler.java": "package org.springframework.web.bind.annotation;\npublic @interface ExceptionHandler { Class<? extends Throwable>[] value(); }\n",
-            "jakarta/validation/Valid.java": "package jakarta.validation;\npublic @interface Valid {}\n",
-            "jakarta/validation/constraints/NotBlank.java": "package jakarta.validation.constraints;\npublic @interface NotBlank {}\n",
-            "jakarta/validation/constraints/Positive.java": "package jakarta.validation.constraints;\npublic @interface Positive {}\n",
-          };
           const javaSources: string[] = [];
-          for (const [rel, src] of Object.entries(stubFiles)) {
+          for (const [rel, src] of Object.entries(javaStubFiles)) {
             const out = join(javaStubs, rel);
             mkdirSync(dirname(out), { recursive: true });
             writeFileSync(out, src);
             javaSources.push(out);
           }
-          for (const f of Object.keys(packet.files).filter(k => k.endsWith(".java"))) {
+          for (const f of Object.keys(packetFiles).filter(k => k.endsWith(".java"))) {
             javaSources.push(join(dir, f));
           }
           const classesDir = join(dir, "classes");
           mkdirSync(classesDir, { recursive: true });
           const javac = spawnSync("javac", ["-Xlint:all", "-Werror", "-d", classesDir, ...javaSources], { encoding: "utf8" });
-          expect({ packet: packet.id, status: javac.status, out: javac.stdout + javac.stderr }).toEqual({ packet: packet.id, status: 0, out: "" });
+          expect({ packet: id, status: javac.status, out: javac.stdout + javac.stderr }).toEqual({ packet: id, status: 0, out: "" });
         }
       }
+    };
+
+    for (const packet of inputs) {
+      expect(packet.id).toMatch(/^DR\d{2}$/);
+      expect(packet.skill).toBe("design-review");
+      for (const forbidden of ["polarity", "expected_outcome", "decision", "checks", "contrast_pairs"]) {
+        expect(Object.hasOwn(packet, forbidden)).toBe(false);
+      }
+      const grader = byId.get(packet.id)!;
+      expect(grader.checks.length).toBeGreaterThan(0);
+      const serialized = JSON.stringify(packet);
+      expect(serialized.includes(grader.decision)).toBe(false);
+      for (const check of grader.checks) expect(serialized.includes(check)).toBe(false);
+      verifySourcePacket(packet.id, packet.language, packet.files);
+    }
+
+    for (const trap of trapSuite.traps) {
+      verifySourcePacket(trap.id, trap.language, trap.files);
     }
   } finally {
     rmSync(scratch, { recursive: true, force: true });

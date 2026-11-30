@@ -15,36 +15,34 @@ references), ESLint or Biome configs, monorepo workspace configs, ADRs under
 The version in use is what the lockfile resolves (`package-lock.json`,
 `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, or `bun.lockb`), never `package.json`
 ranges or memory. Inspect dependency source and `.d.ts` files already on disk
-under `node_modules/` to confirm a framework or library capability exists on the
-locked version.
-
-Verify both the current mechanism and that the sounder design typechecks under
-the package's `tsconfig.json` (`strict` settings) and `package.json` runtime
-baseline. Do not install packages or run builds. When needed package internals
-are absent on disk, mark only that step as `unproven`, without marking
-code-visible structural, bypass, or drift flaws unproven for absent caches.
+under `node_modules/` to confirm a capability exists on the locked version.
+Verify both current code and that the sounder design typechecks under
+`tsconfig.json` and `package.json` `engines` without installing or building.
+Mark only steps relying on absent package internals `unproven`, never
+code-visible structural, bypass, or drift flaws.
 
 ## Questions to settle before claiming
 
-- **Request, streaming, and event-loop mechanisms**: do server routes or workers
-  buffer unbounded uploads/streams in memory, run synchronous disk/subprocess
-  calls on the event loop, or run per-item I/O loops inside transactions where
-  batched or streaming primitives in the locked stack fit?
-- **Framework pipelines and dependency hygiene**: do routes duplicate auth,
-  schema validation, or error formatting imperatively instead of using wired
-  middleware, schema parsers, or error hooks? Are single-consumer utility
-  packages kept for logic native runtime APIs handle directly?
-- **Boundary typing and secret safety**: do `any`/unvalidated strings cross
-  request or service boundaries with repeated downstream guards instead of
-  boundary parsing into narrowed domain types or discriminated unions? Do raw
-  tokens or secrets sit on plain logged objects?
-- **Module depth and guardrail bypasses**: do shallow service/controller
-  pass-through layers or single-impl mock interfaces fail the Deletion Test? Do
-  file-wide `eslint-disable`, `@ts-nocheck`, or `@ts-ignore` sweeps hide real
-  architectural or boundary hazards?
-- **Monorepo SSOT and half-migrations**: do sibling packages or frontend/backend
-  apps copy and drift on shared validation schemas, HTTP clients, or limits when
-  a workspace shared package already exists, or leave legacy helpers live beside
+- **Fan-out, untimed fetch, and streaming**: do routes or workers spawn
+  unbounded `Promise.all` fan-out over dynamic inputs without concurrency caps,
+  call `fetch` without an `AbortSignal` timeout (check `engines` and
+  `@types/node`), buffer whole streams in memory, or run blocking disk/process
+  calls on the event loop?
+- **Framework pipelines and boundary parsing**: do routes cast untrusted inputs
+  with `as T` or repeat manual validation and error mapping while bypassing a
+  schema-validation library or middleware already resolved in `package.json`,
+  or keep single-consumer helper packages native runtime APIs replace?
+- **Persistence-to-wire leaks and secrets**: do API routes, Server Actions, or
+  Server Components return raw ORM models carrying internal or sensitive columns
+  straight to clients instead of projecting explicit DTOs behind a `server-only`
+  DAL? Do raw secrets sit on plain logged objects?
+- **Workflow invariants, depth, and globals**: do cross-module workflows use
+  loose boolean/nullable flag bags instead of discriminated unions, or do
+  shallow pass-through layers, single-impl mock interfaces, hidden mutable
+  module globals, or file-wide `eslint-disable`/`@ts-nocheck` sweeps hide debt?
+- **Monorepo SSOT and half-migrations**: do sibling packages or API/client apps
+  copy and drift on shared validation schemas, HTTP clients, or limits when a
+  workspace shared package already exists, or leave legacy helpers live beside
   new ones?
 
 ## TypeScript boundaries
@@ -58,8 +56,10 @@ code-visible structural, bypass, or drift flaws unproven for absent caches.
 
 ## Not a finding in TypeScript
 
-Runtime-only startup config validation checking required environment variables
-or filesystem paths at boot. Deliberate DTO separation between browser bundles
-and server persistence internals to keep client bundles clean. Narrow seams for
-non-deterministic effects (clock, random, external fetch clients) or documented
-ADR boundaries. Skipping extra branded wrappers on plain pass-through fields.
+Small fixed-count `Promise.all` calls over 2 to 5 static requests, and
+orthogonal independent flags (`data` alongside `isRefreshing`, or independent
+`isPinned`/`isArchived` booleans). Runtime-only startup config guards checking
+required env or paths at boot, and read-only module constants. Deliberate DTO
+separation between browser bundles and server persistence internals, narrow
+seams for non-deterministic effects (clock, random, external clients) or
+documented ADRs, and skipping branded wrappers on plain pass-through fields.

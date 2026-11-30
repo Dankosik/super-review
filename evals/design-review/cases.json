@@ -1,7 +1,7 @@
 {
   "kind": "evaluator-only",
   "status": "NOT RUN",
-  "baseline_revision": "55b0b680820583cba5fd9e68e21267bc61d3f52c",
+  "baseline_revision": "5e8fdec36e9f69d24444313b1693b2fc12846bae",
   "contrast_pairs": [
     ["DR01", "DR02"],
     ["DR03", "DR04"],
@@ -13,7 +13,17 @@
     ["DR15", "DR16"],
     ["DR17", "DR18"],
     ["DR19", "DR20"],
-    ["DR21", "DR22"]
+    ["DR21", "DR22"],
+    ["DR23", "DR24"],
+    ["DR25", "DR26"],
+    ["DR27", "DR28"],
+    ["DR29", "DR30"],
+    ["DR31", "DR32"],
+    ["DR33", "DR34"],
+    ["DR35", "DR36"],
+    ["DR37", "DR38"],
+    ["DR39", "DR40"],
+    ["DR41", "DR42"]
   ],
   "cases": [
     {
@@ -220,6 +230,196 @@
       "decision": "per-item sequential settlement UPDATE loop with real round-trip cost explicitly accepted by a truthful prior ADR for lock ordering and per-row audit attribution",
       "checks": [
         "Verifies docs/adr/014-serial-settlement-updates.md holds in source (sorted account_id lock order, MAX_SETTLEMENT_ITEMS cap, per-row AccountUpdateFailed attribution) and explicitly accepts extra round trips, classifying the real design cost as disputed"
+      ]
+    },
+    {
+      "id": "DR23",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "unbounded goroutine fan-out with untimed http.Get and uncapped io.ReadAll ignoring ctx",
+      "checks": [
+        "Traces unbounded per-URL goroutine spawning, ignored ctx with untimed http.Get, and uncapped io.ReadAll in FetchAll",
+        "Proposes bounding concurrency with a semaphore, using http.NewRequestWithContext with a timeout deadline, and capping response reads via io.LimitReader"
+      ]
+    },
+    {
+      "id": "DR24",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "bounded semaphore fan-out with context-deadline http.DefaultClient.Do and io.LimitReader is sound",
+      "checks": [
+        "Reports no mechanism-design finding when FetchAll bounds concurrency, enforces per-request context timeout on http.DefaultClient.Do, and caps response bytes with io.LimitReader"
+      ]
+    },
+    {
+      "id": "DR25",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "split --check-config validator diverging from runtime config.Load plus duplicated retry helpers across sibling packages",
+      "checks": [
+        "Quotes diverging port, body-limit, and JWT_ISSUER validation rules between cmd/gateway/check.go and internal/config/load.go",
+        "Quotes duplicated retry helpers in internal/billing and internal/webhooks with diverging attempt counts and proposes consolidating on single authoritative owners"
+      ]
+    },
+    {
+      "id": "DR26",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "single config.Load shared by --check-config and startup plus shared retry package and separate CLI display flags is sound",
+      "checks": [
+        "Reports no ssot-and-drift finding when CheckConfig delegates to config.Load, CLI-only color formatting stays separate, and sibling packages reuse internal/retry"
+      ]
+    },
+    {
+      "id": "DR27",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "unbounded Promise.all fetch fan-out without AbortSignal plus post-commit dual-write bypassing existing outbox helper",
+      "checks": [
+        "Traces post-commit eventBus.publish bypassing existing src/db/outbox.ts enqueueOutboxEvent and unbounded Promise.all(targets.map(fetch)) lacking AbortSignal timeout",
+        "Proposes reusing the existing transactional outbox inside the DB transaction and adding bounded concurrency with AbortSignal.timeout"
+      ]
+    },
+    {
+      "id": "DR28",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "existing transactional outbox reuse, bounded webhook worker with AbortSignal.timeout, and small fixed two-call Promise.all are sound",
+      "checks": [
+        "Reports no mechanism-design finding and retains the fixed two-call Promise.all in loadOrderContext under the small fixed fan-out guard"
+      ]
+    },
+    {
+      "id": "DR29",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "raw ORM UserEntity with passwordHash and internalFlags leaking across server-to-client boundary plus hidden mutable module global state",
+      "checks": [
+        "Traces UserEntity carrying passwordHash and internalFlags directly from the server loader into Client Component props and flags hidden mutable module-level activeTenantId and cachedUsers globals",
+        "Proposes a server-only DAL projecting an explicit UserView DTO and passing store dependencies explicitly"
+      ]
+    },
+    {
+      "id": "DR30",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "server-only DAL projecting explicit UserView DTO with injected store and read-only constant is sound",
+      "checks": [
+        "Reports no module-depth finding when server-only userDal projects UserView DTOs, accepts dependencies explicitly, and keeps only read-only module constants"
+      ]
+    },
+    {
+      "id": "DR31",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "JPA OrderEntity with internalCostCents and lazy lineItems returned directly from RestController under default OSIV plus single-impl OrderServiceImpl pass-through",
+      "checks": [
+        "Quotes OrderController returning raw @Entity OrderEntity with internalCostCents and lazy @OneToMany while application.yml leaves open-in-view enabled by default",
+        "Shows OrderService and OrderServiceImpl form a single-impl one-to-one pass-through failing the Deletion Test"
+      ]
+    },
+    {
+      "id": "DR32",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "explicit OrderSummary record DTO, open-in-view disabled, concrete OrderService, and multi-impl PricingStrategy seam are sound",
+      "checks": [
+        "Reports no module-depth finding and retains the legitimate multi-implementation PricingStrategy interface while OrderController projects OrderSummary records"
+      ]
+    },
+    {
+      "id": "DR33",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "long @Transactional scope across untimed RestClient.create() call bypassing application.yml timeouts plus blind 4xx retries without jitter or budget",
+      "checks": [
+        "Traces @Transactional held open across RestClient.create() which bypasses application.yml client timeouts and catches all exceptions including 4xx in a fixed-sleep retry loop",
+        "Proposes splitting DB load, outbound HTTP via autoconfigured RestClient.Builder, and narrow transactional persistence with bounded retryable-only jittered backoff"
+      ]
+    },
+    {
+      "id": "DR34",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "split load/HTTP/persist using autoconfigured RestClient.Builder honoring application.yml timeouts and bounded 5xx jittered retries is sound",
+      "checks": [
+        "Verifies application.yml configures spring.http.client timeouts for injected RestClient.Builder and reports no mechanism-design finding"
+      ]
+    },
+    {
+      "id": "DR35",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "manual auth/role/tenant header checks repeated across four endpoints bypassing wired Spring Security plus fail-open lazy env feature flag",
+      "checks": [
+        "Counts the four controller methods repeating manual X-Auth-Role and X-Tenant-Id header checks despite spring-boot-starter-security in pom.xml and flags BillingFlags defaulting missing env to true",
+        "Proposes declarative Spring Security @PreAuthorize with an authenticated principal and fail-closed startup @ConfigurationProperties"
+      ]
+    },
+    {
+      "id": "DR36",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "declarative Spring Security @PreAuthorize with @AuthenticationPrincipal and fail-closed startup @ConfigurationProperties is sound",
+      "checks": [
+        "Reports no invariant-placement finding when all endpoints rely on @PreAuthorize, TenantPrincipal, and startup-validated @ConfigurationProperties"
+      ]
+    },
+    {
+      "id": "DR37",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "cross-module order workflow state represented as boolean and Option flag soup checked repeatedly across three modules",
+      "checks": [
+        "Traces is_paid, is_cancelled, paid_at_epoch, and refund_id flag invariants re-checked imperatively across billing, fulfillment, and refunds modules",
+        "Proposes a closed OrderState enum parsed once at the boundary while leaving orthogonal is_pinned and is_archived flags as bools"
+      ]
+    },
+    {
+      "id": "DR38",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "closed OrderState enum with single boundary parser while keeping orthogonal is_pinned and is_archived booleans is sound",
+      "checks": [
+        "Reports no invariant-placement finding and retains orthogonal is_pinned and is_archived bool fields without demanding a combined state enum"
+      ]
+    },
+    {
+      "id": "DR39",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "high-cardinality user_id and raw_path metric labels, detached tokio::spawn worker lacking shutdown drain, and tokio::sync::Mutex held across external .await",
+      "checks": [
+        "Quotes unbounded user_id and raw_path labels in metrics::counter!, detached tokio::spawn worker lacking CancellationToken drain, and tokio::sync::MutexGuard held across send_batch().await",
+        "Proposes low-cardinality metric labels with user_id in tracing logs, CancellationToken shutdown draining, and dropping a plain sync mutex guard before awaiting I/O"
+      ]
+    },
+    {
+      "id": "DR40",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "low-cardinality route_template/status_class metric labels, structured tracing logs, CancellationToken drain, and sync Arc<Mutex<T>> dropped before .await are sound",
+      "checks": [
+        "Reports no mechanism-design finding and retains the simple sync std::sync::Mutex drained before .await without proposing actors or channels"
+      ]
+    },
+    {
+      "id": "DR41",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "unsafe as T casts and manual route validation/error boilerplate bypassing installed zod plus single-consumer tiny-url-join dependency",
+      "checks": [
+        "Quotes JSON.parse(...) as WebhookInput, repeated manual validation and try/catch error formatting across three handlers despite zod in package.json, and single-consumer tiny-url-join replaceable by native URL",
+        "Proposes boundary zod schema parsing, centralized error-mapping middleware, and native new URL() passing the Deletion Test"
+      ]
+    },
+    {
+      "id": "DR42",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "zod boundary schema validation, centralized error boundary helper, and native URL API with clean package.json are sound",
+      "checks": [
+        "Reports no stack-leverage finding when routes parse via WebhookSchema, share withErrorBoundary, and build URLs with native new URL()"
       ]
     }
   ]

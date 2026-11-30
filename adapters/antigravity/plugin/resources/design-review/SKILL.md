@@ -3,20 +3,21 @@ name: design-review
 description: "Explicit Design Review of in-code architecture and mechanism design in Go, TypeScript, Rust, or Java PRs, subsystems, or repositories by reading, or help using that review."
 disable-model-invocation: true
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Design Review
 
 **Is each technical mechanism built the right way in code for its problem,
-runtime, and stack?** Evaluate how concrete technical processes (pipelines,
-parsers, transactional batch writers, request/auth pipelines, subprocess
-sandboxes, lifecycle coordinators, and shared policy boundaries) are
-architected inside the codebase. Catch N+1 loops inside transactions, blocking
-I/O hidden behind lint bypasses, imperative checks replacing framework
-primitives, shallow pass-through wrappers, speculative mock-only interfaces,
-half-migrations, single-consumer dependencies, and cross-service rule drift
-before merge or during subsystem audits.
+runtime, and stack?** Evaluate how concrete technical processes (transactional
+batch writers, parsers, outbound I/O and fan-out pipelines, request/auth
+boundaries, subprocess sandboxes, and lifecycle coordinators) are architected
+inside the codebase. Catch N+1 loops inside transactions, unbounded concurrent
+fan-out, untimed outbound I/O, blocking calls hidden behind lint bypasses,
+imperative checks replacing framework primitives, ORM entities leaking past
+wire boundaries, shallow pass-through wrappers, speculative mock-only
+interfaces, half-migrations, single-consumer dependencies, and cross-service
+rule drift before merge or during subsystem audits.
 
 A finding traces the mechanism flaw against the pinned manifests, lockfiles,
 siblings, and ADRs, states its basis and concrete consequence, gives a sounder

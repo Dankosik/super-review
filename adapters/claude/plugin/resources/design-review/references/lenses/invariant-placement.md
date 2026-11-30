@@ -21,25 +21,26 @@ handling, startup config loaders, and persistence write paths.
   or tenant-ownership checks inside dozens of handlers or service methods
   where forgetting one branch silently exposes data, instead of requiring a
   verified principal/tenant type from a boundary extractor or middleware.
-- **Primitive obsession with repeated runtime re-validation**: passing raw
-  unvalidated strings, IDs, or loosely coupled maps through multiple layers
-  that each re-check format, emptiness, or bounds instead of parsing once into
-  a validated boundary type.
+- **Primitive obsession and redundant cross-layer re-validation**: passing raw
+  unvalidated strings, IDs, or maps through multiple layers that re-check format
+  or bounds, or re-validating already-parsed boundary domain types across
+  internal layers instead of parsing and enforcing once at the entry boundary.
 - **Raw secrets crossing logging and serialization boundaries**: carrying API
   keys, tokens, or passwords in plain string fields on config or request
   structs where debug formatting or telemetry can leak them instead of using a
   secret-redacting wrapper type already in the stack.
-- **Invalid states represented loosely**: multi-field flag bags or optional
-  combinations whose invariants are enforced only by scattered runtime
-  assertions instead of closed sum types, state enums, or private-field
-  constructors.
+- **Cross-module workflow states represented as flag soup**: multi-field
+  boolean or nullable/optional flag bags driving cross-module or cross-handler
+  workflow state transitions through scattered runtime checks instead of closed
+  sum types, state enums, or private-field constructors (not local UI state).
 - **Application-only enforcement of persistence invariants**: check-then-insert
   or soft uniqueness loops in application code where concurrent writers race
   and the owning schema/migration already supports an atomic constraint or
   upsert conflict target.
-- **Deferred config failure**: reading optional environment variables or
-  malformed URLs lazily on the first request with fallback defaults instead of
-  validating a complete typed config once at process startup.
+- **Deferred or fail-open config and policy defaults**: reading optional env
+  variables lazily on first request, or defaulting missing security policies,
+  auth modes, or critical feature flags to permissive fail-open behavior instead
+  of validating a fail-closed typed config once at process startup.
 
 ## Not a finding
 
@@ -49,6 +50,9 @@ handling, startup config loaders, and persistence write paths.
 - Deliberate defense-in-depth checks explicitly required across trust
   boundaries (for example, verifying tenant scope at both API edge and DB
   row-level security).
+- Orthogonal independent flags that combine freely (such as pinned, archived,
+  and muted flags, or cached data alongside a refreshing flag) where a combined
+  state enum multiplies variants without ruling out illegal states.
 - Over-newtyping plain pass-through fields that carry no invariant, or forcing
   complex generic typestate machinery onto persisted records.
 - Missing invariants that require guessing unstated product requirements.
