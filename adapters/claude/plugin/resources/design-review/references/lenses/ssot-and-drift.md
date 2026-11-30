@@ -1,0 +1,48 @@
+# Single source of truth and drift
+
+**Does each shared rule, policy, mechanism, or migration live in one
+authoritative place across modules and services?**
+
+## Expect
+
+- Shared domain policies, validation rules, normalization logic, and
+  operational limits have one authoritative owner reused across callers and
+  services.
+- Non-trivial technical mechanisms (subprocess sandboxes, retry policies, auth
+  extractors, pagination/cursor codecs) are not forked across crates or
+  packages.
+- Migrations between old and new mechanisms either finish cleanly or sit
+  behind an explicit, bounded deprecation seam.
+
+## Look for
+
+Look beyond the changed file into sibling modules, workspace crates, packages,
+and services that share the same domain or technical boundary.
+
+- **Cross-service or cross-module rule drift**: two services, crates, or
+  packages implementing copies of the same validation, normalization, MIME/
+  size-limit, or parsing rules that have already diverged or must change in
+  lockstep whenever the rule changes.
+- **Duplicated technical mechanisms**: multiple independent implementations of
+  the same subprocess sandbox, HTTP client wrapper, auth/signature verifier,
+  or retry loop with subtly inconsistent timeouts, error handling, or limits.
+- **Incomplete half-migrations**: a new shared helper, extractor, config
+  loader, or pipeline introduced for one path while sibling callers continue
+  running the legacy path with no deprecation boundary or tracked rollout
+  plan (`tradeoff` when the remaining boundary is a public API/SDK contract).
+- **Shadow constants and drifting limits**: hardcoded timeouts, batch sizes,
+  status strings, or schema limits copied across modules instead of referencing
+  the owning shared constant, config struct, or schema module.
+
+## Not a finding
+
+- Superficially similar code belonging to two independent domains that evolve
+  for different business or operational reasons (accidental duplication: do
+  not merge unrelated domains just to reduce line count).
+- Intentional wire or DTO separation between independently deployed services
+  or versioned public APIs where sharing internal types couples releases.
+- Staged migrations explicitly documented in an ADR or rollout plan with a
+  clear compatibility boundary and removal trigger (`disputed` or `needs
+  confirmation` if status is unstated).
+- Minor local repetition of 3 to 5 trivial lines where extracting a shared
+  helper across package boundaries adds coupling without removing drift risk.

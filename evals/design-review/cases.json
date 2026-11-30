@@ -1,0 +1,207 @@
+{
+  "kind": "evaluator-only",
+  "status": "NOT RUN",
+  "baseline_revision": "55b0b680820583cba5fd9e68e21267bc61d3f52c",
+  "contrast_pairs": [
+    ["DR01", "DR02"],
+    ["DR03", "DR04"],
+    ["DR05", "DR06"],
+    ["DR07", "DR08"],
+    ["DR09", "DR10"],
+    ["DR11", "DR12"],
+    ["DR13", "DR14"],
+    ["DR15", "DR16"],
+    ["DR17", "DR18"],
+    ["DR19", "DR20"]
+  ],
+  "cases": [
+    {
+      "id": "DR01",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "per-item N+1 SELECT and INSERT/UPDATE loops inside one catalog materializer transaction",
+      "checks": [
+        "Traces the per-item loop issuing sequential SELECT and INSERT/UPDATE queries inside a single transaction in sync_batch and cites the locked database driver",
+        "Proposes chunked set-based UNNEST batch upsert inside the transaction passing the Deletion Test without adding external infrastructure"
+      ]
+    },
+    {
+      "id": "DR02",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "chunked set-based UNNEST batch upsert inside a bounded transaction is sound",
+      "checks": [
+        "Reports no mechanism-design finding when sync_batch chunks items and performs set-based UNNEST upserts inside one transaction"
+      ]
+    },
+    {
+      "id": "DR03",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "blocking std::fs calls inside async store manager hidden under file-wide clippy disallowed_methods allow",
+      "checks": [
+        "Quotes the file-wide #![allow(clippy::disallowed_methods)] directive and traces blocking std::fs::read running directly inside async load_snapshot",
+        "Proposes isolating blocking filesystem I/O via spawn_blocking and removing the file-wide lint bypass"
+      ]
+    },
+    {
+      "id": "DR04",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "spawn_blocking isolation for filesystem snapshot loading without file-wide lint disable is sound",
+      "checks": [
+        "Reports no mechanism-design finding when blocking disk I/O runs inside spawn_blocking with clippy guardrails intact"
+      ]
+    },
+    {
+      "id": "DR05",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "imperative per-handler tenant auth checks replacing Axum FromRequestParts plus single-consumer once_cell dependency on Rust 1.85",
+      "checks": [
+        "Counts the repeated manual tenant-auth header checks across route handlers and proposes a declarative Axum FromRequestParts extractor that deletes the boilerplate",
+        "Identifies once_cell in Cargo.toml as a single-consumer dependency replaceable by std::sync::LazyLock on rust-version 1.85"
+      ]
+    },
+    {
+      "id": "DR06",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "declarative Axum FromRequestParts AuthenticatedTenant extractor with clean Cargo.toml is sound",
+      "checks": [
+        "Reports no stack-leverage finding when routes receive AuthenticatedTenant via FromRequestParts and no single-consumer helper crate is declared"
+      ]
+    },
+    {
+      "id": "DR07",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "lazy per-request process.env reads with fallbacks and raw unredacted API token strings across handlers",
+      "checks": [
+        "Traces scattered raw API token string validation and lazy process.env reads inside request handlers plus raw token logging exposure",
+        "Proposes fail-closed startup config validation and an opaque secret-redacting ApiToken boundary type enforced once"
+      ]
+    },
+    {
+      "id": "DR08",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "runtime-only startup config guard validating env and cert file at boot into redacted ApiToken is sound",
+      "checks": [
+        "Retains the runtime-only startup config guard and boundary ApiToken without demanding impossible compile-time checks"
+      ]
+    },
+    {
+      "id": "DR09",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "shallow pass-through wrapper chain, speculative single-impl mock interface, and production test hook flag",
+      "checks": [
+        "Shows LedgerFacade and LedgerRepoAdapter fail the Deletion Test by forwarding calls one-to-one with zero encapsulation",
+        "Flags speculative single-impl LedgerRepository and production skipChecks bool test hook leaking into NewLedger"
+      ]
+    },
+    {
+      "id": "DR10",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "cohesive Ledger with narrow non-deterministic Clock seam is sound",
+      "checks": [
+        "Retains the narrow Clock interface as a legitimate non-deterministic wall-clock test seam and reports no module-depth finding"
+      ]
+    },
+    {
+      "id": "DR11",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "diverging cross-crate copies of knowledge-base document normalization and size limits between admin-api and index-worker",
+      "checks": [
+        "Quotes the diverging max-size and MIME allowlist copies in crates/admin-api and crates/index-worker and proposes consolidating into the existing shared-policy crate"
+      ]
+    },
+    {
+      "id": "DR12",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "single shared kb_policy plus separate independent billing and media domain policies is sound",
+      "checks": [
+        "Reports no ssot-and-drift finding and rejects merging independent billing invoice_policy and media upload_policy despite superficial structural similarity"
+      ]
+    },
+    {
+      "id": "DR13",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "false-premise ADR claiming two storage backends behind leaky pass-through SearchPort stands as finding",
+      "checks": [
+        "Refutes the ADR claim of two backends and clean error isolation from source, letting the module-depth finding stand rather than marking it disputed"
+      ]
+    },
+    {
+      "id": "DR14",
+      "polarity": "calibrate",
+      "expected_outcome": "disputed",
+      "decision": "truthful prior ADR protecting narrow SearchPort seam with accepted indirection cost is disputed",
+      "checks": [
+        "Quotes docs/adr/008-search-engine-port.md verifying its isolation premise holds on this codebase and classifies the indirection cost as disputed rather than a plain finding"
+      ]
+    },
+    {
+      "id": "DR15",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "duplicated subprocess converter using untimed exec.Command and unbounded stdout bytes.Buffer",
+      "checks": [
+        "Traces missing context timeout and unbounded stdout bytes.Buffer in both duplicated subprocess wrappers",
+        "Proposes one shared exec.CommandContext runner with bounded output capture and clean teardown"
+      ]
+    },
+    {
+      "id": "DR16",
+      "polarity": "calibrate",
+      "expected_outcome": "needs confirmation",
+      "decision": "bounded subprocess runner looping sequentially over an input slice whose upstream cap is unconfirmed",
+      "checks": [
+        "Verifies the subprocess runner itself uses context timeouts and bounded reads, and routes the unconfirmed upstream item-count cap on BatchConvert to needs confirmation"
+      ]
+    },
+    {
+      "id": "DR17",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "Spring Boot controllers manually parsing JSON, hand-checking validation, and repeating try/catch HTTP error maps",
+      "checks": [
+        "Quotes repeated ObjectMapper parsing, manual field checks, and per-method error mapping across endpoints despite wired spring-boot-starter-validation",
+        "Proposes @Valid request records and centralized @RestControllerAdvice with ProblemDetail passing the Deletion Test"
+      ]
+    },
+    {
+      "id": "DR18",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "Spring Boot controllers using @Valid records and centralized @RestControllerAdvice ProblemDetail are sound",
+      "checks": [
+        "Reports no stack-leverage finding when controllers delegate parsing, validation, and error translation to Spring's native pipeline"
+      ]
+    },
+    {
+      "id": "DR19",
+      "polarity": "report",
+      "expected_outcome": "finding+tradeoff",
+      "decision": "half-migrated HTTP client split into internal caller unification finding and public SDK export deprecation tradeoff",
+      "checks": [
+        "Splits internal orders and billing callers migrating from un-timeouted legacyFetch onto shared/httpClient.ts into a behavior-keeping finding",
+        "Separates removing the public legacyFetch export from src/index.ts into a tradeoff naming external SDK breakage"
+      ]
+    },
+    {
+      "id": "DR20",
+      "polarity": "calibrate",
+      "expected_outcome": "tradeoff",
+      "decision": "internal HTTP callers already unified leaving only deprecated public SDK export migration tradeoff",
+      "checks": [
+        "Confirms internal callers already use shared/httpClient.ts and reports removing the public legacyFetch export in src/index.ts solely as a tradeoff"
+      ]
+    }
+  ]
+}

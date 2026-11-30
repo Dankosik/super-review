@@ -20,6 +20,7 @@ const reviews: Record<string, string[]> = {
   "perf-review": ["perf-reader", "perf-challenger"],
   "sql-review": ["sql-reader", "sql-challenger"],
   "clickhouse-review": ["clickhouse-reader", "clickhouse-challenger"],
+  "design-review": ["design-reader", "design-challenger"],
 };
 const primaries = Object.keys(reviews);
 const children = Object.values(reviews).flat();

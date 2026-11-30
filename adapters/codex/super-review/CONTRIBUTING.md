@@ -18,6 +18,7 @@ lockfile changes. During development, run the checks whose inputs changed:
 | Performance Review skill or its Claude roles | `bun run build`, `bun run validate`, `bun test tests/perf-review.test.ts`. The same limit applies: fixtures cannot show that a reader finds waste or that a cost trace holds. |
 | SQL Review skill or its Claude roles | `bun run build`, `bun run validate`, `bun test tests/sql-review.test.ts`. The same limit applies: fixtures cannot show that a reader traces SQL, schema, or dialect failures accurately. |
 | ClickHouse Review skill or its Claude roles | `bun run build`, `bun run validate`, `bun test tests/clickhouse-review.test.ts`. The same limit applies: fixtures cannot show that a reader traces MergeTree, MV, cluster, or ingestion failures accurately. |
+| Design Review skill or its Claude roles | `bun run build`, `bun run validate`, `bun test tests/design-review.test.ts`. The same limit applies: fixtures cannot show that a reader spots mechanism flaws or that a challenger filters overengineering accurately. |
 | Fixtures or tests | The affected `bun test <path>` suite; include changed-input dependents. |
 | TypeScript scripts, tests or configuration | `bun run typecheck` and affected tests. |
 | Source-view, location or acquisition instructions | `bun test tests/source-evidence.test.ts` plus contrasting source-evidence evaluation inputs. Disposable Git tests verify semantics, not agent compliance. |

@@ -1,0 +1,282 @@
+{
+  "inputs": [
+    {
+      "id": "DR01",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "request": "Review crates/catalog-sync/src/materializer.rs for mechanism-design issues in this PR.",
+      "scope": "change",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"catalog-sync\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\nsqlx = { version = \"0.8\", features = [\"postgres\", \"runtime-tokio\"] }\n",
+        "crates/catalog-sync/src/materializer.rs": "use sqlx::{Error, PgPool};\n\npub struct ProductRow {\n    pub sku: String,\n    pub title: String,\n    pub price_cents: i64,\n}\n\npub async fn sync_batch(pool: &PgPool, tenant_id: &str, items: &[ProductRow]) -> Result<usize, Error> {\n    let mut tx = pool.begin().await?;\n    let mut written = 0usize;\n    for item in items {\n        let existing = sqlx::query_scalar::<i64>(\n            \"SELECT price_cents FROM products WHERE tenant_id = $1 AND sku = $2\",\n        )\n        .bind(tenant_id)\n        .bind(&item.sku)\n        .fetch_optional(&mut tx)\n        .await?;\n        if existing.is_some() {\n            sqlx::query(\n                \"UPDATE products SET title = $1, price_cents = $2 WHERE tenant_id = $3 AND sku = $4\",\n            )\n            .bind(&item.title)\n            .bind(item.price_cents)\n            .bind(tenant_id)\n            .bind(&item.sku)\n            .execute(&mut tx)\n            .await?;\n        } else {\n            sqlx::query(\n                \"INSERT INTO products (tenant_id, sku, title, price_cents) VALUES ($1, $2, $3, $4)\",\n            )\n            .bind(tenant_id)\n            .bind(&item.sku)\n            .bind(&item.title)\n            .bind(item.price_cents)\n            .execute(&mut tx)\n            .await?;\n        }\n        written += 1;\n    }\n    tx.commit().await?;\n    Ok(written)\n}\n"
+      }
+    },
+    {
+      "id": "DR02",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "request": "Review crates/catalog-sync/src/materializer.rs for mechanism-design issues in this PR.",
+      "scope": "change",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"catalog-sync\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\nsqlx = { version = \"0.8\", features = [\"postgres\", \"runtime-tokio\"] }\n",
+        "crates/catalog-sync/src/materializer.rs": "use sqlx::{Error, PgPool};\n\nconst UPSERT_CHUNK_SIZE: usize = 500;\n\npub struct ProductRow {\n    pub sku: String,\n    pub title: String,\n    pub price_cents: i64,\n}\n\npub async fn sync_batch(pool: &PgPool, tenant_id: &str, items: &[ProductRow]) -> Result<usize, Error> {\n    if items.is_empty() {\n        return Ok(0);\n    }\n    let mut tx = pool.begin().await?;\n    let mut written = 0usize;\n    for chunk in items.chunks(UPSERT_CHUNK_SIZE) {\n        let skus: Vec<&str> = chunk.iter().map(|item| item.sku.as_str()).collect();\n        let titles: Vec<&str> = chunk.iter().map(|item| item.title.as_str()).collect();\n        let prices: Vec<i64> = chunk.iter().map(|item| item.price_cents).collect();\n        sqlx::query(\n            \"INSERT INTO products (tenant_id, sku, title, price_cents) \\\n             SELECT $1, sku, title, price_cents FROM UNNEST($2::text[], $3::text[], $4::bigint[]) \\\n             AS t(sku, title, price_cents) \\\n             ON CONFLICT (tenant_id, sku) DO UPDATE SET title = EXCLUDED.title, price_cents = EXCLUDED.price_cents\",\n        )\n        .bind(tenant_id)\n        .bind(&skus)\n        .bind(&titles)\n        .bind(&prices)\n        .execute(&mut tx)\n        .await?;\n        written += chunk.len();\n    }\n    tx.commit().await?;\n    Ok(written)\n}\n"
+      }
+    },
+    {
+      "id": "DR03",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "request": "Review crates/index-node/src/store_manager.rs for mechanism-design issues in this PR.",
+      "scope": "change",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"index-node\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\ntokio = { version = \"1.43\", features = [\"rt-multi-thread\", \"fs\"] }\n",
+        "clippy.toml": "disallowed-methods = [\n  { path = \"std::fs::read\", reason = \"Use tokio::fs or spawn_blocking in async code\" },\n  { path = \"std::fs::write\", reason = \"Use tokio::fs or spawn_blocking in async code\" }\n]\n",
+        "crates/index-node/src/store_manager.rs": "#![allow(clippy::disallowed_methods)]\n\nuse std::io;\nuse std::path::PathBuf;\n\npub struct StoreManager {\n    root: PathBuf,\n}\n\nimpl StoreManager {\n    pub fn new(root: PathBuf) -> Self {\n        Self { root }\n    }\n\n    pub async fn load_snapshot(&self, store_id: &str) -> io::Result<Vec<u8>> {\n        let path = self.root.join(format!(\"{store_id}.snap\"));\n        std::fs::read(&path)\n    }\n}\n"
+      }
+    },
+    {
+      "id": "DR04",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "request": "Review crates/index-node/src/store_manager.rs for mechanism-design issues in this PR.",
+      "scope": "change",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"index-node\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\ntokio = { version = \"1.43\", features = [\"rt-multi-thread\", \"fs\"] }\n",
+        "clippy.toml": "disallowed-methods = [\n  { path = \"std::fs::read\", reason = \"Use tokio::fs or spawn_blocking in async code\" },\n  { path = \"std::fs::write\", reason = \"Use tokio::fs or spawn_blocking in async code\" }\n]\n",
+        "crates/index-node/src/store_manager.rs": "use std::io;\nuse std::path::PathBuf;\n\npub struct StoreManager {\n    root: PathBuf,\n}\n\nimpl StoreManager {\n    pub fn new(root: PathBuf) -> Self {\n        Self { root }\n    }\n\n    pub async fn load_snapshot(&self, store_id: &str) -> io::Result<Vec<u8>> {\n        let path = self.root.join(format!(\"{store_id}.snap\"));\n        tokio::task::spawn_blocking(move || std::fs::read(&path))\n            .await\n            .map_err(io::Error::other)?\n    }\n}\n"
+      }
+    },
+    {
+      "id": "DR05",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "stack-leverage",
+      "request": "Audit crates/api-http for stack-leverage issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"api-http\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\naxum = \"0.8\"\nonce_cell = \"1.20\"\n",
+        "crates/api-http/src/routes.rs": "use axum::extract::State;\nuse axum::http::{HeaderMap, StatusCode};\nuse once_cell::sync::Lazy;\n\nstatic HEADER_NAME: Lazy<String> = Lazy::new(|| \"x-api-token\".to_owned());\n\npub struct AppState {\n    expected_token: String,\n}\n\nimpl AppState {\n    pub fn verify_tenant(&self, token: &str) -> Option<String> {\n        (token == self.expected_token).then(|| \"tenant-1\".to_owned())\n    }\n}\n\nfn check_tenant(headers: &HeaderMap, state: &AppState) -> Result<String, StatusCode> {\n    let token = headers.get(HEADER_NAME.as_str()).ok_or(StatusCode::UNAUTHORIZED)?;\n    state.verify_tenant(token).ok_or(StatusCode::FORBIDDEN)\n}\n\npub async fn list_orders(headers: HeaderMap, State(state): State<AppState>) -> Result<String, StatusCode> {\n    let tenant = check_tenant(&headers, &state)?;\n    Ok(format!(\"orders:{tenant}\"))\n}\n\npub async fn create_order(headers: HeaderMap, State(state): State<AppState>) -> Result<String, StatusCode> {\n    let tenant = check_tenant(&headers, &state)?;\n    Ok(format!(\"created:{tenant}\"))\n}\n\npub async fn cancel_order(headers: HeaderMap, State(state): State<AppState>) -> Result<String, StatusCode> {\n    let tenant = check_tenant(&headers, &state)?;\n    Ok(format!(\"cancelled:{tenant}\"))\n}\n\npub async fn export_orders(headers: HeaderMap, State(state): State<AppState>) -> Result<String, StatusCode> {\n    let tenant = check_tenant(&headers, &state)?;\n    Ok(format!(\"export:{tenant}\"))\n}\n"
+      }
+    },
+    {
+      "id": "DR06",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "stack-leverage",
+      "request": "Audit crates/api-http for stack-leverage issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"api-http\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n\n[dependencies]\naxum = \"0.8\"\n",
+        "crates/api-http/src/routes.rs": "use std::sync::LazyLock;\n\nuse axum::extract::FromRequestParts;\nuse axum::http::request::Parts;\nuse axum::http::StatusCode;\n\nstatic HEADER_NAME: LazyLock<String> = LazyLock::new(|| \"x-api-token\".to_owned());\n\npub struct AppState {\n    expected_token: String,\n}\n\nimpl AppState {\n    pub fn verify_tenant(&self, token: &str) -> Option<String> {\n        (token == self.expected_token).then(|| \"tenant-1\".to_owned())\n    }\n}\n\npub struct AuthenticatedTenant(pub String);\n\nimpl FromRequestParts<AppState> for AuthenticatedTenant {\n    type Rejection = StatusCode;\n\n    fn from_request_parts(parts: &Parts, state: &AppState) -> Result<Self, Self::Rejection> {\n        let token = parts.headers.get(HEADER_NAME.as_str()).ok_or(StatusCode::UNAUTHORIZED)?;\n        let tenant = state.verify_tenant(token).ok_or(StatusCode::FORBIDDEN)?;\n        Ok(Self(tenant))\n    }\n}\n\npub async fn list_orders(AuthenticatedTenant(tenant): AuthenticatedTenant) -> Result<String, StatusCode> {\n    Ok(format!(\"orders:{tenant}\"))\n}\n\npub async fn create_order(AuthenticatedTenant(tenant): AuthenticatedTenant) -> Result<String, StatusCode> {\n    Ok(format!(\"created:{tenant}\"))\n}\n\npub async fn cancel_order(AuthenticatedTenant(tenant): AuthenticatedTenant) -> Result<String, StatusCode> {\n    Ok(format!(\"cancelled:{tenant}\"))\n}\n\npub async fn export_orders(AuthenticatedTenant(tenant): AuthenticatedTenant) -> Result<String, StatusCode> {\n    Ok(format!(\"export:{tenant}\"))\n}\n"
+      }
+    },
+    {
+      "id": "DR07",
+      "skill": "design-review",
+      "language": "typescript",
+      "mode": "change",
+      "lens": "invariant-placement",
+      "request": "Review src/authHandlers.ts for invariant-placement issues in this PR.",
+      "scope": "change",
+      "files": {
+        "package.json": "{\"name\":\"gateway-service\",\"version\":\"1.0.0\",\"type\":\"module\",\"engines\":{\"node\":\">=22\"}}\n",
+        "src/authHandlers.ts": "export interface RequestContext {\n  apiToken: string;\n  requestId: string;\n}\n\nexport function handleLookup(ctx: RequestContext, env: Record<string, string | undefined>): string {\n  const expected = env.API_SIGNING_KEY ?? \"dev-fallback\";\n  if (!ctx.apiToken.startsWith(\"tok_live_\") || ctx.apiToken.length < 16) {\n    throw new Error(`Invalid token ${ctx.apiToken}`);\n  }\n  console.info(\"lookup\", { requestId: ctx.requestId, apiToken: ctx.apiToken, expected });\n  return `ok:${ctx.requestId}`;\n}\n\nexport function handlePublish(ctx: RequestContext, env: Record<string, string | undefined>): string {\n  const expected = env.API_SIGNING_KEY ?? \"dev-fallback\";\n  if (!ctx.apiToken.startsWith(\"tok_live_\") || ctx.apiToken.length < 16) {\n    throw new Error(`Invalid token ${ctx.apiToken}`);\n  }\n  console.info(\"publish\", { requestId: ctx.requestId, apiToken: ctx.apiToken, expected });\n  return `published:${ctx.requestId}`;\n}\n"
+      }
+    },
+    {
+      "id": "DR08",
+      "skill": "design-review",
+      "language": "typescript",
+      "mode": "change",
+      "lens": "invariant-placement",
+      "request": "Review src/authHandlers.ts for invariant-placement issues in this PR.",
+      "scope": "change",
+      "files": {
+        "package.json": "{\"name\":\"gateway-service\",\"version\":\"1.0.0\",\"type\":\"module\",\"engines\":{\"node\":\">=22\"}}\n",
+        "src/authHandlers.ts": "export class ApiToken {\n  readonly #raw: string;\n\n  private constructor(raw: string) {\n    this.#raw = raw;\n  }\n\n  static parse(raw: string): ApiToken {\n    if (!raw.startsWith(\"tok_live_\") || raw.length < 16) {\n      throw new Error(\"Invalid API token format\");\n    }\n    return new ApiToken(raw);\n  }\n\n  exposeForHeader(): string {\n    return this.#raw;\n  }\n\n  toString(): string {\n    return \"[REDACTED]\";\n  }\n\n  toJSON(): string {\n    return \"[REDACTED]\";\n  }\n}\n\nexport interface StartupConfig {\n  readonly signingKey: ApiToken;\n  readonly certPath: string;\n}\n\nexport function loadStartupConfig(\n  env: Record<string, string | undefined>,\n  fileExists: (path: string) => boolean,\n): StartupConfig {\n  const rawKey = env.API_SIGNING_KEY;\n  if (!rawKey) {\n    throw new Error(\"Missing API_SIGNING_KEY at startup\");\n  }\n  const certPath = env.TLS_CERT_PATH;\n  if (!certPath || !fileExists(certPath)) {\n    throw new Error(\"Missing or unreadable TLS_CERT_PATH at startup\");\n  }\n  return { signingKey: ApiToken.parse(rawKey), certPath };\n}\n\nexport function handleLookup(token: ApiToken, config: StartupConfig, requestId: string): string {\n  console.info(\"lookup\", { requestId, token: token.toString(), certPath: config.certPath });\n  return `ok:${requestId}`;\n}\n\nexport function handlePublish(token: ApiToken, config: StartupConfig, requestId: string): string {\n  console.info(\"publish\", { requestId, token: token.toString(), certPath: config.certPath });\n  return `published:${requestId}`;\n}\n"
+      }
+    },
+    {
+      "id": "DR09",
+      "skill": "design-review",
+      "language": "go",
+      "mode": "subsystem-audit",
+      "lens": "module-depth",
+      "request": "Audit internal/billing for module-depth issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "go.mod": "module example.com/payments\n\ngo 1.23\n",
+        "internal/billing/ledger.go": "package billing\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"time\"\n)\n\ntype Entry struct {\n\tID        string\n\tAmount    int64\n\tCreatedAt time.Time\n}\n\ntype LedgerRepository interface {\n\tInsert(ctx context.Context, entry Entry) error\n}\n\ntype MemoryStore struct {\n\tEntries []Entry\n}\n\nfunc (s *MemoryStore) Insert(_ context.Context, entry Entry) error {\n\ts.Entries = append(s.Entries, entry)\n\treturn nil\n}\n\ntype LedgerRepoAdapter struct {\n\trepo LedgerRepository\n}\n\nfunc (a *LedgerRepoAdapter) Save(ctx context.Context, entry Entry) error {\n\treturn a.repo.Insert(ctx, entry)\n}\n\ntype LedgerService struct {\n\tadapter    *LedgerRepoAdapter\n\tskipChecks bool\n}\n\nfunc NewLedger(repo LedgerRepository, skipChecks bool) *LedgerService {\n\treturn &LedgerService{adapter: &LedgerRepoAdapter{repo: repo}, skipChecks: skipChecks}\n}\n\nfunc (s *LedgerService) Post(ctx context.Context, id string, amount int64) error {\n\tif !s.skipChecks && amount <= 0 {\n\t\treturn errors.New(\"amount must be positive\")\n\t}\n\treturn s.adapter.Save(ctx, Entry{ID: id, Amount: amount, CreatedAt: time.Now().UTC()})\n}\n\ntype LedgerFacade struct {\n\tsvc *LedgerService\n}\n\nfunc NewLedgerFacade(svc *LedgerService) *LedgerFacade {\n\treturn &LedgerFacade{svc: svc}\n}\n\nfunc (f *LedgerFacade) Post(ctx context.Context, id string, amount int64) error {\n\treturn f.svc.Post(ctx, id, amount)\n}\n"
+      }
+    },
+    {
+      "id": "DR10",
+      "skill": "design-review",
+      "language": "go",
+      "mode": "subsystem-audit",
+      "lens": "module-depth",
+      "request": "Audit internal/billing for module-depth issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "go.mod": "module example.com/payments\n\ngo 1.23\n",
+        "internal/billing/ledger.go": "package billing\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"time\"\n)\n\ntype Clock interface {\n\tNow() time.Time\n}\n\ntype Entry struct {\n\tID        string\n\tAmount    int64\n\tCreatedAt time.Time\n}\n\ntype Store struct {\n\tEntries []Entry\n}\n\nfunc (s *Store) Insert(_ context.Context, entry Entry) error {\n\ts.Entries = append(s.Entries, entry)\n\treturn nil\n}\n\ntype Ledger struct {\n\tstore *Store\n\tclock Clock\n}\n\nfunc NewLedger(store *Store, clock Clock) *Ledger {\n\treturn &Ledger{store: store, clock: clock}\n}\n\nfunc (l *Ledger) Post(ctx context.Context, id string, amount int64) error {\n\tif amount <= 0 {\n\t\treturn errors.New(\"amount must be positive\")\n\t}\n\treturn l.store.Insert(ctx, Entry{ID: id, Amount: amount, CreatedAt: l.clock.Now().UTC()})\n}\n"
+      }
+    },
+    {
+      "id": "DR11",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "ssot-and-drift",
+      "request": "Audit crates/admin-api, crates/index-worker, and crates/shared-policy for ssot-and-drift issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[workspace]\nmembers = [\"crates/shared-policy\", \"crates/admin-api\", \"crates/index-worker\"]\n",
+        "crates/shared-policy/src/lib.rs": "pub fn normalize_whitespace(input: &str) -> String {\n    input.split_whitespace().collect::<Vec<_>>().join(\" \")\n}\n",
+        "crates/admin-api/src/kb_rules.rs": "pub const MAX_DOC_BYTES: usize = 10 * 1024 * 1024;\n\npub fn is_allowed_mime(mime: &str) -> bool {\n    matches!(mime, \"application/pdf\" | \"text/markdown\" | \"text/plain\")\n}\n\npub fn normalize_title(raw: &str) -> String {\n    raw.trim().to_lowercase()\n}\n",
+        "crates/index-worker/src/kb_rules.rs": "pub const MAX_DOC_BYTES: usize = 5 * 1024 * 1024;\n\npub fn is_allowed_mime(mime: &str) -> bool {\n    matches!(mime, \"application/pdf\" | \"text/plain\")\n}\n\npub fn normalize_title(raw: &str) -> String {\n    raw.trim().replace('\\t', \" \")\n}\n"
+      }
+    },
+    {
+      "id": "DR12",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "subsystem-audit",
+      "lens": "ssot-and-drift",
+      "request": "Audit crates/shared-policy, crates/billing, and crates/media for ssot-and-drift issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "Cargo.toml": "[workspace]\nmembers = [\"crates/shared-policy\", \"crates/billing\", \"crates/media\"]\n",
+        "crates/shared-policy/src/kb_policy.rs": "pub const MAX_DOC_BYTES: usize = 10 * 1024 * 1024;\n\npub fn is_allowed_mime(mime: &str) -> bool {\n    matches!(mime, \"application/pdf\" | \"text/markdown\" | \"text/plain\")\n}\n",
+        "crates/billing/src/invoice_policy.rs": "pub const MAX_INVOICE_LINE_ITEMS: usize = 250;\n\npub fn validate_invoice_lines(count: usize) -> Result<(), &'static str> {\n    if count == 0 || count > MAX_INVOICE_LINE_ITEMS {\n        return Err(\"invoice line count out of fiscal bounds\");\n    }\n    Ok(())\n}\n",
+        "crates/media/src/upload_policy.rs": "pub const MAX_GALLERY_PHOTOS: usize = 250;\n\npub fn validate_photo_batch(count: usize) -> Result<(), &'static str> {\n    if count == 0 || count > MAX_GALLERY_PHOTOS {\n        return Err(\"gallery upload count exceeds CDN batch limit\");\n    }\n    Ok(())\n}\n"
+      }
+    },
+    {
+      "id": "DR13",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "module-depth",
+      "request": "Review crates/search-api/src/port.rs for module-depth issues in this PR.",
+      "scope": "change",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"search-api\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n",
+        "docs/adr/008-search-engine-port.md": "# ADR-008: SearchPort\n\nStatus: Accepted\n\nWe maintain `SearchPort` because both the primary Tantivy index and the secondary Elastic backend implement it behind an engine-neutral error type.\n",
+        "crates/search-api/src/port.rs": "pub struct RawTantivyError(pub String);\n\npub struct TantivyEngine;\n\nimpl TantivyEngine {\n    pub fn query(&self, text: &str) -> Result<Vec<String>, RawTantivyError> {\n        Ok(vec![text.to_owned()])\n    }\n}\n\npub trait SearchPort {\n    fn search(&self, text: &str) -> Result<Vec<String>, RawTantivyError>;\n}\n\nimpl SearchPort for TantivyEngine {\n    fn search(&self, text: &str) -> Result<Vec<String>, RawTantivyError> {\n        self.query(text)\n    }\n}\n"
+      }
+    },
+    {
+      "id": "DR14",
+      "skill": "design-review",
+      "language": "rust",
+      "mode": "change",
+      "lens": "module-depth",
+      "request": "Review crates/search-api/src/port.rs for module-depth issues in this PR.",
+      "scope": "change",
+      "files": {
+        "Cargo.toml": "[package]\nname = \"search-api\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\n",
+        "docs/adr/008-search-engine-port.md": "# ADR-008: SearchPort boundary\n\nStatus: Accepted\n\nThe core API must remain decoupled from our embedded search crate so index layout upgrades never leak engine types into HTTP handlers. We explicitly accept one trait indirection on `SearchPort` even while a single embedded engine ships in production.\n",
+        "crates/search-api/src/port.rs": "pub enum SearchError {\n    InvalidQuery,\n    Unavailable,\n}\n\npub trait SearchPort: Send + Sync {\n    fn search(&self, text: &str) -> Result<Vec<String>, SearchError>;\n}\n\npub struct EmbeddedSearchEngine;\n\nimpl SearchPort for EmbeddedSearchEngine {\n    fn search(&self, text: &str) -> Result<Vec<String>, SearchError> {\n        if text.is_empty() {\n            return Err(SearchError::InvalidQuery);\n        }\n        Ok(vec![text.to_owned()])\n    }\n}\n"
+      }
+    },
+    {
+      "id": "DR15",
+      "skill": "design-review",
+      "language": "go",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "request": "Review internal/pdf and internal/preview for mechanism-design issues in this PR.",
+      "scope": "change",
+      "files": {
+        "go.mod": "module example.com/docs\n\ngo 1.23\n",
+        "internal/pdf/extract.go": "package pdf\n\nimport (\n\t\"bytes\"\n\t\"os/exec\"\n)\n\nfunc ExtractText(path string) ([]byte, error) {\n\tcmd := exec.Command(\"pdftotext\", path, \"-\")\n\tvar out bytes.Buffer\n\tcmd.Stdout = &out\n\tif err := cmd.Run(); err != nil {\n\t\treturn nil, err\n\t}\n\treturn out.Bytes(), nil\n}\n",
+        "internal/preview/extract.go": "package preview\n\nimport (\n\t\"bytes\"\n\t\"os/exec\"\n)\n\nfunc ExtractSnippet(path string) ([]byte, error) {\n\tcmd := exec.Command(\"pdftotext\", \"-f\", \"1\", \"-l\", \"2\", path, \"-\")\n\tvar out bytes.Buffer\n\tcmd.Stdout = &out\n\tif err := cmd.Run(); err != nil {\n\t\treturn nil, err\n\t}\n\treturn out.Bytes(), nil\n}\n"
+      }
+    },
+    {
+      "id": "DR16",
+      "skill": "design-review",
+      "language": "go",
+      "mode": "change",
+      "lens": "mechanism-design",
+      "request": "Review internal/pdf/extract.go for mechanism-design issues in this PR.",
+      "scope": "change",
+      "files": {
+        "go.mod": "module example.com/docs\n\ngo 1.23\n",
+        "internal/pdf/extract.go": "package pdf\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"io\"\n\t\"os/exec\"\n\t\"time\"\n)\n\nconst maxOutputBytes = 4 << 20\n\nfunc ExtractText(ctx context.Context, path string) ([]byte, error) {\n\trunCtx, cancel := context.WithTimeout(ctx, 10*time.Second)\n\tdefer cancel()\n\tcmd := exec.CommandContext(runCtx, \"pdftotext\", path, \"-\")\n\tstdout, err := cmd.StdoutPipe()\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif err := cmd.Start(); err != nil {\n\t\treturn nil, err\n\t}\n\tdata, readErr := io.ReadAll(io.LimitReader(stdout, maxOutputBytes+1))\n\twaitErr := cmd.Wait()\n\tif readErr != nil {\n\t\treturn nil, readErr\n\t}\n\tif int64(len(data)) > maxOutputBytes {\n\t\treturn nil, errors.New(\"output limit exceeded\")\n\t}\n\tif waitErr != nil {\n\t\treturn nil, waitErr\n\t}\n\treturn data, nil\n}\n\nfunc BatchConvert(ctx context.Context, paths []string) ([][]byte, error) {\n\tresults := make([][]byte, 0, len(paths))\n\tfor _, p := range paths {\n\t\tout, err := ExtractText(ctx, p)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\tresults = append(results, out)\n\t}\n\treturn results, nil\n}\n"
+      }
+    },
+    {
+      "id": "DR17",
+      "skill": "design-review",
+      "language": "java",
+      "mode": "change",
+      "lens": "stack-leverage",
+      "request": "Review src/main/java/com/acme/OrderController.java for stack-leverage issues in this PR.",
+      "scope": "change",
+      "files": {
+        "pom.xml": "<project><properties><maven.compiler.release>21</maven.compiler.release></properties><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId><version>3.4.0</version></dependency><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId><version>3.4.0</version></dependency></dependencies></project>\n",
+        "src/main/java/com/acme/OrderController.java": "package com.acme;\n\nimport com.fasterxml.jackson.databind.ObjectMapper;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class OrderController {\n    private final ObjectMapper mapper;\n\n    public OrderController(ObjectMapper mapper) {\n        this.mapper = mapper;\n    }\n\n    public record CreateOrder(String sku, int quantity) {}\n\n    @PostMapping(\"/orders\")\n    public ResponseEntity<String> create(@RequestBody String rawJson) {\n        try {\n            CreateOrder req = mapper.readValue(rawJson, CreateOrder.class);\n            if (req.sku() == null || req.sku().isBlank() || req.quantity() <= 0) {\n                return ResponseEntity.badRequest(\"invalid order\");\n            }\n            return ResponseEntity.ok(\"created:\" + req.sku());\n        } catch (IllegalArgumentException ex) {\n            return ResponseEntity.badRequest(ex.getMessage());\n        }\n    }\n\n    @PostMapping(\"/orders/quote\")\n    public ResponseEntity<String> quote(@RequestBody String rawJson) {\n        try {\n            CreateOrder req = mapper.readValue(rawJson, CreateOrder.class);\n            if (req.sku() == null || req.sku().isBlank() || req.quantity() <= 0) {\n                return ResponseEntity.badRequest(\"invalid quote\");\n            }\n            return ResponseEntity.ok(\"quoted:\" + req.sku());\n        } catch (IllegalArgumentException ex) {\n            return ResponseEntity.badRequest(ex.getMessage());\n        }\n    }\n}\n"
+      }
+    },
+    {
+      "id": "DR18",
+      "skill": "design-review",
+      "language": "java",
+      "mode": "change",
+      "lens": "stack-leverage",
+      "request": "Review src/main/java/com/acme/OrderController.java and ApiErrors.java for stack-leverage issues in this PR.",
+      "scope": "change",
+      "files": {
+        "pom.xml": "<project><properties><maven.compiler.release>21</maven.compiler.release></properties><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId><version>3.4.0</version></dependency><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId><version>3.4.0</version></dependency></dependencies></project>\n",
+        "src/main/java/com/acme/OrderController.java": "package com.acme;\n\nimport jakarta.validation.Valid;\nimport jakarta.validation.constraints.NotBlank;\nimport jakarta.validation.constraints.Positive;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class OrderController {\n    public record CreateOrder(@NotBlank String sku, @Positive int quantity) {}\n\n    @PostMapping(\"/orders\")\n    public ResponseEntity<String> create(@Valid @RequestBody CreateOrder req) {\n        return ResponseEntity.ok(\"created:\" + req.sku());\n    }\n\n    @PostMapping(\"/orders/quote\")\n    public ResponseEntity<String> quote(@Valid @RequestBody CreateOrder req) {\n        return ResponseEntity.ok(\"quoted:\" + req.sku());\n    }\n}\n",
+        "src/main/java/com/acme/ApiErrors.java": "package com.acme;\n\nimport org.springframework.http.ProblemDetail;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@RestControllerAdvice\npublic class ApiErrors {\n    @ExceptionHandler(IllegalArgumentException.class)\n    public ProblemDetail handleBadRequest(IllegalArgumentException ex) {\n        return ProblemDetail.forStatusAndDetail(400, ex.getMessage());\n    }\n}\n"
+      }
+    },
+    {
+      "id": "DR19",
+      "skill": "design-review",
+      "language": "typescript",
+      "mode": "subsystem-audit",
+      "lens": "ssot-and-drift",
+      "request": "Audit src/ for ssot-and-drift issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "package.json": "{\"name\":\"acme-sdk\",\"version\":\"2.1.0\",\"type\":\"module\",\"exports\":{\".\":\"./dist/index.js\"}}\n",
+        "src/shared/httpClient.ts": "export interface RequestOpts {\n  timeoutMs: number;\n  traceId: string;\n}\n\nexport async function sendJson(url: string, opts: RequestOpts): Promise<string> {\n  const controller = new AbortController();\n  const timer = setTimeout(() => controller.abort(), opts.timeoutMs);\n  try {\n    const res = await fetch(url, { headers: { \"x-trace-id\": opts.traceId }, signal: controller.signal });\n    return await res.text();\n  } finally {\n    clearTimeout(timer);\n  }\n}\n",
+        "src/legacy/legacyFetch.ts": "export async function legacyFetch(url: string): Promise<string> {\n  const res = await fetch(url, { headers: { \"x-client\": \"v1\" } });\n  return await res.text();\n}\n",
+        "src/internal/orders.ts": "import { legacyFetch } from \"../legacy/legacyFetch\";\n\nexport function fetchOrder(id: string): Promise<string> {\n  return legacyFetch(`https://api.internal/orders/${id}`);\n}\n",
+        "src/internal/billing.ts": "import { legacyFetch } from \"../legacy/legacyFetch\";\n\nexport function fetchInvoice(id: string): Promise<string> {\n  return legacyFetch(`https://api.internal/invoices/${id}`);\n}\n",
+        "src/index.ts": "export { sendJson, type RequestOpts } from \"./shared/httpClient\";\nexport { legacyFetch } from \"./legacy/legacyFetch\";\n"
+      }
+    },
+    {
+      "id": "DR20",
+      "skill": "design-review",
+      "language": "typescript",
+      "mode": "subsystem-audit",
+      "lens": "ssot-and-drift",
+      "request": "Audit src/ for ssot-and-drift issues.",
+      "scope": "subsystem-audit",
+      "files": {
+        "package.json": "{\"name\":\"acme-sdk\",\"version\":\"2.1.0\",\"type\":\"module\",\"exports\":{\".\":\"./dist/index.js\"}}\n",
+        "src/shared/httpClient.ts": "export interface RequestOpts {\n  timeoutMs: number;\n  traceId: string;\n}\n\nexport async function sendJson(url: string, opts: RequestOpts): Promise<string> {\n  const controller = new AbortController();\n  const timer = setTimeout(() => controller.abort(), opts.timeoutMs);\n  try {\n    const res = await fetch(url, { headers: { \"x-trace-id\": opts.traceId }, signal: controller.signal });\n    return await res.text();\n  } finally {\n    clearTimeout(timer);\n  }\n}\n",
+        "src/legacy/legacyFetch.ts": "export async function legacyFetch(url: string): Promise<string> {\n  const res = await fetch(url, { headers: { \"x-client\": \"v1\" } });\n  return await res.text();\n}\n",
+        "src/internal/orders.ts": "import { sendJson } from \"../shared/httpClient\";\n\nexport function fetchOrder(id: string, traceId: string): Promise<string> {\n  return sendJson(`https://api.internal/orders/${id}`, { timeoutMs: 5000, traceId });\n}\n",
+        "src/internal/billing.ts": "import { sendJson } from \"../shared/httpClient\";\n\nexport function fetchInvoice(id: string, traceId: string): Promise<string> {\n  return sendJson(`https://api.internal/invoices/${id}`, { timeoutMs: 5000, traceId });\n}\n",
+        "src/index.ts": "export { sendJson, type RequestOpts } from \"./shared/httpClient\";\nexport { legacyFetch } from \"./legacy/legacyFetch\";\n"
+      }
+    }
+  ]
+}

@@ -42,6 +42,7 @@ test("OpenCode permits native source access and limits delegation to each review
     "perf-review": ["perf-reader", "perf-challenger"],
     "sql-review": ["sql-reader", "sql-challenger"],
     "clickhouse-review": ["clickhouse-reader", "clickhouse-challenger"],
+    "design-review": ["design-reader", "design-challenger"],
   };
   for (const [primary, children] of Object.entries(primaries)) {
     for (const role of [primary, ...children]) {
@@ -65,6 +66,6 @@ test("OpenCode permits native source access and limits delegation to each review
     }
   }
   const models = JSON.parse(read("adapters/opencode/opencode.json")).agent;
-  expect(Object.keys(models).sort()).toEqual(["clickhouse-challenger", "clickhouse-reader", "defect-challenger", "defect-reader", "perf-challenger", "perf-reader", "sql-challenger", "sql-reader", "super-review-specialist", "test-reader"]);
+  expect(Object.keys(models).sort()).toEqual(["clickhouse-challenger", "clickhouse-reader", "defect-challenger", "defect-reader", "design-challenger", "design-reader", "perf-challenger", "perf-reader", "sql-challenger", "sql-reader", "super-review-specialist", "test-reader"]);
   for (const entry of Object.values(models) as any[]) expect(entry.model).toBe("{env:SUPER_REVIEW_SPECIALIST_MODEL}");
 });
