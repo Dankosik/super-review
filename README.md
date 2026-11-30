@@ -23,6 +23,7 @@
   <a href="#performance-review-experimental">Performance Review</a> ·
   <a href="#sql-review-experimental">SQL Review</a> ·
   <a href="#clickhouse-review-experimental">ClickHouse Review</a> ·
+  <a href="#design-review-experimental">Design Review</a> ·
   <a href="#faq">FAQ</a>
 </p>
 
@@ -36,7 +37,7 @@ verified recommendations.
 It only reads. It never edits, builds or runs your code, and it never posts
 comments on your PR.
 
-## Six reviews, one plugin
+## Seven reviews, one plugin
 
 | Review | Question it answers | Scope |
 | --- | --- | --- |
@@ -46,11 +47,13 @@ comments on your PR.
 | **[Performance Review](#performance-review-experimental)** · experimental | Where does a hot path do work it does not need? | Go, TypeScript, Rust, Java |
 | **[SQL Review](#sql-review-experimental)** · experimental | Does this SQL and schema hold up on correctness, safe evolution, concurrency, and indexable execution? | PostgreSQL, MySQL, SQLite (`.sql`, ORM/declarative schemas, embedded Go/TS/Rust/Java) |
 | **[ClickHouse Review](#clickhouse-review-experimental)** · experimental | Does this ClickHouse schema, query, view, cluster DDL, or ingestion path respect MergeTree physics, cluster topology, and columnar execution? | Self-managed ClickHouse 24–25+ & ClickHouse Cloud `SharedMergeTree` (`.sql`, configs, Go/TS/Rust/Java/Python clients) |
+| **[Design Review](#design-review-experimental)** · experimental | Is each technical mechanism built the right way in code for its problem, runtime, and stack? | Go, TypeScript, Rust, Java (PRs, subsystems, or periodic repo audits) |
 
-The six share no policy. A readability review never reports bugs, a bug
+The seven share no policy. A readability review never reports bugs, a bug
 hunt never comments on style, slow code is not a bug, cosmetic SQL style
-is not a SQL failure, and OLTP relational rules are not ClickHouse MergeTree
-physics.
+is not a SQL failure, OLTP relational rules are not ClickHouse MergeTree
+physics, and in-code mechanism design stays distinct from local expression
+readability and high-level system redesign.
 [The family design](docs/review-family.md) explains why.
 
 ## Quick start
@@ -79,7 +82,7 @@ Marketplace listing is a separate Cursor review.
 
 **Google Antigravity App/CLI**: install the [native plugin](docs/antigravity.md)
 with `agy plugin install ./adapters/antigravity/plugin` from this checkout.
-It includes all six review skills and their read-only custom roles.
+It includes all seven review skills and their read-only custom roles.
 
 **Any agent that reads skills**: download the skill archive from
 [Releases](https://github.com/Dankosik/super-review/releases).
@@ -430,12 +433,48 @@ Claude Code, Codex, OpenCode and Antigravity. See
 [the design](docs/clickhouse-review.md) and
 [the contract](skills/clickhouse-review/references/contract.md).
 
+## Design Review (experimental)
+
+A seventh skill reviews in-code architecture and mechanism design across Go,
+TypeScript, Rust and Java in pre-merge PR reviews and periodic subsystem or
+repository audits.
+
+```text
+/super-review:design Review the in-code mechanism design of this PR.
+$design-review Audit crates/catalog-worker and crates/console for mechanism flaws, guardrail bypasses, and rule drift.
+/design-review Review the mechanism design of this PR or subsystem.   (OpenCode / Antigravity)
+```
+
+Independent readers each take one lens, or a safe pair for a small change
+(`mechanism-design` + `stack-leverage`, `invariant-placement` + `module-depth`,
+keeping `ssot-and-drift` solo): mechanism design, stack leverage, invariant
+placement, module depth, and single source of truth / drift. A finding needs:
+
+- a **mechanism flaw**, traced or quoted through source, callers, sibling
+  modules/services, manifests/lockfiles, on-disk library source, and ADRs;
+- a **basis** (`written`, `stack`, or `mechanism`) and a concrete
+  **consequence** with site/loop/copy counts;
+- a **sounder design** valid on the project's existing stack and dependencies
+  that passes the **Deletion Test** (demonstrably simplifying callers or
+  removing drift/bypasses);
+- survival of an **independent challenge** (`design-challenger`) that filters
+  out overengineering, enforces the Deletion Test, respects valid prior ADRs
+  and narrow test/runtime seams (such as wall-clock `Clock` or startup config
+  guards), and rejects merging accidentally similar independent domains.
+
+High-level system redesign (new databases, brokers, caches, or service splits),
+product requirements, cosmetic style, isolated bugs, hot-path micro-counts,
+database query plans, and test-suite audits are out of scope. Available in
+Claude Code, Codex, OpenCode and Antigravity. See
+[the design](docs/design-review.md) and
+[the contract](skills/design-review/references/contract.md).
+
 ## FAQ
 
 <details>
 <summary><b>Does Super Review change or run my code?</b></summary>
 
-No. All six reviews only read. They do not clone, copy, build or run your
+No. All seven reviews only read. They do not clone, copy, build or run your
 project, connect to a database, run checks or benchmarks, or post comments on a PR.
 
 </details>
@@ -451,7 +490,9 @@ experimental [Defect Review](#defect-review-experimental); for gaps in tests,
 migrations, queries, transactions, indexes and DB boundaries,
 [SQL Review](#sql-review-experimental); for ClickHouse MergeTree schemas,
 parts, mutations, views, Distributed queries, cluster DDL and ingestion,
-[ClickHouse Review](#clickhouse-review-experimental).
+[ClickHouse Review](#clickhouse-review-experimental); for in-code mechanism
+design, stack leverage, invariant placement, module depth, and cross-service
+SSOT drift, [Design Review](#design-review-experimental).
 
 </details>
 
@@ -468,13 +509,13 @@ is tested to be equivalent.
 <summary><b>Which languages and file types are supported?</b></summary>
 
 Go, TypeScript/TSX, Rust and Java across Super Review, Defect Review, Test
-Review and Performance Review. SQL Review supports PostgreSQL, MySQL (InnoDB
+Review, Performance Review and Design Review. SQL Review supports PostgreSQL, MySQL (InnoDB
 primary baseline) and SQLite across standalone `.sql` files, declarative/ORM
 schemas and embedded SQL in Go, TypeScript, Rust and Java. ClickHouse Review
 supports Self-managed ClickHouse (v24–25+) and ClickHouse Cloud
 (`SharedMergeTree`) across `.sql` files, server/cluster configs and Go,
 TypeScript, Rust, Java and Python clients. Cursor ships Super Review only;
-Claude Code, Codex, OpenCode and Antigravity ship all six. Tests, generated and
+Claude Code, Codex, OpenCode and Antigravity ship all seven. Tests, generated and
 vendored code are excluded from Super Review. JavaScript/JSX, CSS and MDX are
 not standalone targets.
 
@@ -482,7 +523,7 @@ not standalone targets.
 
 ## Documentation
 
-- [Design](docs/design.md), [the review family](docs/review-family.md), [SQL Review](docs/sql-review.md) and [ClickHouse Review](docs/clickhouse-review.md)
+- [Design](docs/design.md), [the review family](docs/review-family.md), [SQL Review](docs/sql-review.md), [ClickHouse Review](docs/clickhouse-review.md) and [Design Review](docs/design-review.md)
 - [Model profiles](docs/model-profiles.md) and [native integrations](docs/native-integrations.md)
 - [Cursor](docs/cursor.md), [OpenCode](docs/opencode.md) and [Antigravity](docs/antigravity.md) adapters
 - [Validation](docs/validation.md): package checks kept apart from model evidence

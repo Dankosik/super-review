@@ -2,7 +2,7 @@
 
 ClickHouse Review checks MergeTree schemas, parts, mutations, materialized
 views, projections, columnar and `Distributed` queries, cluster DDL, and client
-ingestion by reading. It is one of six reviews in this repository;
+ingestion by reading. It is one of seven reviews in this repository;
 [the family design](review-family.md) explains how they relate, why ClickHouse
 Review stays separate from OLTP SQL Review, and why none of them executes
 project code or connects to a database.

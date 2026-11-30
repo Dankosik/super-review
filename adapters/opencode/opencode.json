@@ -30,6 +30,12 @@
     },
     "clickhouse-challenger": {
       "model": "{env:SUPER_REVIEW_SPECIALIST_MODEL}"
+    },
+    "design-reader": {
+      "model": "{env:SUPER_REVIEW_SPECIALIST_MODEL}"
+    },
+    "design-challenger": {
+      "model": "{env:SUPER_REVIEW_SPECIALIST_MODEL}"
     }
   }
 }

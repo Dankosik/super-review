@@ -1,0 +1,182 @@
+# Workflow
+
+For the orchestrator. Readers and challengers work from
+[the contract](contract.md).
+
+## 1. Pin source, baseline, and mechanism map
+
+1. **Pin the target without modifying the tree.**
+   - Local scope: read the working tree and record `HEAD`. For local changes,
+     take uncommitted work against `HEAD` or the branch against its merge-base
+     with main (when unspecified, branch plus uncommitted work).
+   - PR: read files at the head commit and diff from merge-base without
+     checking out. Fetch missing PR commits if possible (adds objects only);
+     otherwise read via GitHub and note in the report that code outside changed
+     files could not be searched.
+   - Named branch or ref not checked out: resolve it once to a commit and give
+     readers that commit, not the branch name.
+   - Before writing the final report on a local tree, re-check `HEAD` and the
+     status of scoped files; list any files that changed mid-review.
+2. **Determine usage mode and pin the stack baseline once.**
+   - Classify the request as `change` (PR or local changes before merge) or
+     `subsystem-audit` (an explicitly requested subsystem, service, workspace,
+     or repository audit).
+   - Locate workspace manifests/lockfiles (`Cargo.toml`/`Cargo.lock`,
+     `go.mod`/`go.sum`, `package.json`/`tsconfig.json`/lockfiles, `pom.xml`/
+     Gradle), lint/compiler configs, on-disk library/stdlib roots (`vendor/`,
+     `~/.cargo/registry/src`, `rust-src`, `node_modules/`, `GOMODCACHE`,
+     `~/.m2/repository`, `~/.gradle/caches`), and ADRs or architecture docs.
+   - Hand this factual baseline to every reader and challenger as context only,
+     never as suspected flaws or decisions to enforce blindly.
+3. **Map mechanisms, boundaries, and sibling layout.**
+   - Identify supported Go, TypeScript, Rust, and Java production files; list
+     tests, generated files, vendor trees, and unsupported languages as
+     excluded. Note that test files may be consulted read-only to confirm
+     whether a trait/interface or hook exists solely for test mocks.
+   - For `change` reviews, map the changed files, their callers/callees, and
+     sibling crates/packages/services in the workspace so readers can spot
+     cross-service drift and half-migrations beyond the diff.
+   - For `subsystem-audit`, map the key technical mechanisms (request/auth
+     pipelines, ingestion/parsers, transactional writers, subprocess/worker
+     runners, shared domain policies, workspace crate/package layout) and entry
+     points first so readers inspect mechanisms end to end.
+   - **Early stop:** When the scope contains neither supported Go, TypeScript,
+     Rust, or Java production code nor a manifest or lint/compiler config
+     belonging to such a codebase, start no readers; report the excluded or
+     unsupported targets and stop.
+
+## 2. Select lenses and partition
+
+| Lens | Asks | Selected when the area has |
+| --- | --- | --- |
+| [mechanism-design](lenses/mechanism-design.md) | Is the technical mechanism or pipeline shaped properly for its I/O, data flow, isolation, and lifecycle? | Database transactions, loops doing I/O, parsers/streams, subprocesses, async workers, retries, queues, or shutdown/cancellation paths. |
+| [stack-leverage](lenses/stack-leverage.md) | Does the code use the frameworks, drivers, runtimes, and libraries already in the manifest instead of re-implementing or carrying dead weight? | Web/RPC frameworks, DB/HTTP/async libraries, utility crates/packages, workspace manifests, or handwritten wrappers around stack features. |
+| [invariant-placement](lenses/invariant-placement.md) | Is each domain, security, or operational invariant enforced at the strongest layer available instead of scattered runtime checks? | Auth/tenant checks, boundary validation, secret/credential handling, state transitions, config/startup loading, or schema-enforced constraints. |
+| [module-depth](lenses/module-depth.md) | Are modules, abstractions, and boundaries deep and honest, with real complexity hidden behind simple seams? | Traits/interfaces, wrapper layers, multi-module seams, test hooks in production code, large multi-domain files, or lint/guardrail suppressions. |
+| [ssot-and-drift](lenses/ssot-and-drift.md) | Does each shared rule, policy, mechanism, or migration live in one authoritative place across modules and services? | Multi-module or multi-service workspaces, shared validation/normalization/sandbox rules, config constants, or ongoing/partial migrations. |
+
+Select every lens whose signal is present and state which were omitted and why
+(never drop a lens just because a change is small).
+
+Assign one lens per reader. For a small `change` (~300 changed lines or fewer
+in one package/module), pair related lenses while keeping cross-module SSOT
+search isolated: pair `mechanism-design` with `stack-leverage`, pair
+`invariant-placement` with `module-depth`, and keep `ssot-and-drift` solo (at
+most three readers). Each paired reader runs both full passes and reports
+coverage separately. For larger PRs and all `subsystem-audit` runs, keep all five
+lenses solo. Partition mixed-language scopes by language, and split large
+subsystems along mechanism or service boundaries when one reader cannot read
+its files, manifests, and relevant ADRs in full. When splitting a large
+`subsystem-audit` across partitions would start more than 20 reader tasks,
+announce the partition map and task count and confirm scope with the user
+before dispatching. Readers overlap on purpose; you merge their outputs.
+
+## 3. Run fresh readers
+
+Start each reader in a fresh context with no conversation history and no peer
+results. Supply: target, mode (`change` or `subsystem-audit`), pinned revision,
+assigned lens or pair, exact files, workspace/sibling layout map, manifest and
+lockfile paths, ADR paths, on-disk source roots (plus the `D..H` diff with
+removed lines inline, manifest/ADR excerpts, and sibling excerpts when readers
+lack Git/shell access), and paths to [the contract](contract.md), its assigned
+lens(es), the matching language context ([Go](languages/go.md),
+[TypeScript](languages/typescript.md), [Rust](languages/rust.md), or
+[Java](languages/java.md)), and [the result format](../assets/finding-template.md).
+Never supply suspected flaws, prior findings, decisions to respect, or severity.
+
+Run up to eight agents concurrently unless the user overrides the limit,
+honoring explicit user model/effort overrides through native configuration. If
+a reader leaves files in its scope unread, dispatch one fresh retry for that
+lens with only the unread files; anything still unread goes in the report.
+
+## 4. Merge and challenge
+
+Merge candidates with the same root cause across readers, preserving each
+traced mechanism. Before launching challengers, run a cross-seam pass across
+partition boundaries: check for duplicated mechanisms or diverging shared rules
+between sibling services/crates, incomplete half-migrations where old and new
+patterns coexist, single-consumer workspace dependencies, and cross-module
+wrapper chains; add any traced candidate you find to the matching lens's
+challenge.
+
+Send every traced or quoted candidate to a fresh challenger (one per reader
+task; a merged candidate goes to one challenger). Give it the same materials,
+lens included, plus [the challenge](challenge.md), and for each candidate only
+location, stack baseline, mechanism, basis, consequence, and sounder design.
+Strip the reader's reasoning, notes, and confidence. Never ask a challenger to
+finish an incomplete trace: complete a missing step from source yourself first,
+or mark the candidate unproven.
+
+## 5. Decide
+
+You own every decision. Confidence, tone, or agreement between agents is not
+evidence.
+
+- **Walk each trace yourself.** Confirm every quoted line, manifest/lockfile
+  entry, sibling file, ADR, and on-disk library signature. Mark only steps
+  relying on unread files or absent library internals `unproven`; never mark
+  code-visible structural, loop, bypass, or drift flaws `unproven` for absent
+  dependency caches.
+- **Enforce the Deletion Test and stack baseline.** Confirm the sounder design
+  builds within the project's existing language version, runtime, dependencies,
+  and enabled features, keeps contracts, and demonstrably simplifies callers or
+  deletes drift. Reject overengineering, speculative interfaces, or merging
+  independent domains. Split cheap internal improvements (`finding`) from
+  heavier public-API, dependency, or cross-service refactors (`tradeoff`).
+- **Check combined findings on one mechanism.** Walk surviving designs touching
+  the same pipeline, module, or manifest together so proposed extractors,
+  shared modules, and deletions compose cleanly without contradiction.
+- **Weigh the challenge as an argument, not a ruling.** Verify quoted evidence
+  on `falls`: protect valid ADR seams, narrow non-deterministic test seams
+  (such as `Clock` or external gateways), and runtime-only startup guards;
+  refute `falls` demanding telemetry on statically provable structural flaws.
+  When `falls` rests only on an unconfirmed external contract, staged rollout,
+  or upstream bound while the flaw holds, route to `needs confirmation`.
+- **Verify `stands`, `tradeoff`, and `disputed` verdicts.** Reject unbacked
+  `stands`, name both sides on `tradeoff`, and confirm on `disputed` that the
+  prior ADR or architecture decision states a reason true on this codebase and
+  explicitly accepts the shown cost (a false-premise ADR `stands`).
+
+| Outcome | When |
+| --- | --- |
+| finding | Mechanism flaw confirmed on pinned stack, sounder design passes Deletion Test and keeps contracts, and challenge stood (or `falls` refuted). |
+| tradeoff | Confirmed design flaw whose sounder design carries a real API, dependency, migration, or behavior cost the team must weigh. |
+| disputed | Confirmed design cost backed by a prior documented ADR or decision whose stated reason holds and explicitly accepts that cost. |
+| needs confirmation | Static flaw holds except for an unconfirmed external consumer contract, intentional staged migration, upstream input bound, or external second impl. |
+| unproven | Missing trace step, unread manifest, ADR, sibling file, or library source, or no challenge run. |
+| rejected | Flaw does not hold, fails Deletion Test / overengineering, targets an ADR-protected or non-deterministic test seam, merges independent domains, invalid on stack baseline, or out of scope. |
+
+Rank surviving findings by architectural impact class:
+1. Broken mechanism physics or operational/security boundary (unbounded N+1
+   loops inside transactions, blocking I/O or unbounded subprocesses starving
+   async runtimes behind lint bypasses, scattered imperative auth/tenant checks
+   bypassing framework boundaries, raw secrets leaking past type boundaries).
+2. Cross-module or cross-service SSOT drift and half-migrations (diverging
+   shared validation/normalization/sandbox rules across services, split old/new
+   pipelines lacking a clean deprecation seam).
+3. Stack under-leverage and dead workspace weight (handwritten middleware,
+   batching, or lifecycle wrappers duplicating locked stack features,
+   single-consumer dependencies or heavy feature bloat).
+4. Shallow module boundaries and leaked test/guardrail seams (pass-through
+   wrapper chains failing the Deletion Test, speculative single-impl mock
+   traits, test hooks in production signatures, monolithic multi-domain files).
+
+Finish deciding, ranking, and checking siblings before drafting the report.
+
+## 6. Check siblings and report
+
+Search the repository or workspace for siblings of each surviving finding (same
+N+1 transaction loop, file-wide lint disable, imperative auth check, unbounded
+subprocess runner, shallow wrapper, or half-migrated helper elsewhere). Give
+in-scope siblings to one fresh reader with that finding's lens, the finding as
+pattern, and those files (the sole task that receives a known finding); each
+sibling still needs its own trace, Deletion Test, challenge, and decision
+(`pre-existing` if outside a change review). A sibling outside the user's
+narrowed scope gets no reader or challenge: list it in one line with location
+and repeated finding.
+
+Deliver [the report template](../assets/report-template.md) with every
+surviving finding, tradeoff, disputed item, and confirmation question (never
+truncate to fit length). A reader returning nothing is unread coverage, not a
+clean pass. Zero findings is a valid outcome: state what was read without
+claiming the architecture is flaw-free.

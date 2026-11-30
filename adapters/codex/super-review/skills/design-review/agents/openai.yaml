@@ -1,0 +1,6 @@
+interface:
+  display_name: "Design Review"
+  short_description: "Review in-code architecture and mechanism design in Go, TypeScript, Rust, or Java by reading, verified by an independent challenger"
+  default_prompt: "Use $design-review to review in-code architecture and mechanism design in this PR, subsystem, or repository."
+policy:
+  allow_implicit_invocation: false
