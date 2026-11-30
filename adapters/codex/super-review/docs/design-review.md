@@ -65,11 +65,13 @@ reader's reasoning and attacks it on four lines:
 2. **Overengineering and Deletion Test:** rejects speculative abstractions that
    add net ceremony and rejects merging superficially similar code belonging to
    independent domains that evolve for different reasons.
-3. **Protected seams and ADRs:** respects valid prior ADRs (`disputed` or
-   `falls` on ADR-protected ports), narrow non-deterministic test seams (such
-   as wall-clock `Clock`, RNG, or external gateways), and runtime-only startup
-   config guards. A false-premise ADR or self-ratifying comment added in the
-   same change `stands` rather than becoming `disputed`.
+3. **Protected seams and ADRs:** returns `falls` when removing valid
+   ADR-protected narrow architectural ports/seams, narrow non-deterministic
+   test seams (such as wall-clock `Clock`, RNG, or external gateways), or
+   runtime-only startup config guards; returns `disputed` when a real confirmed
+   design cost outside `Not a finding` is explicitly accepted by a truthful
+   prior ADR. A false-premise ADR or self-ratifying comment added in the same
+   change `stands` rather than becoming `disputed`.
 4. **Baseline and contract:** rejects proposals requiring new infrastructure,
    unapproved dependencies, or breaking contracts; classifies valid designs
    carrying API, dependency, or multi-service migration cost as `tradeoff` (and
@@ -94,4 +96,4 @@ reader's reasoning and attacks it on four lines:
   OpenCode (`/design-review`), and Google Antigravity (`/design-review`).
   Cursor ships Super Review only.
 - Version 0.1.0 has no live model evaluation runs yet; contrasting fixture
-  packets in `evals/design-review/` (`DR01`–`DR20`) are `NOT RUN`.
+  packets in `evals/design-review/` (`DR01`–`DR22`) are `NOT RUN`.

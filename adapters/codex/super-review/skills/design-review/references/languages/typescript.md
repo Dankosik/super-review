@@ -21,7 +21,8 @@ locked version.
 Verify both the current mechanism and that the sounder design typechecks under
 the package's `tsconfig.json` (`strict` settings) and `package.json` runtime
 baseline. Do not install packages or run builds. When needed package internals
-are absent on disk, mark only that step as an assumption.
+are absent on disk, mark only that step as `unproven`, without marking
+code-visible structural, bypass, or drift flaws unproven for absent caches.
 
 ## Questions to settle before claiming
 

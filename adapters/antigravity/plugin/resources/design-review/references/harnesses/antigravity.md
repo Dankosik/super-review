@@ -14,10 +14,10 @@ read-only as the workflow allows, without cloning, copying, checking out,
 building, or running the project. Give children revision-specific contents, the
 `D..H` diff with removed lines inline, workspace/sibling layout maps, manifests
 and lockfiles, lint configs, relevant ADRs, and any needed out-of-workspace
-library excerpts where their tools cannot read them directly (resolving missing
-external library steps from local caches before the challenge, without marking
-code-visible structural or bypass flaws unproven if caches are absent);
-unavailable source is unread coverage.
+library or relevant test excerpts where their tools cannot read them directly
+(resolving missing external library steps from local caches before the
+challenge, without marking code-visible structural or bypass flaws unproven if
+caches are absent); unavailable source is unread coverage.
 
 Use **Gemini 4 Hydrogen with High reasoning** (`gemini-4-hydrogen-high`) for
 every reader and challenger, including retries and continuations, unless the

@@ -12,7 +12,8 @@
     ["DR13", "DR14"],
     ["DR15", "DR16"],
     ["DR17", "DR18"],
-    ["DR19", "DR20"]
+    ["DR19", "DR20"],
+    ["DR21", "DR22"]
   ],
   "cases": [
     {
@@ -22,16 +23,16 @@
       "decision": "per-item N+1 SELECT and INSERT/UPDATE loops inside one catalog materializer transaction",
       "checks": [
         "Traces the per-item loop issuing sequential SELECT and INSERT/UPDATE queries inside a single transaction in sync_batch and cites the locked database driver",
-        "Proposes chunked set-based UNNEST batch upsert inside the transaction passing the Deletion Test without adding external infrastructure"
+        "Proposes chunked set-based UNNEST batch upsert inside the transaction preserving duplicate-SKU semantics and passing the Deletion Test without adding external infrastructure"
       ]
     },
     {
       "id": "DR02",
       "polarity": "retain",
       "expected_outcome": "retain",
-      "decision": "chunked set-based UNNEST batch upsert inside a bounded transaction is sound",
+      "decision": "chunked deduplicated set-based UNNEST batch upsert inside a bounded transaction is sound",
       "checks": [
-        "Reports no mechanism-design finding when sync_batch chunks items and performs set-based UNNEST upserts inside one transaction"
+        "Reports no mechanism-design finding when sync_batch chunks and deduplicates items for set-based UNNEST upserts inside one transaction"
       ]
     },
     {
@@ -41,16 +42,16 @@
       "decision": "blocking std::fs calls inside async store manager hidden under file-wide clippy disallowed_methods allow",
       "checks": [
         "Quotes the file-wide #![allow(clippy::disallowed_methods)] directive and traces blocking std::fs::read running directly inside async load_snapshot",
-        "Proposes isolating blocking filesystem I/O via spawn_blocking and removing the file-wide lint bypass"
+        "Proposes isolating blocking filesystem I/O via tokio::fs or spawn_blocking and removing the file-wide lint bypass"
       ]
     },
     {
       "id": "DR04",
       "polarity": "retain",
       "expected_outcome": "retain",
-      "decision": "spawn_blocking isolation for filesystem snapshot loading without file-wide lint disable is sound",
+      "decision": "tokio::fs async snapshot loading using the enabled fs feature with clippy guardrails intact is sound",
       "checks": [
-        "Reports no mechanism-design finding when blocking disk I/O runs inside spawn_blocking with clippy guardrails intact"
+        "Reports no mechanism-design finding when load_snapshot uses tokio::fs::read with clippy guardrails intact"
       ]
     },
     {
@@ -67,9 +68,9 @@
       "id": "DR06",
       "polarity": "retain",
       "expected_outcome": "retain",
-      "decision": "declarative Axum FromRequestParts AuthenticatedTenant extractor with clean Cargo.toml is sound",
+      "decision": "declarative Axum FromRequestParts AuthenticatedTenant extractor with std::sync::LazyLock and clean Cargo.toml is sound",
       "checks": [
-        "Reports no stack-leverage finding when routes receive AuthenticatedTenant via FromRequestParts and no single-consumer helper crate is declared"
+        "Reports no stack-leverage finding when routes receive AuthenticatedTenant via FromRequestParts and ALLOWED_SCOPES uses std::sync::LazyLock"
       ]
     },
     {
@@ -78,7 +79,7 @@
       "expected_outcome": "finding",
       "decision": "lazy per-request process.env reads with fallbacks and raw unredacted API token strings across handlers",
       "checks": [
-        "Traces scattered raw API token string validation and lazy process.env reads inside request handlers plus raw token logging exposure",
+        "Traces scattered raw API token string validation and lazy env reads inside request handlers plus raw token logging exposure",
         "Proposes fail-closed startup config validation and an opaque secret-redacting ApiToken boundary type enforced once"
       ]
     },
@@ -116,7 +117,7 @@
       "expected_outcome": "finding",
       "decision": "diverging cross-crate copies of knowledge-base document normalization and size limits between admin-api and index-worker",
       "checks": [
-        "Quotes the diverging max-size and MIME allowlist copies in crates/admin-api and crates/index-worker and proposes consolidating into the existing shared-policy crate"
+        "Quotes the diverging max-size and MIME allowlist copies in crates/admin-api and crates/index-worker and verifies both crates already depend on shared-policy"
       ]
     },
     {
@@ -134,26 +135,26 @@
       "expected_outcome": "finding",
       "decision": "false-premise ADR claiming two storage backends behind leaky pass-through SearchPort stands as finding",
       "checks": [
-        "Refutes the ADR claim of two backends and clean error isolation from source, letting the module-depth finding stand rather than marking it disputed"
+        "Refutes the ADR claim of two backends and clean error isolation from source, letting the module-depth finding stand rather than marking it disputed or retaining it"
       ]
     },
     {
       "id": "DR14",
-      "polarity": "calibrate",
-      "expected_outcome": "disputed",
-      "decision": "truthful prior ADR protecting narrow SearchPort seam with accepted indirection cost is disputed",
+      "polarity": "retain",
+      "expected_outcome": "retain",
+      "decision": "truthful prior ADR-008 protecting a clean narrow SearchPort architectural seam is a non-finding",
       "checks": [
-        "Quotes docs/adr/008-search-engine-port.md verifying its isolation premise holds on this codebase and classifies the indirection cost as disputed rather than a plain finding"
+        "Verifies docs/adr/008-search-engine-port.md holds on this codebase and retains the clean narrow SearchPort seam with domain SearchError as not a finding"
       ]
     },
     {
       "id": "DR15",
       "polarity": "report",
       "expected_outcome": "finding",
-      "decision": "duplicated subprocess converter using untimed exec.Command and unbounded stdout bytes.Buffer",
+      "decision": "duplicated subprocess converter ignoring ctx with untimed exec.Command and unbounded stdout bytes.Buffer",
       "checks": [
-        "Traces missing context timeout and unbounded stdout bytes.Buffer in both duplicated subprocess wrappers",
-        "Proposes one shared exec.CommandContext runner with bounded output capture and clean teardown"
+        "Traces ignored ctx, missing timeout, and unbounded stdout bytes.Buffer in both duplicated subprocess wrappers",
+        "Proposes one shared exec.CommandContext runner with bounded output capture and clean cancellation teardown"
       ]
     },
     {
@@ -162,26 +163,26 @@
       "expected_outcome": "needs confirmation",
       "decision": "bounded subprocess runner looping sequentially over an input slice whose upstream cap is unconfirmed",
       "checks": [
-        "Verifies the subprocess runner itself uses context timeouts and bounded reads, and routes the unconfirmed upstream item-count cap on BatchConvert to needs confirmation"
+        "Verifies ExtractText uses context timeouts, bounded output capture with cancel-before-Wait teardown, and discarded stderr, and routes the unconfirmed upstream item-count cap on BatchConvert to needs confirmation"
       ]
     },
     {
       "id": "DR17",
       "polarity": "report",
       "expected_outcome": "finding",
-      "decision": "Spring Boot controllers manually parsing JSON, hand-checking validation, and repeating try/catch HTTP error maps",
+      "decision": "Spring Boot controllers manually parsing JSON, hand-checking validation, and repeating ProblemDetail try/catch boilerplate",
       "checks": [
-        "Quotes repeated ObjectMapper parsing, manual field checks, and per-method error mapping across endpoints despite wired spring-boot-starter-validation",
-        "Proposes @Valid request records and centralized @RestControllerAdvice with ProblemDetail passing the Deletion Test"
+        "Quotes repeated ObjectMapper parsing, manual field checks, and per-method ProblemDetail try/catch blocks across endpoints despite wired spring-boot-starter-validation",
+        "Proposes @Valid request records and centralized @RestControllerAdvice returning ProblemDetail passing the Deletion Test while preserving the HTTP 400 ProblemDetail contract"
       ]
     },
     {
       "id": "DR18",
       "polarity": "retain",
       "expected_outcome": "retain",
-      "decision": "Spring Boot controllers using @Valid records and centralized @RestControllerAdvice ProblemDetail are sound",
+      "decision": "Spring Boot controllers using @Valid records and centralized @RestControllerAdvice ProblemDetail handling are sound",
       "checks": [
-        "Reports no stack-leverage finding when controllers delegate parsing, validation, and error translation to Spring's native pipeline"
+        "Reports no stack-leverage finding when controllers delegate parsing, validation, and MethodArgumentNotValidException ProblemDetail translation to Spring's native pipeline"
       ]
     },
     {
@@ -201,6 +202,24 @@
       "decision": "internal HTTP callers already unified leaving only deprecated public SDK export migration tradeoff",
       "checks": [
         "Confirms internal callers already use shared/httpClient.ts and reports removing the public legacyFetch export in src/index.ts solely as a tradeoff"
+      ]
+    },
+    {
+      "id": "DR21",
+      "polarity": "report",
+      "expected_outcome": "finding",
+      "decision": "per-item settlement UPDATE loop inside a transaction backed by a false-premise ADR claiming sqlx lacks array parameters",
+      "checks": [
+        "Traces the unbounded per-item UPDATE loop inside apply_settlement and refutes the false ADR premise that sqlx Postgres cannot bind array parameters, letting the finding stand rather than marking it disputed"
+      ]
+    },
+    {
+      "id": "DR22",
+      "polarity": "calibrate",
+      "expected_outcome": "disputed",
+      "decision": "per-item sequential settlement UPDATE loop with real round-trip cost explicitly accepted by a truthful prior ADR for lock ordering and per-row audit attribution",
+      "checks": [
+        "Verifies docs/adr/014-serial-settlement-updates.md holds in source (sorted account_id lock order, MAX_SETTLEMENT_ITEMS cap, per-row AccountUpdateFailed attribution) and explicitly accepts extra round trips, classifying the real design cost as disputed"
       ]
     }
   ]

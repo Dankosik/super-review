@@ -20,7 +20,8 @@ sources when present.
 Verify both the current mechanism and that the sounder design compiles on the
 declared Java release and locked framework/BOM baseline. Do not run builds or
 download artifacts. When needed dependency internals are absent on disk, mark
-only that step as an assumption.
+only that step as `unproven`, without marking code-visible structural, bypass,
+or drift flaws unproven for absent caches.
 
 ## Questions to settle before claiming
 

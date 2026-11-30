@@ -22,7 +22,8 @@ Verify both sides in source: what the current mechanism and workspace manifests
 actually do, and whether the proposed stack primitive or refactor builds on the
 crate's `edition`, `rust-version`, enabled features, and `#![no_std]` or target
 constraints. Do not download crates or run Cargo. When needed dependency source
-is absent on disk, mark only the step relying on it as an assumption.
+is absent on disk, mark only that step as `unproven`, without marking
+code-visible structural, bypass, or drift flaws unproven for absent caches.
 
 ## Questions to settle before claiming
 

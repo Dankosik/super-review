@@ -19,7 +19,8 @@ dependency source already on disk (`vendor/` or `GOMODCACHE`, typically
 Verify both the current mechanism and whether the sounder design compiles under
 the `go` version and modules in `go.mod`. Do not run `go` builds or download
 modules. When needed dependency internals are absent on disk, mark only that
-step as an assumption.
+step as `unproven`, without marking code-visible structural, bypass, or drift
+flaws unproven for absent caches.
 
 ## Questions to settle before claiming
 

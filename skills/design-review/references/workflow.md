@@ -40,8 +40,9 @@ For the orchestrator. Readers and challengers work from
      pipelines, ingestion/parsers, transactional writers, subprocess/worker
      runners, shared domain policies, workspace crate/package layout) and entry
      points first so readers inspect mechanisms end to end.
-   - **Early stop:** When the scope contains no supported Go, TypeScript, Rust,
-     or Java production code, start no readers; report the excluded or
+   - **Early stop:** When the scope contains neither supported Go, TypeScript,
+     Rust, or Java production code nor a manifest or lint/compiler config
+     belonging to such a codebase, start no readers; report the excluded or
      unsupported targets and stop.
 
 ## 2. Select lenses and partition
@@ -65,8 +66,10 @@ most three readers). Each paired reader runs both full passes and reports
 coverage separately. For larger PRs and all `subsystem-audit` runs, keep all five
 lenses solo. Partition mixed-language scopes by language, and split large
 subsystems along mechanism or service boundaries when one reader cannot read
-its files, manifests, and relevant ADRs in full. Readers overlap on purpose;
-you merge their outputs.
+its files, manifests, and relevant ADRs in full. When splitting a large
+`subsystem-audit` across partitions would start more than 20 reader tasks,
+announce the partition map and task count and confirm scope with the user
+before dispatching. Readers overlap on purpose; you merge their outputs.
 
 ## 3. Run fresh readers
 

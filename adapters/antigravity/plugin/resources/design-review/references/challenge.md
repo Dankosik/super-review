@@ -18,23 +18,22 @@ ADRs itself.
 Take each claim through all four.
 
 1. **The mechanism flaw does not hold on this codebase and stack.** Re-read
-   every quoted file, caller, sibling module, manifest/lockfile, and on-disk
-   library source yourself. Is the loop actually batched or tightly bounded?
-   Does the claimed native framework/driver feature actually exist and fit on
-   the locked version and enabled features? Are the two copies actually shared
-   or already delegated?
+   quoted files, callers, siblings, manifests, lockfiles, and on-disk library
+   source yourself. Is the loop actually batched or bounded, or does the native
+   primitive really fit the locked stack? Never dismiss statically provable
+   loop, blocking, bypass, or drift flaws for lacking production telemetry.
 2. **Overengineering or Deletion Test failure.** Does the proposed design
    demonstrably delete caller boilerplate, indirection, or diverging copies, or
    does it introduce a new abstraction, wrapper, trait, or shared package that
    adds more ceremony than it removes? Reject merging superficially similar
    code that belongs to independent domains evolving for different reasons
    (accidental duplication).
-3. **Protected seam, valid ADR, or legitimate runtime/test boundary.** Search
-   for a prior ADR, architecture doc, or design decision whose stated reason
-   holds on this codebase and explicitly accepts the cost (`disputed`, or
-   `falls` when removing an ADR-protected architectural port). Retain narrow
-   seams for non-deterministic effects (wall-clock `Clock`, RNG, external
-   gateways) and runtime-only guards (startup/env config checks).
+3. **Protected seam, valid ADR, or legitimate runtime/test boundary.** Return
+   `falls` when removing a valid ADR-protected narrow architectural port/seam,
+   a non-deterministic test seam (wall-clock `Clock`, RNG, external gateways),
+   a runtime-only startup/env config guard, or a `Not a finding` guard. Return
+   `disputed` when a real design cost outside `Not a finding` is explicitly
+   accepted by a prior ADR whose stated reason holds on this codebase.
 4. **Invalid baseline, broken contract, or unestablished scope/tradeoff.**
    Verify the sounder design builds within the existing language version,
    runtime, dependencies, and features without new services or breaking public
@@ -47,7 +46,7 @@ Take each claim through all four.
 | Verdict | Means | Requires |
 | --- | --- | --- |
 | `stands` | Nothing on the four lines defeats the claim. | What you checked on each line, including your own walk of source, manifests, and ADRs. |
-| `falls` | The claim is wrong, fails the Deletion Test, overengineers, merges independent domains, violates a protected seam, is invalid on the baseline, or is out of scope. | The counter-evidence, quoted with its location. |
+| `falls` | The claim is wrong, fails the Deletion Test, overengineers, merges independent domains, violates a protected seam, is invalid on the baseline, unestablished on an external bound/plan, or out of scope. | The counter-evidence, quoted with its location, or the exact unconfirmed external/operational question. |
 | `tradeoff` | The design flaw is real and the sounder design passes the Deletion Test, but carries a real API, dependency, migration, or behavior cost. | What changes, quoted, and who would notice it. |
 | `disputed` | The design cost is real and a prior documented ADR or decision gives a valid reason accepting that cost. | The prior decision quoted with its reason and accepted cost, verified true. |
 

@@ -71,6 +71,8 @@ test("language contexts use the five-section baseline template and keep anti-enc
     const lineCount = text.trimEnd().split("\n").length;
     expect(lineCount).toBeGreaterThanOrEqual(45);
     expect(lineCount).toBeLessThanOrEqual(90);
+    expect(text).toContain("`unproven`");
+    expect(text).not.toContain("as an assumption");
     const bullets = text.split(/\n(?=- )/).slice(1);
     for (const bullet of bullets) {
       const bulletLines = bullet.split(/\n\n/)[0]!.split("\n").length;
@@ -107,7 +109,9 @@ test("a finding requires four checkable parts, Deletion Test, explicit bases, bo
   }
   expect(flatContract).toContain("Change review (`change`)");
   expect(flatContract).toContain("Subsystem or periodic audit (`subsystem-audit`)");
-  expect(flatContract).toContain("Read removed lines too");
+  expect(flatContract).toContain("Read removed lines and changed manifests or lint configs too");
+  expect(flatContract).toContain("Tests, generated files, vendor trees, and other languages are excluded as finding targets");
+  expect(flatContract).toContain("consult test files read-only");
   expect(flatContract).toContain("**Deletion Test**");
   expect(flatContract).toContain("**unproven**");
   expect(flatContract).toContain("**needs confirmation**");
@@ -117,6 +121,8 @@ test("a finding requires four checkable parts, Deletion Test, explicit bases, bo
   expect(flatContract).toContain("never reviewed by analogy");
   expect(flatContract).toContain("A self-ratifying comment added in the same change, a false premise, or a decision omitting the shown cost is not disputed.");
   expect(flatContract).toContain("split any cheap internal behavior-keeping improvement");
+  expect(read("skills/design-review/references/contract.md")).not.toContain("@SuppressWarnings");
+  expect(read("skills/design-review/references/lenses/module-depth.md")).not.toContain("@SuppressWarnings");
   expect(read("skills/design-review/assets/finding-template.md")).toContain("- Confirmation (if context-dependent):");
   expect(flat("skills/design-review/references/harnesses/antigravity.md")).toContain("workspace/sibling layout maps");
 });
@@ -138,10 +144,11 @@ test("the challenge filters overengineering, protects ADRs/seams/domains, and th
     expect(challenge).toContain(line);
   }
   expect(challenge).toContain("It does not get the reader's reasoning");
+  expect(challenge).toContain("Never dismiss statically provable loop, blocking, bypass, or drift flaws for lacking production telemetry.");
   expect(challenge).toContain("Doubt is not a verdict.");
   expect(challenge).toContain("independent domains");
   expect(challenge).toContain("wall-clock `Clock`");
-  expect(challenge).toContain("startup/env config checks");
+  expect(challenge).toContain("startup/env config guard");
   expect(challenge).toContain("does not make a claim `disputed`: it `stands`");
   const challengeItems = read("skills/design-review/references/challenge.md").split(/\n(?=\d+\. )/).slice(1);
   expect(challengeItems.length).toBe(4);
@@ -151,6 +158,8 @@ test("the challenge filters overengineering, protects ADRs/seams/domains, and th
   }
   const workflow = read("skills/design-review/references/workflow.md");
   const flatWorkflow = flat("skills/design-review/references/workflow.md");
+  expect(flatWorkflow).toContain("nor a manifest or lint/compiler config belonging to such a codebase");
+  expect(flatWorkflow).toContain("more than 20 reader tasks");
   expect(flatWorkflow).toContain("Strip the reader's reasoning");
   expect(workflow).toContain("**Walk each trace yourself.**");
   expect(workflow).toContain("**Enforce the Deletion Test and stack baseline.**");
@@ -339,24 +348,30 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
       const stubCrates: Record<string, string> = {
         sqlx: [
           "pub struct Error;",
+          "pub struct PgConnection;",
           "pub struct PgPool;",
-          "pub struct Transaction;",
-          "impl PgPool { pub async fn begin(&self) -> Result<Transaction, Error> { Ok(Transaction) } }",
+          "pub struct Transaction(PgConnection);",
+          "impl std::ops::Deref for Transaction { type Target = PgConnection; fn deref(&self) -> &Self::Target { &self.0 } }",
+          "impl std::ops::DerefMut for Transaction { fn deref_mut(&mut self) -> &mut Self::Target { &mut self.0 } }",
+          "impl PgPool { pub async fn begin(&self) -> Result<Transaction, Error> { Ok(Transaction(PgConnection)) } }",
           "impl Transaction { pub async fn commit(self) -> Result<(), Error> { Ok(()) } }",
           "pub struct Query;",
           "impl Query {",
           "    pub fn bind<T>(self, _v: T) -> Self { self }",
-          "    pub async fn execute(self, _tx: &mut Transaction) -> Result<(), Error> { Ok(()) }",
+          "    pub async fn execute(self, _conn: &mut PgConnection) -> Result<(), Error> { Ok(()) }",
           "}",
           "pub struct QueryScalar<O>(std::marker::PhantomData<O>);",
           "impl<O> QueryScalar<O> {",
           "    pub fn bind<T>(self, _v: T) -> Self { self }",
-          "    pub async fn fetch_optional(self, _tx: &mut Transaction) -> Result<Option<O>, Error> { Ok(None) }",
+          "    pub async fn fetch_optional(self, _conn: &mut PgConnection) -> Result<Option<O>, Error> { Ok(None) }",
           "}",
           "pub fn query(_sql: &str) -> Query { Query }",
           "pub fn query_scalar<O>(_sql: &str) -> QueryScalar<O> { QueryScalar(std::marker::PhantomData) }",
         ].join("\n"),
         tokio: [
+          "pub mod fs {",
+          "    pub async fn read(_path: impl AsRef<std::path::Path>) -> std::io::Result<Vec<u8>> { Ok(Vec::new()) }",
+          "}",
           "pub mod task {",
           "    #[derive(Debug)]",
           "    pub struct JoinError;",
@@ -367,8 +382,11 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
         ].join("\n"),
         axum: [
           "pub mod http {",
+          "    pub struct ToStrError;",
+          "    pub struct HeaderValue;",
+          "    impl HeaderValue { pub fn to_str(&self) -> Result<&str, ToStrError> { Ok(\"\") } }",
           "    pub struct HeaderMap;",
-          "    impl HeaderMap { pub fn get(&self, _k: &str) -> Option<&str> { None } }",
+          "    impl HeaderMap { pub fn get(&self, _k: &str) -> Option<&HeaderValue> { None } }",
           "    pub struct StatusCode;",
           "    impl StatusCode { pub const UNAUTHORIZED: Self = Self; pub const FORBIDDEN: Self = Self; }",
           "    pub mod request { pub struct Parts { pub headers: super::HeaderMap } }",
@@ -377,7 +395,7 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
           "    pub struct State<S>(pub S);",
           "    pub trait FromRequestParts<S>: Sized {",
           "        type Rejection;",
-          "        fn from_request_parts(parts: &super::http::request::Parts, state: &S) -> Result<Self, Self::Rejection>;",
+          "        fn from_request_parts(parts: &mut super::http::request::Parts, state: &S) -> impl std::future::Future<Output = Result<Self, Self::Rejection>> + Send;",
           "    }",
           "}",
         ].join("\n"),
@@ -426,20 +444,7 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
 
       const dir = join(scratch, packet.id);
       if (packet.language === "typescript") {
-        writeFileSync(join(dir, "tsconfig.json"), JSON.stringify({
-          compilerOptions: {
-            strict: true,
-            noUnusedLocals: true,
-            noUnusedParameters: true,
-            noEmit: true,
-            target: "ES2022",
-            lib: ["ES2022", "DOM"],
-            module: "ESNext",
-            moduleResolution: "bundler",
-            skipLibCheck: true,
-          },
-          include: ["src/**/*.ts"],
-        }));
+        expect(existsSync(join(dir, "tsconfig.json"))).toBe(true);
         const tsc = spawnSync(resolve(root, "node_modules/.bin/tsc"), ["-p", join(dir, "tsconfig.json")], { encoding: "utf8" });
         expect({ packet: packet.id, status: tsc.status, out: tsc.stdout + tsc.stderr }).toEqual({ packet: packet.id, status: 0, out: "" });
       } else if (packet.language === "go" && Bun.which("go")) {
@@ -483,9 +488,11 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
         if (hasJavac) {
           const javaStubs = join(dir, "stubs");
           const stubFiles: Record<string, string> = {
-            "com/fasterxml/jackson/databind/ObjectMapper.java": "package com.fasterxml.jackson.databind;\npublic class ObjectMapper { public ObjectMapper() {} public <T> T readValue(String src, Class<T> type) { return null; } }\n",
-            "org/springframework/http/ResponseEntity.java": "package org.springframework.http;\npublic class ResponseEntity<T> { private ResponseEntity() {} public static <B> ResponseEntity<B> ok(B body) { return new ResponseEntity<>(); } public static <B> ResponseEntity<B> badRequest(B body) { return new ResponseEntity<>(); } }\n",
+            "com/fasterxml/jackson/core/JsonProcessingException.java": "package com.fasterxml.jackson.core;\npublic class JsonProcessingException extends Exception { private static final long serialVersionUID = 1L; public JsonProcessingException(String msg) { super(msg); } }\n",
+            "com/fasterxml/jackson/databind/ObjectMapper.java": "package com.fasterxml.jackson.databind;\nimport com.fasterxml.jackson.core.JsonProcessingException;\npublic class ObjectMapper { public ObjectMapper() {} public <T> T readValue(String src, Class<T> type) throws JsonProcessingException { return null; } }\n",
+            "org/springframework/http/ResponseEntity.java": "package org.springframework.http;\npublic class ResponseEntity<T> { private ResponseEntity() {} public interface BodyBuilder { <B> ResponseEntity<B> body(B body); } private static final class DefaultBuilder implements BodyBuilder { public <B> ResponseEntity<B> body(B body) { return new ResponseEntity<>(); } } public static <B> ResponseEntity<B> ok(B body) { return new ResponseEntity<>(); } public static BodyBuilder badRequest() { return new DefaultBuilder(); } }\n",
             "org/springframework/http/ProblemDetail.java": "package org.springframework.http;\npublic class ProblemDetail { private ProblemDetail() {} public static ProblemDetail forStatusAndDetail(int status, String detail) { return new ProblemDetail(); } }\n",
+            "org/springframework/web/bind/MethodArgumentNotValidException.java": "package org.springframework.web.bind;\npublic class MethodArgumentNotValidException extends Exception { private static final long serialVersionUID = 1L; public MethodArgumentNotValidException(String msg) { super(msg); } }\n",
             "org/springframework/web/bind/annotation/RestController.java": "package org.springframework.web.bind.annotation;\npublic @interface RestController {}\n",
             "org/springframework/web/bind/annotation/RestControllerAdvice.java": "package org.springframework.web.bind.annotation;\npublic @interface RestControllerAdvice {}\n",
             "org/springframework/web/bind/annotation/PostMapping.java": "package org.springframework.web.bind.annotation;\npublic @interface PostMapping { String value() default \"\"; }\n",

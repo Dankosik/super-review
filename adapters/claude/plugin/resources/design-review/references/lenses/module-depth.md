@@ -29,10 +29,9 @@ production signatures with test hooks, oversized files, and lint overrides.
   backdoor constructors, or conditional test branches threaded through
   production code where a narrow seam or test helper belongs outside
   production APIs.
-- **Guardrail bypasses hiding design debt**: crate-wide or file-wide lint
-  disables (`#![allow(...)]`, whole-file `eslint-disable`, broad `//nolint`,
-  class-wide `@SuppressWarnings`) that silence real architectural hazards such
-  as blocking calls in async code, unchecked errors, or dead surface.
+- **Guardrail bypasses hiding design debt**: crate-wide, file-wide, or
+  class-wide lint or compiler disables that silence real architectural hazards
+  such as blocking calls in async code, unchecked errors, or dead surface.
 - **Monolithic multi-domain files**: single oversized files combining
   unrelated subsystems, lifecycles, and domain policies with tangled private
   state where cohesive mechanism-aligned modules clarify ownership.
