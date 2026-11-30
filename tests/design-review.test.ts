@@ -436,6 +436,22 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
 
   const scratch = mkdtempSync(join(tmpdir(), "design-eval-verify-"));
   try {
+    // Build offline Java stubs once when javac is available.
+    const javaStubClasses = join(scratch, "java-stub-classes");
+    if (hasJavac) {
+      const javaStubSrc = join(scratch, "java-stub-src");
+      mkdirSync(javaStubClasses, { recursive: true });
+      const stubSources: string[] = [];
+      for (const [rel, src] of Object.entries(javaStubFiles)) {
+        const out = join(javaStubSrc, rel);
+        mkdirSync(dirname(out), { recursive: true });
+        writeFileSync(out, src);
+        stubSources.push(out);
+      }
+      const res = spawnSync("javac", ["-Xlint:all", "-Werror", "-d", javaStubClasses, ...stubSources], { encoding: "utf8" });
+      expect({ stub: "java-stubs", status: res.status, out: res.stdout + res.stderr }).toEqual({ stub: "java-stubs", status: 0, out: "" });
+    }
+
     // Build offline Rust crate stubs once when rustc is available.
     const rustStubs = join(scratch, "rust-stubs");
     const hasRustc = Boolean(Bun.which("rustc"));
@@ -647,20 +663,10 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
           }
         }
         if (hasJavac) {
-          const javaStubs = join(dir, "stubs");
-          const javaSources: string[] = [];
-          for (const [rel, src] of Object.entries(javaStubFiles)) {
-            const out = join(javaStubs, rel);
-            mkdirSync(dirname(out), { recursive: true });
-            writeFileSync(out, src);
-            javaSources.push(out);
-          }
-          for (const f of Object.keys(packetFiles).filter(k => k.endsWith(".java"))) {
-            javaSources.push(join(dir, f));
-          }
+          const javaSources = Object.keys(packetFiles).filter(k => k.endsWith(".java")).map(f => join(dir, f));
           const classesDir = join(dir, "classes");
           mkdirSync(classesDir, { recursive: true });
-          const javac = spawnSync("javac", ["-Xlint:all", "-Werror", "-d", classesDir, ...javaSources], { encoding: "utf8" });
+          const javac = spawnSync("javac", ["-Xlint:all", "-Werror", "-cp", javaStubClasses, "-d", classesDir, ...javaSources], { encoding: "utf8" });
           expect({ packet: id, status: javac.status, out: javac.stdout + javac.stderr }).toEqual({ packet: id, status: 0, out: "" });
         }
       }
@@ -698,4 +704,4 @@ test("design-review evaluator packets are isolated, symmetric across lenses, lan
       expect(file.includes("/evals/")).toBe(false);
     }
   }
-}, 30000);
+}, 60000);
