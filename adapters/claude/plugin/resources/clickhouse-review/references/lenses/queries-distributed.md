@@ -28,6 +28,9 @@ clauses, `EXPLAIN indexes = 1`, `EXPLAIN PLAN`, and `system.query_log` outputs.
   on versions supporting `is_deleted` tombstones; verify the pinned ClickHouse
   version); `max(is_deleted)` breaking reactivated keys (use `HAVING
   argMax(is_deleted, ver) = 0`); cross-partition `do_not_merge_across_partitions_select_final = 1`.
+- **Manual `PREWHERE` with `FINAL` corruption**: explicit `PREWHERE` on
+  non-`ORDER BY` columns in `SELECT ... FINAL` evaluates before deduplication,
+  dropping newer row versions and silently resurrecting stale ones.
 - **Outer-join defaults, `ARRAY JOIN`, and `ANY JOIN`**: `LEFT`/`RIGHT`/`FULL
   JOIN` testing `WHERE r.col IS NULL` on non-`Nullable` columns under default
   `join_use_nulls = 0` (filled with `0`/`''`); `ARRAY JOIN` silently dropping

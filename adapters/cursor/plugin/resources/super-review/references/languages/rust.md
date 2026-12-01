@@ -47,8 +47,10 @@ without recommending what they deny or auditing their violations.
 - **Evaluation and failure order:** accepted inputs, error identity, first-error
   precedence, short-circuiting, eager vs lazy effects, and time precision.
 - **Lifetimes and drop timing:** cancellation and lock/guard drop scopes,
-  including `if let` and `match` scrutinee temporaries (alive through matched
-  arms, and through `if let` `else` before Edition 2024).
+  including `if let`/`match` scrutinee temporaries (alive through matched arms,
+  and through `if let` `else` before Edition 2024) and tail-expression
+  temporaries (outliving block locals before Edition 2024, dropped before locals
+  in Edition 2024).
 - **Contracts and visibility:** public signatures, traits, auto traits
   (`Send`/`Sync`), lifetime captures, wire/FFI layouts, and hidden consumers via
   `pub use ... as ...`, blanket impls, or `?`/`From`. Private/`pub(crate)` items

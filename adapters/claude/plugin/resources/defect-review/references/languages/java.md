@@ -38,6 +38,11 @@ artifact, version, and unresolved question.
 - **Async failures and interrupts**: does dropping a submitted `Future` or
   throwing from a `void` async method lose the failure, or does catching
   `InterruptedException` clear the interrupt flag without restoring it?
+- **Shared mutable state and JMM visibility**: are fields or stop flags shared
+  across threads without `volatile` or happens-before synchronization, or do
+  singleton beans (`@Service`/`@Component`) or concurrent paths share
+  non-thread-safe collections/objects (`HashMap`, `SimpleDateFormat`) or
+  non-atomic compound operations?
 - **Validation and eager fallbacks**: does an eager fallback (`Optional.orElse`)
   trigger side effects when a value is present, or does bean validation omit
   nested `@Valid`, misplace `BindingResult`, or mismatch validation groups?

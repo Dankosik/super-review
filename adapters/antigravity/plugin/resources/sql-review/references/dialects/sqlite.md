@@ -31,11 +31,11 @@ pinned SQLite version; route missing deciding version or `PRAGMA` setup to
   `busy_timeout`. Write transactions need `BEGIN IMMEDIATE` paired with
   `PRAGMA busy_timeout` and `PRAGMA journal_mode = WAL`.
 - **Type affinity and exact decimals**: Does the schema store money or exact
-  decimals in `NUMERIC` or `DECIMAL` columns? SQLite stores fractional
-  `NUMERIC`/`DECIMAL` values as 64-bit IEEE-754 `REAL` floats; exact decimals
-  need scaled `INTEGER` minor units or a dedicated decimal representation.
-  Without `STRICT` tables (verify pinned version) or `CHECK` constraints, SQLite
-  accepts any value type in any column.
+  decimals in `NUMERIC`/`DECIMAL`? SQLite stores fractional values as 64-bit
+  IEEE-754 `REAL` floats; use scaled `INTEGER` minor units or a decimal
+  encoding. Without `STRICT` (verify pinned version; allows only `INT`,
+  `INTEGER`, `REAL`, `TEXT`, `BLOB`, `ANY`) or `CHECK`, non-`INTEGER PRIMARY KEY`
+  columns accept any value type.
 - **Version-gated SQL/DDL and query plans**: Verify the pinned SQLite version
   before proposing newer clauses (`RETURNING`, `DROP COLUMN`, or `IS DISTINCT
   FROM`, where older SQLite uses `IS NOT`). Check `EXPLAIN QUERY PLAN` before

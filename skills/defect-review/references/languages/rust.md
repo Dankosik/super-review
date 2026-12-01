@@ -23,7 +23,9 @@ version, and unresolved question.
 - **Async cancellation and drop timing**: if a future is dropped at an `.await`
   (losing `select!` branch or timeout wrapper), is post-await cleanup skipped,
   does a spawned task stay detached after its handle drops, or does `let _ =`
-  drop a guard immediately instead of holding it to scope end?
+  drop a guard immediately? Check `Cargo.toml` `edition` before claiming
+  `if let` scrutinee or tail-expression guard deadlocks (Rust 2024 drops
+  `if let` temporaries before `else` and tail temporaries before block locals).
 - **Locked runtime, channels, and locks**: inspect the locked async runtime,
   channel, timer, and lock source on disk (`Cargo.lock`) for branch ordering,
   lag/wakeup rules, missed-tick defaults, lock poisoning, or holding sync locks
@@ -31,12 +33,19 @@ version, and unresolved question.
 - **Error and value conversions**: inspect every `From`/`TryFrom` conversion
   invoked by `?`, eager fallback arguments, and silent `Option`/`Result`
   collapses to verify failures are neither misclassified nor silently dropped.
-- **Build-profile arithmetic and time bounds**: if a trace relies on integer
-  overflow or unchecked `Instant`/`Duration` subtraction, verify and state
-  which build profile (debug/test panic vs release wrap) governs the path.
+- **Build-profile arithmetic and time bounds**: if a trace relies on primitive
+  integer overflow, verify which build profile (`overflow-checks`: debug/test
+  panic vs release wrap) governs the path; `Duration - Duration` and
+  `Instant - Duration` panic in both debug and release builds, while
+  `Instant - Instant` / `duration_since` saturates to zero since Rust 1.60.
 - **Destructors and fallible cleanup**: does an early `?` bypass cleanup written
   after the call, or does a `Drop` guard silently detach or discard fallible
   flush/close errors?
+- **`unsafe` blocks and `Send`/`Sync` contracts**: when `unsafe` code or
+  `unsafe impl Send`/`Sync` is in scope, verify on caller-reachable,
+  source-traceable paths that required pointer validity, alignment, aliasing,
+  lifetime, and thread-safety preconditions hold rather than trusting comments
+  alone (avoid speculative aliasing-model debates).
 
 ## Not a bug in Rust
 

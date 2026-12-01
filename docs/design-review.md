@@ -104,6 +104,6 @@ reader's reasoning and attacks it on four lines:
 - Available in Claude Code (`/super-review:design`), Codex (`$design-review`),
   OpenCode (`/design-review`), and Google Antigravity (`/design-review`).
   Cursor ships Super Review only.
-- Version 0.3.3 has no live model evaluation runs yet; contrasting fixture
+- Version 0.3.4 has no live model evaluation runs yet; contrasting fixture
   packets in `evals/design-review/` (`DR01`–`DR54`) and challenger traps
   (`DC1`–`DC9` in `evals/design-review/challenger-traps.json`) are `NOT RUN`.

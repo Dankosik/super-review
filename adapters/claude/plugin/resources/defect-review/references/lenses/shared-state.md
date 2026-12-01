@@ -33,6 +33,9 @@ retirement does not answer this; what the other callers lose does.
   timeout empties the pool, or mutable process-level state leaks one request's
   data into another's response.
 - The opposite: a broken resource kept in circulation.
+- Unsynchronized concurrent access or missing happens-before synchronization:
+  shared mutable maps, collections, fields, or flags read and written across
+  threads or goroutines without locks, atomics, or visibility guarantees.
 - Check-then-act across a suspension point (TOCTOU): a decision made on a
   value read before a wait and applied after it.
 - A lost update: an update in several steps with a wait or a fallible call

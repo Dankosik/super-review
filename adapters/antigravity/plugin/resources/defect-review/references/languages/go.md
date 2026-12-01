@@ -28,6 +28,10 @@ and unresolved question.
   a non-nil interface (`err != nil` while dereferencing panics), can a `nil`
   map be written, or is a struct carrying live synchronization primitives
   copied by value?
+- **Data races and concurrent map access**: are shared maps read and written
+  concurrently without synchronization (fatal unrecoverable runtime crash, not
+  catchable by `recover`), or are shared slices, interfaces, or fields mutated
+  across goroutines without a happens-before edge?
 - **Cancellation, channels, and `defer`**: can a channel send or receive block
   forever when its peer exits on `ctx.Done()`, or can a closed channel cause a
   send panic or zero-value wakeup? Do `defer` calls run at function return

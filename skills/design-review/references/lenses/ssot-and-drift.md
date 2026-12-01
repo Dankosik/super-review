@@ -32,11 +32,11 @@ and services that share the same domain or technical boundary.
   config-check commands or preflight validators duplicating parsing, defaults,
   or constraints instead of calling the authoritative startup loader, letting
   checked configs diverge from live startup behavior.
-- **Incomplete half-migrations**: a new shared helper, extractor, config
-  loader, or pipeline introduced for one path while sibling callers keep
-  running the legacy path with no documented deprecation boundary and removal
-  trigger (a bare `// TODO` is not a staged migration; `tradeoff` when the
-  remaining boundary is a public API/SDK contract).
+- **Incomplete half-migrations**: a PR introducing a new competing internal
+  helper, extractor, config loader, or pipeline for one path while sibling
+  callers keep running the legacy path with no documented deprecation boundary
+  and removal trigger (a bare `// TODO` is not a staged migration; `tradeoff`
+  when the remaining boundary is a public API/SDK contract).
 - **Shadow constants and drifting limits**: hardcoded timeouts, batch sizes,
   or schema limits copied across modules instead of referencing the owning
   shared constant, config struct, or schema module.
@@ -48,8 +48,11 @@ and services that share the same domain or technical boundary.
   not merge unrelated domains just to reduce line count).
 - Intentional wire or DTO separation between independently deployed services
   or versioned public APIs where sharing internal types couples releases.
+- Adopting standard-library or existing framework idioms in changed code
+  without converting untouched sibling files into a migration backlog.
 - Staged migrations explicitly documented in an ADR or rollout plan with a
-  clear compatibility boundary and removal trigger (`disputed` or `needs
-  confirmation` if status is unstated).
+  clear compatibility boundary and removal trigger (`disputed`); pre-existing
+  dual paths outside the diff with unstated status route to `needs
+  confirmation`.
 - Minor local repetition of 3 to 5 trivial lines where extracting a shared
   helper across package boundaries adds coupling without removing drift risk.

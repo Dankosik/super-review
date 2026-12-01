@@ -30,10 +30,11 @@ claim, route to `needs confirmation`.
   migrations hardcode `ON CLUSTER`, manual ZooKeeper paths in `Replicated*`, or
   a redundant `Distributed` wrapper for single-service compute scaling?
 - **Object-storage small-part and rewrite amplification**: On `SharedMergeTree`,
-  unbatched inserts and heavy mutations amplify S3/GCS object writes and Keeper
-  metadata. Check client batching or `async_insert = 1` with
-  `wait_for_async_insert = 1`, plus version-valid async deduplication and unique
-  per-partition deduplication tokens on retries (per `ingestion-client`).
+  unbatched sync inserts and heavy mutations amplify S3/GCS writes and Keeper
+  metadata. Cloud defaults to `async_insert = 1` with `wait_for_async_insert = 1`
+  (verify neither code nor profile overrides `async_insert = 0` without client
+  batching), plus version-valid async deduplication and unique per-partition
+  deduplication tokens on retries (per `ingestion-client`).
 - **Cloud defaults and managed ingestion**: On Cloud, `lightweight_deletes_sync`
   defaults to `1` (vs `2` self-managed), and ClickPipes is preferred over
   self-managed `Kafka` engine tables for managed streaming ingest. Elastic
@@ -65,8 +66,10 @@ claim, route to `needs confirmation`.
   backs it with `SharedMergeTree` and replicates DDL automatically.
 - Omitting a `Distributed` table wrapper when all queries run against one
   ClickHouse Cloud service scaling compute over shared object storage.
-- Using `async_insert = 1` with `wait_for_async_insert = 1` for concurrent
-  microservice writers instead of forcing a separate external batching queue.
+- Relying on ClickHouse Cloud's default `async_insert = 1` with
+  `wait_for_async_insert = 1` (or setting them explicitly) for concurrent
+  microservice writers instead of forcing a separate external batching queue,
+  unless code or a profile overrides `async_insert = 0`.
 - Omitting `insert_quorum` or XML server configs (`users.xml`, `config.xml`)
   on ClickHouse Cloud (`SharedMergeTree` commits via Keeper/object storage;
   profiles use SQL `CREATE SETTINGS PROFILE`).

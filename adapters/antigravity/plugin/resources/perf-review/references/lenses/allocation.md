@@ -52,6 +52,9 @@ was not needed.
   across threads belong to [contention](contention.md).
 - An owned value the receiver keeps: moved into a map, a channel, a struct or a
   spawned task.
-- Collecting from an iterator whose exact length is known (or in-place owned
-  compaction): it allocates at most once. Check borrowed filter/variable
-  flat-map chains whose lower size bound drops to zero.
+- Collecting into a sink verified in source to pre-size from exact length (e.g.,
+  Rust `Vec::from_iter` on `TrustedLen` or in-place owned compaction, Java 16+
+  `Stream.toList()`/`toArray()` on `SIZED` streams): it allocates at most once.
+  Check sinks that ignore size (Java `Collectors.toList()`/`toSet()`/`toMap()`)
+  and borrowed filter/variable flat-map chains whose lower size bound drops to
+  zero.

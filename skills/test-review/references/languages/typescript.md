@@ -7,17 +7,18 @@ another language are listed as excluded.
 
 - Unit, component, and integration files (`*.test.ts(x)`, `*.spec.ts(x)`,
   `__tests__/**`) configured in Vitest, Jest, Node's test runner, or Playwright.
-- Muted or excluded tests: `.skip`, `.todo`, `xit`/`xdescribe`, `test.fixme`,
-  `include`/`exclude` filters in runner configs, and `retry` counts that hide
-  flaky failures.
+- Muted or excluded tests: `.skip`, `.todo`, `.only`/`fit`/`fdescribe` (which
+  silently skip sibling tests when `forbidOnly` is off), `xit`/`xdescribe`,
+  `test.fixme`, `include`/`exclude` filters in runner configs, and `retry`
+  counts that hide flaky failures.
 
 ## Choosing a mutant
 
-Under `tsc`, a mutant that breaks parameter types or leaves unused locals under
-`noUnusedLocals` fails compilation before tests run. Because Vitest, esbuild,
-and SWC often transpile tests without running `tsc`, runtime parsing seams
-(JSON, schema validators, route or action boundaries) still rely on tests even
-when static types look strict.
+Compile-time type errors and `noUnusedLocals` reject a mutant only when CI runs
+`tsc` (or `--typecheck`), because Vitest, esbuild, and SWC strip types without
+typechecking. Independently, TypeScript erases all types at runtime, so runtime
+parsing seams (JSON, schema validators, route or action boundaries) always rely
+on tests even when `tsc` runs.
 
 TypeScript-specific mistakes worth probing (beyond generic classes in
 `questions/`):

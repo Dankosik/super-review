@@ -36,10 +36,10 @@ create an import cycle or change when a module's top-level code runs, and
 can change what a barrel or the package's `exports` publish; name each
 consequence and the importers to update. Keep the file names and locations
 a framework fixes, such as Next.js `app/` and `pages/` route files,
-`layout`, `page`, `route` and `middleware`, and files a bundler, test runner
-or code generator finds by convention. A `"use client"` or `"use server"`
-boundary moves with its file, so a move must not drag server code into a
-client module or the reverse.
+`layout`, `page`, `route`, `proxy` (Next.js 16) and `middleware`, and files
+a bundler, test runner or code generator finds by convention. A `"use client"`
+or `"use server"` boundary moves with its file, so a move must not drag server
+code into a client module or the reverse.
 
 In a change review the code the change adds or moves is the subject. A
 misplaced older declaration is not a backlog, unless the change adds to it.

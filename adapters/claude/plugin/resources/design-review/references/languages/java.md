@@ -56,11 +56,13 @@ internals `unproven`, never code-visible structural, bypass, or drift flaws.
 
 ## Not a finding in Java
 
-`RestClient.Builder` beans without inline Java timeouts when global HTTP client
-timeouts are configured in `application.yml`/`properties`. `synchronized`
-around I/O on virtual threads when the verified target runtime JDK supports
-virtual-thread unpinning (JEP 491); route unclear runtime JDKs to
-`needs confirmation`. Missing explicit `open-in-view: false` when controllers
-already project explicit DTOs/records rather than returning `@Entity` types.
+Auto-configured `RestClient.Builder` beans without inline Java timeouts when
+matching Boot 3.4+ (`spring.http.client.*` or 4.0 `spring.http.clients.*`)
+timeouts are set in `application.yml`/`properties` and not overwritten by
+`.requestFactory(...)`. `synchronized` around I/O on virtual threads when the
+verified target runtime JDK supports virtual-thread unpinning (JEP 491); route
+unclear runtime JDKs to `needs confirmation`. Missing explicit
+`open-in-view: false` when services/repositories project explicit DTOs/records
+inside `@Transactional` so no managed `@Entity` reaches controllers.
 Proxy/SPI/ADR interfaces, narrow `Clock` or gateway test seams, separate wire
 DTOs, and runtime-only startup guards.

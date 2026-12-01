@@ -15,7 +15,8 @@ and what do callers learn in exchange?
   Speculative Generality where callers pass fixed values or crate-closed
   alternatives read directly as an `enum`.
 - **Generic and trait obligations:** move trait bounds off `struct`/`enum`
-  declarations onto the `impl` blocks that need them; use associated types when
+  declarations onto the `impl` blocks that need them (unless required by a
+  `Drop` impl or an associated-type field); use associated types when
   each implementation fixes the output; lift identical trait method bodies into
   provided methods; drop `#[async_trait]` or manual `BoxFuture` erasure on
   internal static traits when MSRV supports native `async fn`/`impl Future`;
@@ -27,7 +28,10 @@ and what do callers learn in exchange?
   when derives add false generic bounds or expose sensitive fields.
 
 **Keep when:** a single impl crosses a real capability, plugin, or dependency
-boundary; an external wire DTO isolates wire compatibility from domain rules;
+boundary, or a narrow single-implementation seam isolates a non-deterministic
+external boundary (`Clock`, RNG, or third-party gateway without an in-repo
+loopback harness); an external wire DTO isolates wire compatibility from domain
+rules;
 `dyn Trait`/`#[async_trait]`/boxing preserves heterogeneous storage, dyn
 compatibility, or `+ Send` futures for generic spawned callers; outside code
 extends an open trait; a declarative macro cleanly removes uniform repetition

@@ -17,10 +17,10 @@ Supported usage modes:
 
 - **Change review (`change`)**: PR or local changes before merge. A finding
   must come from the change: new code builds a weak mechanism, bypasses a
-  guardrail or stack primitive, scatters an invariant, introduces a shallow
-  layer or single-use dependency, forks a shared rule, or leaves a
-  half-migration. Read removed lines and changed manifests or lint configs too,
-  because nothing in new code shows a removed batch, extractor, or guardrail.
+  guardrail or stack primitive, scatters an invariant, adds a shallow layer or
+  single-use dep, forks a rule, or introduces a competing internal abstraction
+  as a half-migration. Read removed lines and changed manifests or lint configs
+  too, because new code never shows a removed batch, extractor, or guardrail.
 - **Subsystem or periodic audit (`subsystem-audit`)**: an explicitly requested
   subsystem, service, workspace, or repository. Inspect end-to-end mechanisms,
   cross-module boundaries, workspace dependency hygiene, guardrail bypasses,
@@ -140,9 +140,10 @@ deployment, or product fact (whether an upstream gateway caps input count or
 request size, whether external deployment or runtime configs supply missing
 limits or runtime guarantees listed in `references/languages/<lang>.md`,
 whether a downstream endpoint is idempotent, whether a legacy export must stay
-for external callers, whether a migration is intentionally staged, or whether a
-second implementation exists outside the repo), route it to **needs
-confirmation** with the exact question that settles it.
+for external callers, whether pre-existing dual paths outside the diff are an
+intentionally staged migration, or whether a second implementation exists
+outside the repo), route it to **needs confirmation** with the exact question
+that settles it.
 
 ## Sounder design and Deletion Test
 

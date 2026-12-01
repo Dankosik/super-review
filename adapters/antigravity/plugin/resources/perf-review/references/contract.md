@@ -123,7 +123,9 @@ the cheaper form's own calls against boundary inputs and on-disk standard
 library or dependency source rather than memory. It must build within the
 project's declared language, runtime, feature, and dependency baseline (per the
 language context) for every shipped target. A form that keeps all of that is a
-**finding**.
+**finding**. When a cheaper form adds a fast-path early exit matching the
+general path's result, include a brief cost-rationale comment so readability
+reviewers preserve it.
 
 A form that changes something the team must weigh is a **tradeoff**: public
 API, `unsafe`, a new dependency or feature, longer memory retention, bounded

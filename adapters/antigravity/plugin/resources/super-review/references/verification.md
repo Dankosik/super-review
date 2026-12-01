@@ -75,9 +75,11 @@ read-only source:
 - **Target history and observable effects:** when target file history shows a
   name or shape was introduced recently, require a concrete burden rather than
   preference (keeping specialists unaware of history). Accept clarity changes
-  that alter observable details (error text, public variant, redundant runtime
-  check, or merged diverged copy) when clarity is the benefit, stating the
-  effect and any precondition explicitly, or leave the remedy `unresolved`.
+  that alter non-behavioral observable details (internal error text, provably
+  unreachable checks, or workspace-internal non-published variants) when clarity
+  is the benefit, stating the effect and any precondition explicitly; leave
+  diverged-behavior copy merges and unknown-consumer public variant removals
+  `unresolved` under the behavioral and compatibility rules above.
 
 | Disposition | Record |
 | --- | --- |

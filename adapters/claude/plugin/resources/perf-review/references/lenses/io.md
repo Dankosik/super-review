@@ -40,8 +40,9 @@ render layout), count how many times one unit makes it and what sets that number
   flush or recalculation, or invalidating a broad root/tree per tick when a
   scoped update suffices.
 - **Unindexed hot queries**: filtering, joining, or sorting on columns no
-  migration index covers. Without a query plan or table sizes, the candidate
-  stays unproven.
+  migration index covers when a supplied `EXPLAIN` plan confirms a full scan.
+  Without a supplied `EXPLAIN` plan, the candidate stays unproven (dialect index
+  design belongs to SQL or ClickHouse review).
 
 ## Not a finding
 
@@ -53,7 +54,11 @@ render layout), count how many times one unit makes it and what sets that number
   expected latency).
 - A flush or `fsync` per write required by durability, interactive output, or
   crash-safe logging.
-- A client whose locked dependency source shows creation or cloning is cheap and
-  shares a pool. Read its source before claiming either way.
+- A client or query helper whose locked dependency source shows creation or
+  cloning is cheap and shares a pool or transparently caches prepared statements
+  per connection (e.g., `sqlx` persistent default, `pgx` statement cache), or
+  per-transaction preparation and disabled statement caching when a
+  transaction-mode pooler (such as PgBouncer with `max_prepared_statements = 0`)
+  is configured. Read its source and pooler config before claiming either way.
 - Reading an unchanged file per request belongs to
   [repeated-work](repeated-work.md).

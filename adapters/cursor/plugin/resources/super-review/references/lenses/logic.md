@@ -39,8 +39,11 @@ needs a trick the reader must prove, such as index arithmetic, bit
 manipulation or a clever sentinel; when a special case states a requirement
 the reader needs to see; or when an early exit for the common case is the
 shortest explanation. Fewer branches bought with a formula nobody can check
-at a glance is not simpler. Retain a detour the code documents as taken for
-its cost; performance is not this lens's question in either direction.
+at a glance is not simpler. Retain a fast-path early exit that skips heap, map,
+or buffer allocation or lock/I/O setup before the general path (preferring a
+brief rationale comment over deleting the guard), and retain a detour the code
+documents as taken for its cost; performance is not this lens's question in
+either direction.
 
 In Go, ranging over a nil or empty slice or map does nothing, `len` and
 `append` accept nil, and a missing map key reads as the zero value, so many

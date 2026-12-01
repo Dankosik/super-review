@@ -16,8 +16,10 @@ another language are listed as excluded.
 
 A workspace that denies warnings turns an unused binding, import, or `mut` left
 by a careless mutant into a compile error, which proves nothing about the tests.
-An exhaustive match, a `#[must_use]` result, or a type making the mistake
-unrepresentable is pinned by the compiler and needs no test.
+An exhaustive match without a wildcard, a type making the mistake
+unrepresentable, or a bare ignored `#[must_use]` value only when
+`unused_must_use` or warnings are denied is pinned by the compiler; `let _ =`
+and `.ok()` bypass `#[must_use]` and still need tests.
 
 Rust-specific mistakes worth probing (beyond generic classes in `questions/`):
 
@@ -38,10 +40,12 @@ what callers or operators observe.
 
 ## Reading a test for stability
 
-A test under a paused clock on a current-thread runtime does not depend on real
-time. A multi-thread runtime, `tokio::spawn` without a join, a real-time sleep
-before an assertion, iteration over a `HashMap`, a process-wide static or
-environment variable, and a fixed port are where two orders of events come from.
+A test under a paused clock on a current-thread runtime avoids real-time races
+only when the code uses `tokio::time` (not `std::time`) and does not race
+external or socket I/O against Tokio's idle auto-advance. A multi-thread
+runtime, `tokio::spawn` without a join, a real-time sleep before an assertion,
+iteration over a `HashMap`, a process-wide static or environment variable, and
+a fixed port are where two orders of events come from.
 
 ## Dependencies
 

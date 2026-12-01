@@ -10,10 +10,12 @@ URL/header/form/query/SQL/unit/error-code plumbing, or an indirect workaround
 where an imported package exposes a direct API), delegate the generic mechanics
 to the first existing owner that fits and keep only domain rules local:
 
-1. **Go standard library** within the module's `go` directive and build
-   constraints.
-2. **Repository helpers** in this package or another one, searched by parameter
-   and result types, loop shape, and standard calls rather than name alone.
+1. **Established area helpers** in the repository already used consistently for
+   that concern (taking precedence over introducing a competing stdlib primitive
+   unless starting an explicit migration), searched by parameter and result
+   types, loop shape, and standard calls rather than name alone.
+2. **Go standard library** within the module's `go` directive and build
+   constraints, or another repository helper when no area convention exists.
 3. **Declared modules** in `go.mod` (or `go.work`, naming any module-boundary
    edit), including methods and constants on types the package already imports.
 4. **Net-new widely used modules**: propose only when custom code carries

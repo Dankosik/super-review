@@ -40,17 +40,22 @@ manipulation or a clever sentinel; when a special case states a requirement
 the reader needs to see; or when an early exit for the common case is the
 shortest explanation. Fewer branches bought with a formula nobody can check
 at a glance is not simpler. Retain a detour the code documents as taken for
-its cost; performance is not this lens's question in either direction.
+its cost, or a fast-path early exit that visibly skips heap, map, or buffer
+allocation or lock/I/O setup before the general path (flag missing `rationale`
+if non-obvious rather than deleting it); performance is not this lens's
+question in either direction.
 
 In TypeScript, `reduce` without an initial value throws on an empty array,
 so an empty branch before it may carry the behavior; with an initial value
 the empty case is the identity. `Math.max()` of nothing is `-Infinity`. A
 unified rule must keep the distinctions among `undefined`, `null`, `0`,
 `""`, `NaN` and `-0`; a branch that looks redundant may be the only place one
-of them is separated. Array methods skip holes in sparse arrays, and numbers
-lose integer exactness past `Number.MAX_SAFE_INTEGER`. A table over a closed
-union, typed as `Record<Union, T>`, makes a new member fail to compile where
-a branch per value would fall through.
+of them is separated. Older iterative array methods (`forEach`, `map`,
+`filter`, `reduce`, `some`, `every`) skip holes in sparse arrays whereas newer
+ES6+ methods (`find`, `findIndex`, `includes`, `for...of`) visit holes as
+`undefined`, and numbers lose integer exactness past `Number.MAX_SAFE_INTEGER`.
+A table over a closed union, typed as `Record<Union, T>`, makes a new member
+fail to compile where a branch per value would fall through.
 
 A guard for a case the code has already ruled out belongs to the
 defensive-checks profile; this lens owns cases that do occur but need no

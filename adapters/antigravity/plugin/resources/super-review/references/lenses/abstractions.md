@@ -21,7 +21,9 @@ interface or concrete type states the contract directly, or custom mechanics
 that duplicate a supported library operation.
 
 **Keep when:** the boundary owns units, adaptation, error translation, retries,
-domain meaning, or lifetime across callers; explicit forwarding intentionally
+domain meaning, or lifetime across callers; a narrow single-implementation seam
+isolates a non-deterministic external boundary (`Clock`, RNG, or third-party
+gateway without an in-repo loopback harness); explicit forwarding intentionally
 restricts a method set (embedding promotes methods and exposed fields rather
 than merely shortening delegation); generics preserve a typed result or caller
 relationship without erasing types or forcing artificial frameworks onto

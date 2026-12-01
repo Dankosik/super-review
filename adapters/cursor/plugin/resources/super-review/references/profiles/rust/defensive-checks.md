@@ -5,8 +5,11 @@ Rule: rust.flow.show-main-path
 
 **Settled facts.** Read each changed guard or silent fallback with the origin of
 the value it tests. Does it check or invent a default for a case the types or
-the code have already ruled out? Such as an `is_empty` check before an iteration
-that does nothing on empty input, a bounds check before `get`, an
+the code have already ruled out? Such as an `is_empty` check directly before an
+iteration that does nothing on empty input and skips no heap/map/buffer
+allocation or lock/I/O setup (retain fast-path early exits that avoid such
+setup, preferring a brief rationale comment over deleting them), a bounds check
+before `get`, an
 `unwrap_or_default`, `unwrap_or`, or `let Some(..) = .. else { return Ok(()); }`
 on an `Option` the code always fills, a match arm for an error that a function
 in the snapshot never returns, or validation repeated on a value whose type was

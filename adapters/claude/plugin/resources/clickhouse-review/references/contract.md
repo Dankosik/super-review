@@ -187,8 +187,9 @@ re-inserted tombstones, cross-partition updates, `D -> H` peers and MVs).
 
 When removing the full risk requires a tradeoff (such as an `EXCHANGE TABLES`
 rebuild or engine rewrite), split any minimal behavior-keeping fix (such as
-`ttl_only_drop_parts = 1`, explicit columns, or query limits) into its own
-finding beside the tradeoff for the rest.
+explicit columns, query limits, or `ttl_only_drop_parts = 1` when `PARTITION BY`
+already matches the TTL window) into its own finding beside the tradeoff for the
+rest.
 
 A safer form invalid for the project's pinned ClickHouse version, deployment
 context, or migration runner, or breaking relied-on behavior, is rejected.

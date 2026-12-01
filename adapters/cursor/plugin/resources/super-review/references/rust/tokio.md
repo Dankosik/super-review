@@ -12,7 +12,9 @@ proposing an API.
   spawn) order and aborts remaining tasks on drop (`shutdown` discards outputs,
   so keep `join_next` drains when inspecting outcomes/panics); dropping a bare
   `JoinHandle` detaches (`AbortOnDropHandle` when `tokio-util` is declared); and
-  task abort is non-cooperative and does not interrupt blocking-pool closures.
+  task `abort` drops the future abruptly at the next `.await` yield point (no
+  async cleanup, no preemption of non-yielding loops, and no interruption of
+  already-running `spawn_blocking` closures).
 - **State wakeups and shutdown:** prefer a single `watch` channel over separate
   shared state + `Notify` when readers await state transitions (keep `Notify`
   for stateless or single-permit `notify_one` queue semantics). Prefer

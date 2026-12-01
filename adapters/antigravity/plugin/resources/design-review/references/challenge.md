@@ -55,7 +55,11 @@ A prior documented choice whose stated reason is false on this codebase, or
 that never acknowledges the shown cost, or a self-ratifying comment added in
 the same change, does not make a claim `disputed`: it `stands`. Likewise, a
 bare `// TODO` comment without a documented compatibility boundary and removal
-trigger does not excuse a half-migration (`stands`).
+trigger does not excuse a PR introducing a new competing internal abstraction
+or pipeline as a half-migration (`stands`), whereas adopting stdlib or existing
+framework idioms locally `falls` and pre-existing dual paths outside the diff
+with unstated migration status route to `needs confirmation` (`falls` with the
+confirming question).
 
 Doubt is not a verdict. Never speculate `falls` from unread external configs
 when the source itself bypasses autoconfiguration (such as calling an untimed

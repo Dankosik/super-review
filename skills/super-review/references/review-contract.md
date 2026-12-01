@@ -104,9 +104,11 @@ you still demonstrate in source.
 - **Load-bearing**: an element (type, layer, parameter, branch, guard, copy)
   whose removal would break a real contract or scatter knowledge across callers;
   anything else is ceremony.
-- **Seam**: where an interface sits. One production adapter (plus at most a test
-  double for internal choreography) is a hypothetical seam; two real adapters
-  make a real seam.
+- **Seam**: where an interface sits. One production adapter for an internal
+  service or repository whose only other implementation is a test double is a
+  hypothetical seam; two real adapters, or a narrow single-implementation
+  boundary isolating a non-deterministic external dependency (`Clock`, RNG, or
+  third-party gateway without an in-repo loopback harness), make a real seam.
 - **Shared knowledge**: one decision encoded in several places that must change
   together (the knowledge sense of DRY, not textual similarity).
 - **Deep / shallow**: a boundary is deep when much behavior sits behind a small

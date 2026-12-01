@@ -42,11 +42,13 @@ than `Mockito.verify` choreography on internal collaborators.
 ## Reading a test for stability
 
 `@Transactional` tests that never `flush()` (hiding SQL constraint violations),
-shared mutable state across cached `@SpringBootTest` contexts or uncleaned DB
-tables/Testcontainers, `HashMap`/`HashSet` iteration order asserted as a list,
-`LocalDateTime.now()` or default JVM timezone, `Thread.sleep` races, and fixed
-server ports (`DEFINED_PORT` instead of `RANDOM_PORT`) produce flaky or
-false-green tests.
+`@Transactional` on `@SpringBootTest` (`RANDOM_PORT` or `DEFINED_PORT`) tests
+(server requests run in separate threads and transactions, so commits never
+roll back and leak across tests), shared mutable state across cached
+`@SpringBootTest` contexts or uncleaned DB tables/Testcontainers,
+`HashMap`/`HashSet` iteration order asserted as a list, `LocalDateTime.now()`
+or default JVM timezone, `Thread.sleep` races, and fixed server ports
+(`DEFINED_PORT` instead of `RANDOM_PORT`) produce flaky or false-green tests.
 
 ## Dependencies
 

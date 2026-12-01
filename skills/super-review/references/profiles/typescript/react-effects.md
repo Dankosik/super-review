@@ -20,9 +20,10 @@ synchronize with an external system in an Effect.
   whose inputs and return value state one responsibility.
 - **Latest-value ref plumbing** (when `useEffectEvent` is supported by resolved
   React runtime/types): a ref plus sync Effect written solely so another Effect
-  reads fresh committed values without re-subscribing -> replace with
-  `useEffectEvent` inside that Effect, keeping genuinely reactive subscription
-  inputs in dependencies.
+  reads fresh committed values without re-subscribing -> declare a top-level
+  `useEffectEvent` and invoke it inside that Effect (never list it in Effect
+  dependencies or pass it to other components or Hooks), keeping genuinely
+  reactive subscription inputs in dependencies.
 - **Client-only mount gates** (when `use(browser())` is supported by resolved
   React/React DOM and the renderer): a mounted-flag Effect whose sole job is
   skipping SSR -> consider `use(browser())` only when the nearest `<Suspense>`

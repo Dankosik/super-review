@@ -16,8 +16,9 @@ actual methods and consumers before calling them redundant.
 
 Wrapping with `%w` exposes a cause to callers; `%v` can intentionally keep that
 cause private. Do not switch between them merely for idiomatic spelling. Standard
-`errors.Is`/`errors.As` matching can replace custom inspection when matching
-through wrapped errors is already intended. Direct equality or an assertion may
+`errors.Is`/`errors.As` (or Go 1.26+ `errors.AsType[E]` when `E` implements
+`error`; keep `errors.As` for non-`error` interface targets) can replace custom
+inspection when matching through wrapped errors is already intended. Direct equality or an assertion may
 intentionally inspect only the outer error; broadening that match is not a free
 cleanup. Preserve custom matching behavior, joined errors, messages, and identity.
 

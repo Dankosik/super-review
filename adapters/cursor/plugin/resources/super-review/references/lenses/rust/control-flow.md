@@ -9,8 +9,8 @@ alternatives, and exits without nested plumbing.
 - **Bind checks directly:** replace check-then-extract pairs (`is_some`/`is_ok`/
   `is_empty`/`contains_key` followed by `unwrap`/indexing) with pattern binding
   (`if let`, `let else`, `match`, `get`/`first`), flatten stacked guards with
-  `?`, `let else`, or MSRV-supported `if let` chains, and collapse duplicate
-  tests.
+  `?`, `let else`, or `if let` chains (requires Rust 1.88+ and Edition 2024),
+  and collapse duplicate tests.
 - **Unwind opaque plumbing:** unwind nested combinator chains (`.map`/
   `.and_then`, multi-field `try_fold` tuples, nested async combinators) into
   direct `let else`, `?`, `for`, or linear `.await` when the chain hides the

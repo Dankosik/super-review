@@ -40,7 +40,10 @@ manipulation or a clever sentinel; when a special case states a requirement
 the reader needs to see; or when an early exit for the common case is the
 shortest explanation. Fewer branches bought with a formula nobody can check
 at a glance is not simpler. Retain a detour the code documents as taken for
-its cost; performance is not this lens's question in either direction.
+its cost, or a fast-path early exit that visibly skips heap, map, or buffer
+allocation or lock/I/O setup before the general path (flag missing `rationale`
+if non-obvious rather than deleting it); performance is not this lens's
+question in either direction.
 
 In Java, loops and streams over an empty collection do nothing and
 `max`, `min` and `findFirst` return an empty `Optional`, so many empty

@@ -45,6 +45,10 @@ them changes between passes.
   that it does not is about code generation and needs a profile.
 - A cache whose staleness changes results callers rely on, such as reloaded
   configuration. A cache with a stated staleness is a tradeoff.
-- Work a dependency already caches inside at the locked version; say where its
-  cache is.
+- Work a dependency already caches inside at the locked version (including
+  per-connection driver statement caches such as `sqlx` persistent default or
+  `pgx` statement cache); say where its cache is.
+- Per-transaction SQL statement preparation or disabled statement caching when a
+  transaction-mode pooler (e.g., PgBouncer with `max_prepared_statements = 0`)
+  is configured.
 - Work done once per process or per connection, at startup or on a cold path.

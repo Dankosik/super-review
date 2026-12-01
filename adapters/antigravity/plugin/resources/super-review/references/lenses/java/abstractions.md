@@ -20,7 +20,10 @@ relationship at call sites.
 
 **Keep when:** an interface, superclass, wrapper, or annotation participates in
 real substitution, an extension boundary, framework proxies, reflection, service
-loaders, serialization, or public/protected consumer contracts, or when missing
+loaders, serialization, or public/protected consumer contracts; a narrow
+single-production-implementation seam isolates a non-deterministic external
+boundary (`Clock`, RNG, or a third-party gateway without a loopback harness,
+never `*Service`/`*ServiceImpl` or repository mock twins); or missing
 dynamic/external context leaves that contract open. Add no new dependency or
 architectural layer unless the code in scope already shows the burden. Show what
 implementation detail callers stop carrying.

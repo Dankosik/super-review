@@ -34,10 +34,11 @@ version, and the question its source would answer.
   handle survive into `make_mut` or `unwrap_or_clone` and force a copy when no
   reader needs that handle?
 - **Guard lifetimes and `Drop` side effects**: when does every lock or sharded
-  map guard drop, including unnamed guards in `match` or `if let` scrutinees?
-  Does a whole-map query lock every shard? Before moving a `Drop` outside a lock,
-  check whether `Drop` only frees memory or performs observable synchronization,
-  permit/FD release, or invariant updates.
+  map guard drop, including unnamed guards in `match` arms and `if let` branches
+  (Edition 2024 drops `if let` scrutinee temporaries before `else`, unlike
+  Edition 2021 and `match`)? Does a whole-map query lock every shard? Before
+  moving a `Drop` outside a lock, check whether `Drop` only frees memory or
+  performs observable synchronization, permit/FD release, or invariant updates.
 - **Buffer and state reuse**: does loop or per-request scratch storage
   reallocate or shift remaining elements on every step where reusing capacity or
   a cursor avoids it? When proposing reuse (`clear()`, `thread_local!`, cached
@@ -48,8 +49,10 @@ version, and the question its source would answer.
   synchronous CPU work, or a data-parallel pool on an async executor thread?
   Check whether a proposed offload assumes a `multi_thread` runtime (never
   propose `tokio::task::block_in_place` where a `current_thread` runtime can run
-  it). Check whether dropping a `JoinHandle` detaches work with no remaining
-  consumer, or whether another consumer relies on its completion or side effects.
+  it, or inside `join!`/`select!`/`FuturesUnordered` where it suspends sibling
+  futures in the same task; prefer `spawn_blocking` there). Check whether
+  dropping a `JoinHandle` detaches work with no remaining consumer, or whether
+  another consumer relies on its completion or side effects.
 - **I/O framing, borrowing, and untrusted sizing**: does pre-sizing
   (`with_capacity(n)`) trust an uncapped external length that turns malformed
   input into OOM or panic? Does streaming or formatting (`write!` on unbuffered

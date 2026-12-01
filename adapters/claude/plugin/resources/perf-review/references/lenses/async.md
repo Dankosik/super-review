@@ -45,8 +45,9 @@ their need.
 
 - Blocking work that already runs off the executor (blocking pool, dedicated
   thread, startup before serving, or a runtime-supported in-place offload on a
-  multi-threaded executor; verify runtime configuration before proposing an
-  offload, per the language context). Verify which thread runs it.
+  multi-threaded executor outside intra-task concurrency such as
+  `join!`/`select!`; verify runtime configuration before proposing an offload,
+  per the language context). Verify which thread runs it.
 - A brief synchronous lock with no `.await` inside: switching it to an async
   lock adds overhead.
 - Sequential waits required by data dependency, ordering, transactions,

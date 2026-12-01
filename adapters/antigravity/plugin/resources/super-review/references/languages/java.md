@@ -23,12 +23,14 @@ Read source against direct, idiomatic Java under the module baseline: minimal
 accessibility and mutability, objects ready on construction, records or small
 final classes for values, enums or sealed types for closed sets, empty
 collections over `null`, exceptions carrying causes, and try-with-resources for
-owned resources. Note a key exhaustiveness trap: a `switch` expression over a
-closed set without `default` gets compile-time exhaustiveness checks, whereas a
-`switch` statement (even in arrow form) does not. An idiom earns acceptance only
-by what it removes; ordinary classes, loops, local mutation, and direct
-constructors are often already clearest (records, streams, `Optional`, `var`,
-builders, and one-class interfaces are not mandatory upgrades). Respect
+owned resources. Note a key exhaustiveness trap: a `switch` expression, or a
+Java 21+ enhanced `switch` statement (over a sealed type or using pattern/`null`
+labels), gets compile-time exhaustiveness checks without `default`, whereas a
+legacy `enum` `switch` statement (even in arrow form) does not. An idiom earns
+acceptance only by what it removes; ordinary classes, loops, local mutation,
+and direct constructors are often already clearest (records, streams,
+`Optional`, `var`, builders, and one-class interfaces are not mandatory
+upgrades). Respect
 committed Checkstyle, PMD, Error Prone, or SpotBugs configs without recommending
 what they deny or auditing violations; never run formatters or linters.
 

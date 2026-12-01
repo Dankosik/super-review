@@ -92,5 +92,5 @@ and decides each candidate as `finding`, `tradeoff`, `disputed`,
   Antigravity (`/clickhouse-review`). Cursor ships Super Review only.
 - Deployment contexts cover Self-managed ClickHouse (v24-25+) and ClickHouse
   Cloud (`SharedMergeTree`).
-- Version 0.3.0 has no live model evaluation runs yet; contrasting fixture
+- Version 0.3.1 has no live model evaluation runs yet; contrasting fixture
   packets in `evals/clickhouse-review/` are `NOT RUN`.

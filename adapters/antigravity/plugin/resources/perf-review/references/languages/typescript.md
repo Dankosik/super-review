@@ -45,12 +45,16 @@ source would answer.
 - **Fan-out, per-row setup, and server/client boundaries**: do `N` rows
   subscribe to a whole collection/Context, compute synchronous derived state in
   `useEffect`, or duplicate observers, formatters, or closed portals per row? Do
-  high `"use client"` boundaries, over-serialized server props, barrel imports,
-  or eager priority media multiply work across `N` rows or route load?
+  high `"use client"` boundaries, over-serialized server props, unoptimized
+  barrel imports (check Next.js `optimizePackageImports` and package
+  `"sideEffects": false` before claiming bundle bloat), or eager priority media
+  multiply work across `N` rows or route load?
 - **Event loop, storage, and worker transfers**: do `*Sync` I/O, large JSON
   passes, or synchronous `localStorage`/`sessionStorage` writes run on hot
   ticks? Do loops open separate IndexedDB `readwrite` transactions per item, or
-  structured-clone unretained buffers across `postMessage` where `Transferable`
+  structured-clone unretained buffers across `postMessage` where the buffer
+  exclusively owns its full backing `ArrayBuffer` (not a subarray slice or a
+  Node.js pooled `Buffer` from `Buffer.from`/`allocUnsafe`) and `Transferable`
   ownership transfer keeps the message contract?
 
 ## TypeScript boundaries

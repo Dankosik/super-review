@@ -31,8 +31,9 @@ hot query predicates, `system.parts`, and `EXPLAIN indexes = 1` outputs.
   specify an explicit timezone (such as `'UTC'`).
 - **Misaligned `ORDER BY` / `PRIMARY KEY`**: leading high-cardinality or
   unfiltered columns blocking prefix range scans on hot queries; `PRIMARY KEY`
-  not a prefix of `ORDER BY`; `Nullable` key columns adding null-bitmap cost
-  without need. Re-sorting a live table requires `EXCHANGE TABLES` (`tradeoff`).
+  not a prefix of `ORDER BY`; `Nullable` columns in `ORDER BY`/`PRIMARY KEY`
+  failing `CREATE TABLE` under default `allow_nullable_key = 0` (or adding
+  null-bitmap cost when enabled). Re-sorting requires `EXCHANGE TABLES` (`tradeoff`).
 - **Merging-engine key mismatch**: `ReplacingMergeTree` lacking a deterministic
   version column on multi-threaded writes or receiving updates across
   partitions; `SummingMergeTree` silently dropping zero-sum rows or placing

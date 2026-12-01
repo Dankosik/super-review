@@ -41,8 +41,9 @@ sorts, foreign keys, and any committed or supplied `EXPLAIN` outputs.
 
 - **Redundant prefix `Keep when` guards**: keep `(a)` beside `(a, b)` when
   (1) `(a)` enforces `UNIQUE` while `(a, b)` does not, (2) `(a, b)` is a
-  partial/filtered index, (3) they use different index access methods, or
-  (4) `(a)` is materially narrower for high-frequency index-only scans.
+  partial/filtered index, (3) they use different index access methods, operator
+  classes, collations, or key prefix lengths, or (4) `(a)` is materially
+  narrower for high-frequency index-only scans.
 - **Uniform-direction reverse scans and skip scans**: B-trees scan backwards
   cleanly for single-column or uniformly reversed multi-column sorts (`a DESC,
   b DESC` on `(a, b)` with matching `NULLS` order), and modern dialects support

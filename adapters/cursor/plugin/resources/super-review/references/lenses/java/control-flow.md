@@ -10,8 +10,9 @@ control flow, or decisions pushed one call too low (passing a nullable or
 
 Use guard clauses, named predicates, or supported `switch` expressions and
 pattern matching when they flatten non-load-bearing ceremony and leave fewer
-conditions in mind, and omit redundant `default` branches on exhaustive
-enum/sealed switches so the compiler checks future variants.
+conditions in mind, and omit redundant `default` branches on exhaustive `switch`
+expressions and Java 21+ enhanced `switch` statements (not legacy `enum`
+`switch` statements) so the compiler checks future variants.
 
 **Keep when:** coherent `if`/`else` branches, a small `switch` (without a
 polymorphic hierarchy), an ordinary null guard or `catch`, or a direct loop

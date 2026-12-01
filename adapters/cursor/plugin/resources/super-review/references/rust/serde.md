@@ -24,7 +24,9 @@ and `derive`/`no_std`/`alloc`/`rc` features in `Cargo.toml`, `Cargo.lock`, and
 - **Deserialization lifetimes:** `DeserializeOwned` is not equivalent to
   `Deserialize<'static>` when values outlive temporary buffers; use
   `Deserialize<'de>` only when callers benefit from borrowing surviving input
-  (`Cow<'de, str>` still allocates on escaped strings or incompatible attributes).
+  (`Cow<'de, str>` always allocates without `#[serde(borrow)]` on a direct field
+  or a custom adapter, and still allocates on escaped strings, nested containers,
+  or buffered attributes).
 
 ## duplication
 

@@ -32,9 +32,9 @@ evidence, and client code issuing `UPDATE`, `DELETE`, or `ALTER TABLE`.
   from `lightweight_deletes_sync` (check defaults in the active deployment
   context).
 - **Static lightweight update failures**: lightweight `UPDATE` attempting to
-  modify primary or partition key columns, targeting unsupported engines
-  (`Summing*`/`Aggregating*`/`Graphite*` or `UNIQUE KEY`), or omitting required
-  `enable_block_number_column` and `enable_block_offset_column` table settings.
+  modify primary, sorting (`ORDER BY`), or partition key columns, targeting
+  unsupported engines (`Summing*`/`Aggregating*`/`Graphite*` or `UNIQUE KEY`),
+  or omitting `enable_block_number_column` and `enable_block_offset_column`.
 - **Broad patch parts and projection conflicts**: lightweight `UPDATE` patch
   parts are version-gated (verify support and default-on status on the pinned
   ClickHouse version; route unstated versions to `needs confirmation`), degrade

@@ -38,7 +38,8 @@ where a cause is renamed.
   response unchecked, or an empty catch block) with nothing recording it, or
   where callers act on the substitute as fact ("could not check" taken for
   "not there", failed write shown as success, or fail-open lookup default).
-- An early return or failure skipping `finally` or guard cleanup, leaving an
+- Cleanup written outside `finally` or a scope guard (or an early return or
+  failure before entering `try`/`finally` or acquiring the guard), leaving an
   in-flight flag or lock permanently stuck.
 - The returned error says one thing and the metric label or log event
   another; one channel skipped on an early return.

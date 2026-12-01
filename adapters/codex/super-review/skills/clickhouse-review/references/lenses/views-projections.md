@@ -30,10 +30,12 @@ queries reading MV targets, `users.xml`/profile settings, and `PROJECTION`s.
 - **Unmerged reads on aggregate target tables**: `SELECT` from
   `AggregatingMergeTree` or `SummingMergeTree` without matching `-Merge`
   combinators and `GROUP BY`, returning partial per-block states.
-- **`POPULATE` race and implicit `.inner` storage**: `POPULATE` on live tables
-  silently drops concurrent inserts; omitting `TO target_table` ties `.inner`
-  data survival to `DROP VIEW` and hinders evolution (`MODIFY QUERY` is allowed
-  on `.inner`, yet neither alters `.inner_id.*` columns nor backfills rows).
+- **`POPULATE` race and implicit `.inner` storage**: `POPULATE` drops/duplicates
+  concurrent inserts without atomic `POPULATE` (`materialized_views_populate_atomically`),
+  on `REPLACE`/non-snapshot sources or across replicas, and fails by default on
+  `Replicated`/`Shared` DBs (`database_replicated_allow_heavy_create = 0`, non-atomic
+  if enabled); omitting `TO target_table` ties `.inner` survival to `DROP VIEW`
+  (`MODIFY QUERY` neither alters `.inner_id.*` columns nor backfills rows).
 - **Non-atomic multi-MV writes and error hiding**: source inserts plus multiple
   MVs are not atomic; check the pinned ClickHouse version's default and sync
   requirements for `deduplicate_blocks_in_dependent_materialized_views` (when
@@ -52,20 +54,24 @@ queries reading MV targets, `users.xml`/profile settings, and `PROJECTION`s.
   on versions lacking filtered projections, or adding a projection without
   `MATERIALIZE PROJECTION` while expecting historical parts to prune.
 - **Projections on merging/deduplicating engines**: adding a `PROJECTION` to
-  `Replacing*`/`Summing*`/`Aggregating*`/`Collapsing*` fails when the pinned
-  ClickHouse version defaults `deduplicate_merge_projection_mode = 'throw'`
-  unless explicitly configured to `'drop'` or `'rebuild'` (route unstated
-  versions to `needs confirmation`).
+  `Replacing*`/`Summing*`/`Aggregating*`/`Collapsing*` fails under default
+  `deduplicate_merge_projection_mode = 'throw'` unless set to `'drop'` or
+  `'rebuild'` (route unstated versions to `needs confirmation`); even with
+  `'rebuild'`, `SELECT ... FINAL` bypasses projections completely (wasting
+  write and storage amplification on `FINAL`-only read paths).
 
 ## Not a finding
 
-- `SimpleAggregateFunction(sum/min/max/anyLast, T)` without `-State`/`-Merge`
-  combinators when the aggregate is strictly associative and commutative.
+- `SimpleAggregateFunction(sum/min/max, T)` without `-State`/`-Merge`
+  combinators for associative, commutative aggregates, or `anyLast` only when
+  non-deterministic representative order is acceptable (deterministic
+  latest-state requires `argMaxState`/`argMaxMerge`).
 - `ENGINE = Null` ingestion tables feeding `CREATE MATERIALIZED VIEW ... TO
   target` (standard zero-storage fan-out pattern).
 - Separate `CREATE TABLE` + `CREATE MATERIALIZED VIEW ... TO target` followed
   by a bounded historical `INSERT INTO target SELECT ...` backfill.
 - Creating a projection (including a filtered `WHERE` projection on ClickHouse
   versions supporting it; route unstated server versions to `needs confirmation`)
-  when storage overhead is documented and both `deduplicate_merge_projection_mode`
-  and `lightweight_mutation_projection_mode` are verified.
+  when storage overhead is documented, `deduplicate_merge_projection_mode` and
+  `lightweight_mutation_projection_mode` are verified, and target queries do not
+  rely on `FINAL`.

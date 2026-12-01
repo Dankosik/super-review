@@ -2,7 +2,8 @@
 
 **Compatibility and verification roots.** Read the nearest enclosing `go.mod` at
 H and the file's build constraints. The module's `go` directive sets the
-supported language and standard-library baseline; a newer local toolchain,
+supported language and standard-library baseline (unless a file's
+`//go:build go1.x` constraint raises it for that file); a newer local toolchain,
 `toolchain` directive, or sibling module does not authorize newer syntax or
 APIs. Verify external API availability and boundary behavior against `go.work`,
 `go.sum`, `vendor/`, `GOROOT`, or `GOMODCACHE` on disk rather than memory.
@@ -32,8 +33,9 @@ violations, and skip formatting/import-order churn.
 - **Sharing, mutation, and copying:** slice/map aliasing (a shallow copy is not
   deep independence), receiver/promoted method sets, and values that must not be
   copied (`*T` receivers, `sync` types).
-- **Errors and control order:** error identity and matching (`errors.Is`/`As`),
-  evaluation/short-circuit order, and `defer` scope or resource lifetime.
+- **Errors and control order:** error identity and matching
+  (`errors.Is`/`As`/`AsType`), evaluation/short-circuit order, and `defer` scope
+  or resource lifetime.
 - **Public contracts:** exported renames, signature/embedding changes, or new
   wrapped errors can change contracts beyond local call sites; state constraints
   concretely without claiming tested equivalence or performance gains.

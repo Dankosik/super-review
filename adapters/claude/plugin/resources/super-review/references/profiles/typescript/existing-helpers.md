@@ -4,8 +4,10 @@ Owner: duplication
 Rule: ts.duplication.share-knowledge
 
 **Maintained owners over hand-rolled plumbing.** When changed code writes a
-general mechanism or inline boundary glue by hand, delegate the generic
-mechanics to the first existing owner that fits and keep only domain rules local:
+general mechanism or inline boundary glue by hand, reuse the area's established
+workspace helper, local UI primitive, or library convention first (unless
+starting an explicit migration); otherwise delegate the generic mechanics to the
+first existing owner that fits and keep only domain rules local:
 
 1. **Language, runtime, and web platform** within `target`, `lib`, and supported
    runtimes, including built-in collection/URL/Intl/abort primitives and native

@@ -41,9 +41,10 @@ absent. When an unstated version or missing XML config decides a claim, route to
   sharding (`rand()`) splits matching keys across shards so merges and local
   `FINAL` cannot deduplicate them.
 - **Self-managed defaults and local/Keeper limits**: Remember self-managed
-  defaults: `lightweight_deletes_sync = 2`, non-replicated `MergeTree` sets
-  `non_replicated_deduplication_window = 0`, and local/tiered disks
-  (`<storage_configuration>`) plus Keeper znodes cap active part counts.
+  defaults: `lightweight_deletes_sync = 2`, `async_insert` defaults to `1`
+  (with `wait_for_async_insert = 1`) on 26.2/26.3+ (`0` prior, with older
+  `compatibility`, or when overridden), non-replicated `MergeTree` sets
+  `non_replicated_deduplication_window = 0`, and local/Keeper limits cap parts.
 - **Version-gated features on the pinned tag**: Check the pinned server image
   tag before flagging join auto-swap (`query_plan_join_swap_table`), filtered
   projections, lightweight `UPDATE` patch parts, async dedup or join spill

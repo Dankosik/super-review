@@ -24,12 +24,13 @@ environment; a union member or branch for it is not dead because the snapshot
 never constructs it.
 
 Some uses do not appear as imports. A framework calls exports by name or file
-location, such as a Next.js route handler, page, metadata or segment-config
-export (Next.js 16 removes `revalidate` and similar segment options when Cache
-Components is enabled). A decorator, dependency container or serializer can
-reach members by reflection; a declaration file can describe a global another
-script provides. A callback keeps each parameter before the last one it uses,
-because position carries the meaning. An item that only tests use is unused
+location, such as a Next.js route handler, page, `proxy`/`middleware`, metadata
+or segment-config export (Next.js 16 removes `revalidate` and similar segment
+options when Cache Components is enabled). A decorator, dependency container or
+serializer can reach members by reflection; a declaration file can describe a
+global another script provides. A callback keeps each parameter before the last
+one it uses, because position carries the meaning. An item that only tests use
+is unused
 surface unless it is a deliberate seam; say which, and do not recommend adding
 back doors for tests.
 

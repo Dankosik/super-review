@@ -13,9 +13,10 @@ never happens. Read what the change removes as well: a deleted call can leave
 the last use of an item behind. An identifier used, but exported wider than its
 users, is visibility, which belongs to dependency-boundaries.
 
-The compiler already rejects unused imports and most unused locals, so spend the
-search on what it accepts: parameters, fields, results, package-level
-declarations, exported names, and locals that are only written.
+The compiler already rejects unused imports and plain unused or write-only
+scalar locals, so spend the search on what it accepts: parameters, fields,
+results, package-level declarations, exported names, and locals written only via
+field/index/compound mutations, blank discards, or overwritten assignments.
 
 Visibility bounds the search. Unexported identifiers, `main` packages and
 `internal/` packages under the snapshot's tree have every user in the snapshot;

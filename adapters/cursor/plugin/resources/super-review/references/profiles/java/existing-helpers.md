@@ -7,8 +7,10 @@ Rule: java.duplication.share-knowledge
 general mechanism, single-purpose wrapper/closeable holder, or inline boundary
 glue by hand (re-parsing parsed values, formatting only to test a property,
 manual URI/header/form/SQL/unit/error-code plumbing, or an indirect workaround
-where a JDK or library type offers a direct API), delegate the generic mechanics
-to the first existing owner that fits and keep domain rules local:
+where a JDK or library type offers a direct API), reuse the module's established
+repository helper or library convention first (unless starting an explicit
+migration); otherwise delegate the generic mechanics to the first existing owner
+that fits and keep domain rules local:
 
 1. **JDK platform APIs** within the module's `--release` baseline.
 2. **Repository helpers** in this module or another one, searched by parameter

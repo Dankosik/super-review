@@ -302,7 +302,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["clickhouse-review", "clickhouse-reader", "clickhouse-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"clickhouse-review"');
   const skillMeta = metadata("skills/clickhouse-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.3.0");
+  expect(skillMeta.metadata.version).toBe("0.3.1");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/clickhouse-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);
@@ -440,7 +440,7 @@ test("clickhouse-review evaluator packets are isolated, symmetric across all len
           expect(statements.length).toBeGreaterThan(0);
           for (const stmt of statements) {
             expect(stmt).toMatch(/^(?:CREATE|ALTER|SELECT|INSERT|UPDATE|DELETE|DROP|ATTACH|DETACH|EXCHANGE|SYSTEM|SET)\b/i);
-            // ClickHouse forbids combining TO [db.]table with POPULATE in a single CREATE MATERIALIZED VIEW statement.
+            // Pre-26.8 ClickHouse forbids combining TO [db.]table with POPULATE in one CREATE MATERIALIZED VIEW; keep fixtures cross-version valid.
             expect(stmt).not.toMatch(/^CREATE\s+MATERIALIZED\s+VIEW[\s\S]*\bTO\b[\s\S]*\bPOPULATE\b/i);
           }
           const polarity = byId.get(packet.id)?.polarity;

@@ -16,9 +16,11 @@ plumbing.
   merging.
 - **Ceremonial memoization**: `useCallback`/`useMemo` wrapping trivial values or
   handlers passed solely to native DOM nodes (`<button>`, `<input>`) with no
-  memoized child, Effect dependency, or Context identity consumer (or where
-  React Compiler is verified active without an identity escape hatch) -> inline
-  the expression directly.
+  memoized child, Effect dependency, or Context identity consumer -> inline the
+  expression directly (do not strip non-trivial existing `useMemo`/`useCallback`
+  solely because React Compiler is configured, since `annotation` mode,
+  `sources`, `"use no memo"`, or silent compiler bailouts cannot be ruled out
+  statically).
 - **Pass-through wrappers**: `forwardRef` boilerplate on a verified React 19
   function-component contract, or a stateless RSC provider wrapper on verified
   React 19.3+ RSC Context support (Context still created in a client module) ->
