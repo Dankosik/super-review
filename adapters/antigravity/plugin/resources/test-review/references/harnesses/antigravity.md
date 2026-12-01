@@ -6,12 +6,15 @@ Use `invoke_subagent` with `test-reader`, one assigned question per fresh contex
 on the existing workspace (`inherit`), without chat history or peer reports.
 Run within the workflow's concurrency limit and available host slots.
 
-The role allows only `view_file` and `grep_search`: no shell, writing or
-delegation tools or MCP servers are configured. The parent acquires source
-read-only as the workflow allows, without cloning, copying or checking out the
-project. Give children revision-specific contents, the change diff with removed
-merge-base lines, and any needed out-of-workspace lockfile dependency excerpts
-where their tools cannot read them directly; unavailable source is unread
+The role allows only read and search tools (`view_file`, `grep_search`): no
+shell, git, writing, or delegation tools are configured. The parent acquires
+git state read-only as the workflow allows (without cloning, copying, or
+checking out the project) and supplies what requires shell or git: pinned
+revision, the change diff with removed merge-base lines, and non-checked-out
+revision contents. On a local working tree, pass absolute paths so children
+read scoped tests, production source, manifests, lockfiles, docs, and on-disk
+dependency caches directly; inline excerpts only for non-checked-out revisions
+or paths a child's read actually cannot access; unavailable source is unread
 coverage. Mutants remain text.
 
 Use **Gemini 4 Hydrogen with High reasoning** (`gemini-4-hydrogen-high`) for

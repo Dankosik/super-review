@@ -8,12 +8,15 @@ A challenger receives the claims and proofs, never the reader's reasoning or
 conversation. Messaging an idle reader retains its context and is no challenge.
 Run within the workflow's concurrency limit and available host slots.
 
-Both roles allow only `view_file` and `grep_search`: no shell, writing or
-delegation tools or MCP servers are configured. The parent acquires source
-read-only as the workflow allows, without cloning, copying or checking out the
-project. Supply the `D..H` diff with removed merge-base (`D`) lines, any
-non-checked-out revision contents, and needed lockfile-resolved dependency
-excerpts outside the workspace directly in child packets (and resolve missing
+Both roles allow only read and search tools (`view_file`, `grep_search`): no
+shell, git, writing, or delegation tools are configured. The parent acquires
+git state read-only as the workflow allows (without cloning, copying, or
+checking out the project) and supplies what requires shell or git: pinned
+revision, the `D..H` diff with removed merge-base (`D`) lines, and
+non-checked-out revision contents. On a local working tree, pass absolute paths
+so children read scoped source, siblings, manifests, lockfiles, docs, and
+on-disk dependency caches directly; inline excerpts only for non-checked-out
+revisions or paths a child's read actually cannot access (and resolve missing
 dependency steps yourself before challenge); unavailable source is unread
 coverage.
 

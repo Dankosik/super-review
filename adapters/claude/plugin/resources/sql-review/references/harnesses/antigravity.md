@@ -8,16 +8,18 @@ challenger receives the claims and traces, never the reader's reasoning or
 conversation. Messaging an idle reader retains its context and is no challenge.
 Run within the workflow's concurrency limit and available host slots.
 
-Both roles allow only `view_file` and `grep_search`: no shell, writing or
-delegation tools or MCP servers are configured. The parent acquires source
-read-only as the workflow allows, without cloning, copying, checking out, or
-connecting to a database. Give children revision-specific contents, the
-cumulative schema snapshot, the ordered migration manifest and per-table
-migration chains (including renames and post-snapshot deltas), the `D..H` diff
-with removed lines, dialect/version and migration runner baseline files, and any
-needed out-of-workspace driver excerpts where their tools cannot read them
-directly (resolving missing external driver steps from local caches before the
-challenge); unavailable source is unread coverage.
+Both roles allow only read and search tools (`view_file`, `grep_search`): no
+shell, git, writing, or delegation tools are configured. The parent acquires
+git state read-only as the workflow allows (without cloning, copying, checking
+out, or connecting to a database) and supplies what requires shell or git:
+pinned revision, the `D..H` diff with removed lines, non-checked-out revision
+contents, and the compact ordered migration manifest and per-table migration
+chains (including renames and post-snapshot deltas). On a local working tree,
+pass absolute paths so children read scoped SQL, schema snapshots, migrations,
+application source, dialect/version and runner configs, and on-disk driver
+caches directly; inline excerpts only for non-checked-out revisions or paths a
+child's read actually cannot access (resolving missing external driver steps
+from local caches before the challenge); unavailable source is unread coverage.
 User-supplied or committed `EXPLAIN` plans are evidence; do not run queries or
 database CLIs.
 

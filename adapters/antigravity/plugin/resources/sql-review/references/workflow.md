@@ -36,6 +36,11 @@ For the orchestrator. Readers and challengers work from
      including migrations `> N` after any reviewed migration `N`.
    - List any unsupported dialects (outside PostgreSQL, MySQL/MariaDB, and
      SQLite) as excluded.
+   - **Pre-dispatch budget:** Build the ordered migration manifest, per-table
+     file chains, and config/driver-root list via a few batched read-only
+     commands; pass paths rather than reading full `.sql` files, application
+     source, driver internals, lens files, `challenge.md`, or
+     `report-template.md` before readers launch (load those in Steps 4-5).
    - **Early stop:** When the scope contains no SQL, schema, migration, or
      database call site in a supported dialect, start no readers; report the
      excluded or unsupported targets and stop.
@@ -80,9 +85,13 @@ context ([PostgreSQL](dialects/postgresql.md), [MySQL](dialects/mysql.md), or
 issues, prior findings, decisions to respect, or severity.
 
 Run up to eight agents concurrently unless the user overrides the limit,
-honoring explicit user model/effort overrides through native configuration. If
-a reader leaves files in its scope unread, dispatch one fresh retry for that
-lens with only the unread files; anything still unread goes in the report.
+honoring explicit user model/effort overrides through native configuration.
+After launching readers, wait for their results rather than pre-reading all
+scoped SQL or application files into orchestrator context; read specific files
+and lines on demand during Steps 4 and 5 to verify cross-seam compatibility and
+every trace. If a reader leaves files in its scope unread, dispatch one fresh
+retry for that lens with only the unread files; anything still unread goes in
+the report.
 
 ## 4. Merge and challenge
 

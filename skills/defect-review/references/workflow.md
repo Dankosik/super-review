@@ -35,6 +35,12 @@ an existing symbol graph) may use them to locate interface/trait implementations
 and callers that text search misses, then read and quote the resolved source
 lines at the pinned revision.
 
+**Pre-dispatch budget:** Pin the revision and locate target files, diffs, and
+document paths via a few batched read-only commands; pass paths rather than
+reading full scoped or sibling source files, large docs, all lens files,
+`challenge.md`, or `report-template.md` before readers launch (load those when
+merging, challenging, and deciding).
+
 ## Lenses
 
 | Lens | Asks | Selected when the area has |
@@ -79,7 +85,11 @@ bug, a suspected line or another reader's result, nor what was settled
 before this review: earlier findings or fixes, decisions to respect,
 severity. A reader that inherits conclusions repeats them.
 
-Run up to eight agents at once unless the user sets another limit.
+Run up to eight agents at once unless the user sets another limit. After
+launching readers, wait for their results rather than pre-reading all scoped or
+sibling source files into orchestrator context; open specific files and lines
+on demand during Challenge and Decide to check cross-file seams and every
+trace.
 
 Read each reader's list of what in its scope it could not read. Give that
 part, once, to a fresh reader with the same lens and only those files. What

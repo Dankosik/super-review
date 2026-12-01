@@ -89,5 +89,5 @@ The orchestrator walks every trace itself and decides each candidate as
 - Dialect contexts cover PostgreSQL, MySQL (InnoDB primary baseline), and
   SQLite; MariaDB projects require checking MariaDB-specific divergences
   against the repository baseline.
-- Version 0.2.0 has no live model evaluation runs yet; contrasting fixture
+- Version 0.2.1 has no live model evaluation runs yet; contrasting fixture
   packets in `evals/sql-review/` are `NOT RUN`.

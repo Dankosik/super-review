@@ -49,3 +49,13 @@ test("Antigravity archive preserves the complete plugin and relocatable resource
     rmSync(scratch, { recursive: true, force: true });
   }
 }, 20000);
+
+test("all seven review skills enforce a pre-dispatch budget and local absolute-path reads in Antigravity", () => {
+  for (const name of ["super-review", "defect-review", "test-review", "perf-review", "sql-review", "clickhouse-review", "design-review"]) {
+    const workflow = readFileSync(join(root, "skills", name, "references/workflow.md"), "utf8").replace(/\s+/g, " ");
+    const antigravity = readFileSync(join(root, "skills", name, "references/harnesses/antigravity.md"), "utf8").replace(/\s+/g, " ");
+    expect({ skill: name, hasPreDispatchBudget: /pre-dispatch budget/i.test(workflow) }).toEqual({ skill: name, hasPreDispatchBudget: true });
+    expect({ skill: name, waitsWithoutPreReading: /wait for .*results rather than (?:pre-)?reading all scoped/i.test(workflow) || /wait for specialist results, reading specific declarations on demand/i.test(workflow) }).toEqual({ skill: name, waitsWithoutPreReading: true });
+    expect({ skill: name, passesLocalPaths: antigravity.includes("On a local working tree, pass absolute paths so children read") }).toEqual({ skill: name, passesLocalPaths: true });
+  }
+});

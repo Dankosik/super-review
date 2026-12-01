@@ -31,13 +31,16 @@ are fixed). Keep [verification](verification.md),
 
 **Inventory and pre-read.** Inventory target files, exclusions, languages, and
 owning packages or modules, and apply [language routing](languages.md) to record
-each area's baseline. Read every included declaration in full and inspect needed
-shared context against available source. When included files form a multi-file
-call chain (such as `entry -> usecase -> domain -> store`), record a compact
-**neutral call-spine map** (entry points, cross-module call path, and key
-domain types with their read/write sites, strictly factual with no judgments or
-expected findings). Then delegate so specialists fetch their own lens-specific
-callers and declarations rather than waiting for you to run their passes first.
+each area's baseline. For a small diff, reading the changed declarations is
+cheap; for large changes or whole-project reviews, keep a **pre-dispatch
+budget**: build the inventory and compact **neutral call-spine map** (entry
+points, cross-module call path, and key domain types with read/write sites,
+strictly factual with no judgments or expected findings) from manifests,
+file/LOC lists, and targeted symbol searches in a few batched calls rather than
+reading every scoped or sibling file, all eight lens files, or
+`verification.md` before delegation. Then delegate and wait for specialist
+results, reading specific declarations on demand during verification rather
+than pre-reading all scoped source into orchestrator context.
 
 ## Resolve policy and coverage
 

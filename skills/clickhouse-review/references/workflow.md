@@ -40,6 +40,11 @@ For the orchestrator. Readers and challengers work from
      target` dependency chains.
    - List non-ClickHouse databases (PostgreSQL, MySQL, SQLite, SQL Server,
      Oracle, BigQuery, Snowflake, DuckDB, NoSQL) as excluded.
+   - **Pre-dispatch budget:** Build the ordered migration manifest, config
+     list, and `local -> Distributed` / `source -> MV -> target` dependency
+     maps via a few batched read-only commands; pass paths rather than reading
+     full SQL, XML/YAML configs, client source, lens files, `challenge.md`, or
+     `report-template.md` before readers launch (load those in Steps 4-5).
    - **Early stop:** When the scope contains no ClickHouse DDL, migration,
      query, config, or client call site, start no readers; report the excluded
      or unsupported targets and stop.
@@ -86,9 +91,13 @@ or hybrid), and [the result format](../assets/finding-template.md). Never
 supply suspected issues, prior findings, decisions to respect, or severity.
 
 Run up to eight agents concurrently unless the user overrides the limit,
-honoring explicit user model/effort overrides through native configuration. If
-a reader leaves files in its scope unread, dispatch one fresh retry for that
-lens with only the unread files; anything still unread goes in the report.
+honoring explicit user model/effort overrides through native configuration.
+After launching readers, wait for their results rather than pre-reading all
+scoped DDL, config, or client files into orchestrator context; read specific
+files and lines on demand during Steps 4 and 5 to check cross-seam chains and
+every trace. If a reader leaves files in its scope unread, dispatch one fresh
+retry for that lens with only the unread files; anything still unread goes in
+the report.
 
 ## 4. Merge and challenge
 

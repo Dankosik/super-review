@@ -11,13 +11,16 @@ packet, pinned source identity, exact source/resource paths, language, effective
 rules, selected profiles and result format. Readers receive neither conversation
 history nor peer reports. Use the shared concurrency policy within host slots.
 
-The role permits only `view_file` and `grep_search`, with no shell, writing,
-delegation or MCP servers configured. The parent handles source acquisition
-through read-only native tools. Supply pinned revision contents, the **D**-to-**H**
-diff with removed **D**-side lines, and any needed out-of-workspace lockfile
-dependency excerpts when children cannot access them directly; inaccessible
-source remains a coverage gap. Even if the parent has more tools, review
-authority stays read-only.
+The role permits only read and search tools (`view_file`, `grep_search`): no
+shell, git, writing, or delegation tools are configured. The parent acquires
+git state read-only through native tools and supplies what requires shell or
+git: pinned revision identity, the **D**-to-**H** diff with removed **D**-side
+lines, non-checked-out revision contents, and compact call-spine or layout
+maps. On a local working tree, pass absolute paths so children read scoped
+source, siblings, manifests, lockfiles, team rules, and on-disk library caches
+directly; inline excerpts only for non-checked-out revisions or paths a
+child's read actually cannot access. Inaccessible source remains a coverage
+gap. Even if the parent has more tools, review authority stays read-only.
 
 ## Specialist model
 

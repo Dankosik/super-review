@@ -37,6 +37,11 @@ For the orchestrator. Readers and challengers work from
    - Readers get the packages and modules those entries reach; list entries and
      unreached code in the report. (For PR or local changes, scope stays the
      change.)
+   - **Pre-dispatch budget:** Build the file/LOC inventory, manifest list, and
+     entry-point map via a few batched read-only commands; pass paths to
+     source, benchmarks, manifests, and caches rather than reading full scoped
+     files, lens files, `challenge.md`, or `report-template.md` before readers
+     launch (load those on demand in Steps 4-5).
    - **Early stop:** When no entry in the scope runs per unit of work (startup,
      wiring, and shutdown only), start no readers; report the entries, how
      often each runs, and where per-unit work runs instead. Code registered to
@@ -78,7 +83,10 @@ language context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
 waste, prior findings, decisions to respect, or severity.
 
 Run up to eight agents concurrently unless the user overrides the limit,
-honoring explicit user model/effort overrides through native configuration. If
+honoring explicit user model/effort overrides through native configuration.
+After launching readers, wait for their results rather than pre-reading all
+scoped source files into orchestrator context; read specific files and lines on
+demand during Steps 4 and 5 to check cross-seam paths and walk every trace. If
 a reader leaves files in its scope unread, dispatch one fresh retry for that
 lens with only the unread files; anything still unread goes in the report.
 

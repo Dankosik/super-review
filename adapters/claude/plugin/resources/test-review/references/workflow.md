@@ -28,6 +28,12 @@ tests. Every specialist gets the same list. Read-only semantic navigation
 may locate callers, trait/interface implementations and reaching tests; read
 the located declarations and test bodies in full before citing them.
 
+**Pre-dispatch budget:** Pin the revision and inventory target packages, tests,
+and document paths via a few batched read-only commands; pass paths rather than
+reading full test or production bodies, all question files, or
+`report-template.md` before specialists launch (read specific declarations and
+tests on demand during Decide).
+
 ## Questions
 
 | Question | Asks | Selected when the area has |
@@ -59,7 +65,10 @@ gap or a suggested mutant.
 
 Run up to eight agents at once unless the user sets another limit, honoring any
 explicit user specialist model or effort override through supported native
-configuration.
+configuration. After launching specialists, wait for their results rather than
+pre-reading all scoped tests or production files into orchestrator context;
+read specific files and lines on demand during Decide to verify witnesses,
+mutants, and cross-seam promises.
 
 ## Decide
 

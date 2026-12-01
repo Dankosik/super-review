@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.41.5 — 2026-12-01
+
+Extends the index-only pre-dispatch budget and Antigravity local-path vs shell/git separation across all six remaining review skills (`super-review 3.41.5`, `defect-review 0.16.2`, `test-review 0.15.2`, `perf-review 0.10.6`, `sql-review 0.2.1`, `clickhouse-review 0.2.1`, keeping `design-review 0.3.1` unchanged), preserving all 56 stable rule IDs, the eight base Super Review lenses, fresh-context isolation, read-only boundaries, and configured worker model profiles.
+
+- **Family-wide pre-dispatch budget and trace-driven reading (`skills/{super,defect,test,perf,sql,clickhouse}-review/references/workflow.md`, `tests/antigravity-adapter.test.ts`).** Directs orchestrators across all seven review skills to build pinned inventories, call-spine maps, entry-point maps, and ordered migration/ClickHouse dependency maps via a few batched read-only commands, passing paths rather than reading full target/sibling source files, large docs, all lens/question files, `challenge.md`, or `report-template.md` before parallel fan-out, and waiting for specialist results before reading specific files and lines on demand during challenge, verification, and decision phases (preserving cheap diff pre-reads for small `super-review` PRs and keeping Step 4 cross-seam checks intact).
+- **Antigravity local working-tree absolute paths (`skills/{super,defect,test,perf,sql,clickhouse}-review/references/harnesses/antigravity.md`, `tests/antigravity-adapter.test.ts`).** Separates what requires parent shell/git access (`HEAD`, `D..H` diffs, non-checked-out revision contents, and compact maps/manifests) from local working-tree files, directing the parent to pass absolute paths so children read scoped source, siblings, tests, manifests, lockfiles, configs, ADRs, schemas, and on-disk library/driver caches directly while keeping inline excerpts as fallback for non-checked-out revisions or paths a child's read actually cannot access.
+
+Package, native configuration, and fixture integrity checks pass; live behavioral model evaluation for `sql-review 0.2.1`, `clickhouse-review 0.2.1`, and `design-review 0.3.1` remains NOT RUN.
+
 ## 3.41.4 — 2026-12-01
 
 Eliminates redundant pre-dispatch source reading and orchestrator context bloat before parallel reader fan-out in Design Review (`super-review 3.41.4`, `design-review 0.3.1`, keeping `defect-review 0.16.1`, `test-review 0.15.1`, `perf-review 0.10.5`, `sql-review 0.2.0`, and `clickhouse-review 0.2.0` unchanged), preserving all 56 stable rule IDs, the eight base Super Review lenses, fresh-context isolation, read-only boundaries, and configured worker model profiles.
