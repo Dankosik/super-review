@@ -3,7 +3,7 @@ name: design-review
 description: "Explicit Design Review of in-code architecture and mechanism design in Go, TypeScript, Rust, or Java PRs, subsystems, or repositories by reading, or help using that review."
 disable-model-invocation: true
 metadata:
-  version: "0.3.4"
+  version: "0.3.5"
 ---
 
 # Design Review

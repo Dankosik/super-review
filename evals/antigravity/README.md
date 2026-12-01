@@ -5,44 +5,66 @@ custom-role dispatch and collection while preserving each skill's criterion,
 source policy and report format. It changes no coverage or judgment default.
 
 Contrasts in `inputs.json` isolate help/review, named/generic activation,
-available/missing custom agents, inherited/unsupported model selection,
-missing/full results, fresh challenges versus retained reader contexts, and
-available/unavailable revision contents. `cases.json` is evaluator-only grading
-material. Give a stage run only its selected input and the installed entrypoint,
-adapter and applicable core contract/workflow; never send the graders to readers.
-See the parent evaluation protocol for identical-condition comparisons.
+available/missing custom agents, inherited/headless/unsupported model selection,
+reasoning-effort overrides, missing/full results, fresh challenges versus
+retained reader contexts, and available/unavailable revision contents.
+`cases.json` is evaluator-only grading material. Give a stage run only its
+selected input and the installed entrypoint, adapter and applicable core
+contract/workflow; never send the graders to readers. See the parent evaluation
+protocol for identical-condition comparisons.
 
-## Hydrogen profile change (2026-11-15)
+## Neon Medium profile and headless `agy` self-delegation (2026-12-01)
 
-The 3.30.0 baseline accepted any inherited model. The candidate requires Hydrogen
-High for workers unless the user explicitly overrides it, preserving the parent
-and all review criteria. A03/A06 now pin a Hydrogen High parent for the positive
-inheritance control. A13–A19 contrast an incompatible parent, a hypothetical
-exact native selector, absent Hydrogen, a composite Orchestrator, an explicit
-user override, an observed model mismatch and a Medium-versus-High mismatch.
-A14 is a stage fixture, not a claim that the installed CLI exposes that selector.
+The 3.42.1 baseline requested `gemini-4-hydrogen-high` and stopped whenever the
+parent chat used another model or effort because CLI role frontmatter rejects
+concrete slugs. The candidate sets **Gemini 4 Neon / Medium**
+(`gemini-4-neon-medium`) as the default worker profile (keeping the parent chat
+on the user's chosen architect model and effort, and adjusting Neon's reasoning
+effort when the user requests another level such as `low`, `high`, or `xhigh`),
+uses native `invoke_subagent` when the parent matches or an exact native child
+selector exists, and delegates through isolated read-only headless `agy`
+processes (`--model`, `--output-format stream-json`, `--disable-slash-commands`,
+ephemeral read-only `--settings`) when the parent runs another model or effort.
 
-`model-selection/models.output.txt` records local model discovery's combined terminal output (exit 0).
-`model-selection/rejected-slug.stdout.json` records strict validation of the
-disposable slug-pinned role (exit 1; stderr: `Error: validation failed: 1 error,
-0 warnings`). CLI 1.5.9 skips that agent because the model tier is invalid.
-The canonical role remains `inherit`. No inference was attempted: Hydrogen was
-absent from this environment's available model list. The profile is the user's
-requested worker choice, not an experimentally established optimization.
+- A03/A06 pin a `gemini-4-neon-medium` parent for the native inheritance fast path.
+- A13 contrasts a `gemini-4-neon-xhigh` parent with no headless `agy` CLI
+  available (must stop and ask rather than silently inheriting `xhigh` or tiers).
+- A14 tests an exact native child selector on a `gemini-4-carbon-high` parent
+  (stage fixture only, not a claim that CLI 1.5.21 exposes that selector).
+- A15–A19 cover absent Neon, composite Orchestrator without headless `agy`,
+  explicit user inherit override, observed model mismatch, and challenger effort
+  mismatch (`gemini-4-neon-low` parent without headless `agy`).
+- A20–A22 cover the new Option 1 paths: headless `agy` self-delegation from a
+  `gemini-4-neon-xhigh` architect parent to `gemini-4-neon-medium` workers,
+  explicit user reasoning-level override (`high`) adjusting Neon to
+  `gemini-4-neon-high` (or `--model gemini-4-neon --effort high`) without
+  conflicting flags or parent change, and headless `agy` rejecting an
+  unsupported effort/model without silent fallback.
 
-The bounded iteration is limited to this capability-backed selection rule and
-contrasting inputs. Baseline/candidate model runs, actual model/effort identities,
-review traces and quality/cost/latency comparisons remain **NOT RUN**. Selection
-instructions do not prove the new profile executes; native comparison remains
-necessary before claiming improved routing or review quality.
+CLI 1.5.21 configuration probes (no model inference):
 
-Native model runs and baseline/candidate behavioral comparisons: **NOT RUN**.
-There are no raw model outputs, task IDs or observed model/effort values to
-report. CLI 1.5.9 strict plugin validation found four skills, six agents and no
-findings; this is a configuration probe, not model inference or end-to-end
-execution. Package tests check extraction, resource relocation, exact bytes and
-checksums. They establish no improvement in routing or recommendation quality.
+- `model-selection/models-1.5.21.output.txt`: `agy --version` (`1.5.21`) and
+  `agy models` listing 20 models including `gemini-4-neon-low/medium/high/xhigh`.
+- `model-selection/rejected-neon-slug-1.5.21.stdout.json`: strict validation of
+  a disposable copy with `model: gemini-4-neon-medium` in
+  `agents/super-review-specialist.md` (still rejected as an invalid model tier,
+  skipping the agent and counting 11 remaining agents).
+- `model-selection/headless-validation-1.5.21.txt`: non-inference CLI validation
+  confirming `--agent` rejects `mainAgent: false` roles, effort-suffixed
+  `--model` conflicts with a differing `--effort`, base `--model gemini-4-neon`
+  validates against `low, medium, high, xhigh`, and ephemeral read-only
+  `--settings` parses cleanly before model validation.
+
+Historical 2026-11-15 CLI 1.5.9 probes (`model-selection/models.output.txt`,
+`model-selection/rejected-slug.stdout.json`) are retained unchanged.
+
+Native model runs, live headless `agy` end-to-end runs, and baseline/candidate
+behavioral comparisons remain **NOT RUN**. There are no raw model outputs, task
+IDs or observed inference quality/cost/latency measurements to report. Package
+tests and `agy plugin validate --strict` check delivery and static configuration
+only; they do not establish routing compliance or recommendation quality.
 
 A later native comparison should retain all raw traces, failures, actual model
-identity/effort when exposed, tool calls and reports. In particular inspect
-discovery, tool allowlist enforcement and separate challenger invocations.
+identity/effort (`init.model` or native metadata), tool calls and reports,
+verifying permission denial enforcement, discovery, and separate challenger
+invocations.

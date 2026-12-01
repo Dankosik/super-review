@@ -261,7 +261,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["sql-review", "sql-reader", "sql-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"sql-review"');
   const skillMeta = metadata("skills/sql-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.2.3");
+  expect(skillMeta.metadata.version).toBe("0.2.4");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/sql-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);

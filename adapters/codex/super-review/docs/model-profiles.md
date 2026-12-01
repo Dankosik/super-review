@@ -10,7 +10,7 @@ and effort when the host exposes them; a requested profile is not proof of use.
 | Claude Code | Session model and effort | Native `sonnet` / `medium` |
 | OpenCode | Current primary model and effort | One explicitly selected `provider/model-id`; provider's configured/default effort |
 | Cursor IDE | Current Agent chat's selected model/settings | `inherit`; an explicit user subagent choice takes precedence where native per-call selection supports it |
-| Google Antigravity App/CLI | Current chat's model and effort | Gemini 4 Hydrogen / High (`gemini-4-hydrogen-high`), through supported native selection or inheritance from that profile |
+| Google Antigravity App/CLI | Current chat's model and effort (architect) | Gemini 4 Neon / Medium (`gemini-4-neon-medium`), via native inheritance when matching or headless `agy` self-delegation; user reasoning-level overrides adjust Neon effort |
 
 Super Review, Defect Review, Test Review, Performance Review, SQL Review,
 ClickHouse Review and Design Review share these defaults. None of them picks an
@@ -79,22 +79,33 @@ Native end-to-end Cursor model routing has not been measured by this project.
 
 ## Google Antigravity
 
-All twelve child roles request **Gemini 4 Hydrogen / High**, slug
-`gemini-4-hydrogen-high`. This is our Google worker-profile counterpart to
-Sonnet/medium and Terra/high, based on Hydrogen's intended role as a fast
-agentic coding model. It is a profile choice, not measured equivalence in review
-quality. Carbon is Google's larger planning/reasoning option; this adapter does
-not switch the orchestrator to it. See [selection evidence](antigravity-model-selection.md).
+All twelve child roles default to **Gemini 4 Neon / Medium**, slug
+`gemini-4-neon-medium`, while the current chat stays on the user's selected
+model and effort as the architect. Using `medium` reasoning by default avoids
+unnecessary `xhigh` cost on workers; when the user explicitly asks to change
+worker reasoning effort (such as `low`, `high`, or `xhigh`), the adapter keeps
+Gemini 4 Neon and adjusts the effort (`gemini-4-neon-<effort>` or
+`--model gemini-4-neon --effort <effort>`). This is a profile choice, not
+measured equivalence to Sonnet/medium or Terra/high. See
+[selection evidence](antigravity-model-selection.md).
 
-Role files retain `model: inherit` because CLI 1.5.9 rejects the Hydrogen slug in
-subagent frontmatter. Inherit only from a Hydrogen High parent, or apply that
-profile through a supported native child selector. `flash`, `pro` and composite
-Orchestrator (Neon/Carbon/Argon) modes do not prove a Hydrogen High selection. If the model or
-selection capability is missing, stop affected launches and ask for explicit
-selection; never silently inherit another model or change the parent.
+Role files retain `model: inherit` because Antigravity CLI (`1.5.9` to `1.5.21`)
+accepts only model tiers (`inherit`, `flash_lite`, `flash`, `pro`) in subagent
+frontmatter and rejects concrete slugs. When the current chat already matches
+the requested worker model and effort (or a live native child selector accepts
+the exact slug), workers run through native `invoke_subagent`. When the parent
+runs a different model or effort, workers launch as isolated read-only headless
+`agy` processes with `--model` (never combining an effort-suffixed slug with a
+conflicting `--effort`), `--output-format stream-json` (or `json`),
+`--disable-slash-commands`, and ephemeral read-only `--settings`. `flash`, `pro`
+and composite `Orchestrator (Neon/Carbon/Argon)` modes do not prove a
+`gemini-4-neon-medium` selection. If neither native matching/selection nor
+headless `agy` can satisfy the model or effort, stop affected launches and ask
+for an explicit choice; never silently substitute or change the parent.
 
 An explicit user specialist model/effort replaces the default for that review,
-including continuations. Effective identity remains unverified when native
-metadata does not expose it; a reported mismatch stops further affected
-dispatch. See [setup and limits](antigravity.md). Native routing and comparative
-review quality remain unmeasured.
+including continuations; new reviews return to `gemini-4-neon-medium` unless
+carried forward. Effective identity is verified from `stream-json` `init.model`
+or native metadata when exposed and remains unverified otherwise; a reported
+mismatch stops further affected dispatch. See [setup and limits](antigravity.md).
+Native routing and comparative review quality remain unmeasured.

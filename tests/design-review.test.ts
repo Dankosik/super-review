@@ -309,7 +309,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["design-review", "design-reader", "design-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"design-review"');
   const skillMeta = metadata("skills/design-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.3.4");
+  expect(skillMeta.metadata.version).toBe("0.3.5");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/design-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);

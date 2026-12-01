@@ -302,7 +302,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["clickhouse-review", "clickhouse-reader", "clickhouse-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"clickhouse-review"');
   const skillMeta = metadata("skills/clickhouse-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.3.1");
+  expect(skillMeta.metadata.version).toBe("0.3.2");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/clickhouse-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);

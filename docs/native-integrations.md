@@ -53,9 +53,11 @@ agy plugin install ./adapters/antigravity/plugin
 
 Start a new chat and use `/super-review`, `/defect-review`, `/test-review`,
 `/perf-review`, `/sql-review`, `/clickhouse-review` or `/design-review`. The
-existing chat orchestrates; fresh custom agents read and search source with
-native model inheritance. Child roles have no shell or write tools configured.
-See [installation, capabilities and evidence](antigravity.md).
+existing chat orchestrates as the architect on its selected model and effort;
+workers default to Gemini 4 Neon / Medium (`gemini-4-neon-medium`, adjustable by
+user reasoning-effort overrides) through native read-only custom roles when the
+parent matches, or isolated read-only headless `agy` processes when the parent
+uses another model or effort. See [installation, capabilities and evidence](antigravity.md).
 
 ## Migration from 2.x
 

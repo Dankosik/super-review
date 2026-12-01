@@ -1,0 +1,21 @@
+{
+  "dir": "/tmp/antigravity-neon-probe-wqxl7m/plugin",
+  "manifest": "plugin.json",
+  "name": "super-review",
+  "agentPluginsSpec": false,
+  "components": {
+    "agents": 11,
+    "hooks": 0,
+    "mcpServers": 0,
+    "rules": 0,
+    "sidecars": 0,
+    "skills": 7
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "file": "agents/super-review-specialist.md",
+      "message": "model output error: invalid tool call error (invalid_args) Invalid model tier gemini-4-neon-medium. The loader skips this agent"
+    }
+  ]
+}
