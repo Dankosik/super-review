@@ -39,10 +39,10 @@ the report.
      sibling crates/packages/services in the workspace so readers can spot
      cross-service drift and half-migrations beyond the diff.
    - For `subsystem-audit`, build a compact factual **Workspace Mechanism &
-     Dependency Index** listing services/packages/crates, shared internal
-     libraries, entry points by mechanism (`entry points -> domain/policy ->
-     storage/outbound clients`), workspace-wide consumer counts per declared
-     dependency, lint/runtime configs, and ADR/rationale doc paths (facts only).
+     Dependency Index** listing services/packages/crates, shared libraries,
+     entry-to-storage flow, low-consumer (`<= 2`) or shared-crate counts
+     (point to lockfiles instead of reciting versions or ubiquitous crates),
+     and lint/runtime config and ADR paths (facts only).
    - **Pre-dispatch budget:** Build the baseline and index from manifests,
      lockfiles, file/LOC lists, and targeted symbol searches in a few batched
      calls; pass paths to configs, ADRs, and source rather than reading full
@@ -87,26 +87,31 @@ before dispatching. Readers overlap on purpose; you merge their outputs.
 ## 3. Run fresh readers
 
 Start each reader in a fresh context with no conversation history and no peer
-results. Supply: target, mode (`change` or `subsystem-audit`), pinned revision,
-assigned lens or pair, exact files, workspace/sibling layout map (including the
-Workspace Mechanism & Dependency Index in `subsystem-audit`), manifest,
-lockfile, runtime/lint config, and ADR paths, on-disk source roots (plus the
-`D..H` diff with removed lines inline, manifest/config/ADR excerpts, and
-sibling excerpts when readers lack Git/shell access), and paths to
-[the contract](contract.md), its assigned lens(es), the matching language
-context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
-[Rust](languages/rust.md), or [Java](languages/java.md)), and
-[the result format](../assets/finding-template.md). Never supply suspected
-flaws, prior findings, decisions to respect, or severity.
+results. Keep each brief to the task delta, pointers, and a binary `Done when`
+without restating role guardrails, contract rules, tool names, or output schema
+already owned by custom roles and skill files. Supply: target, mode (`change` or
+`subsystem-audit`), pinned revision, assigned lens or pair, exact files, a
+lens-tailored workspace/sibling layout map (including the Workspace Mechanism &
+Dependency Index in `subsystem-audit`, passing low-consumer or shared-crate
+counts only to `stack-leverage` and `ssot-and-drift`), manifest, lockfile,
+runtime/lint config, and ADR paths, on-disk source roots (plus the `D..H` diff
+with removed lines inline, manifest/config/ADR excerpts, and sibling excerpts
+when readers lack Git/shell access), and paths to [the contract](contract.md),
+its assigned lens(es), the matching language context ([Go](languages/go.md),
+[TypeScript](languages/typescript.md), [Rust](languages/rust.md), or
+[Java](languages/java.md)), and [the result format](../assets/finding-template.md).
+Never supply suspected flaws, prior findings, decisions to respect, or severity.
 
 Run up to eight agents concurrently unless the user overrides the limit,
 honoring explicit user model/effort overrides through native configuration.
 After launching readers, wait for their results rather than reading all scoped
 or sibling source files into orchestrator context; read specific files and
 lines on demand during Steps 4 and 5 to verify cross-seam patterns and every
-surviving trace. If a reader leaves files in its scope unread, dispatch one
-fresh retry for that lens with only the unread files; anything still unread
-goes in the report.
+surviving trace. If an idle reader leaves 1 to 2 scoped files unread or omits a
+required quote or field on the same pass, send one targeted follow-up to that
+reader for the delta where the harness supports follow-up messaging; otherwise
+(or for crashed agents or broader gaps) dispatch one fresh retry for that lens
+with only the unread files. Anything still unread goes in the report.
 
 ## 4. Merge and challenge
 
@@ -125,11 +130,16 @@ task; a merged candidate goes to one challenger). Give it explicit paths to
 [the contract](contract.md), [the challenge](challenge.md), its assigned
 lens(es), the matching language context, [the result format](../assets/finding-template.md),
 pinned source, manifests/lockfiles, sibling/index map, and ADRs or
-library-selection docs, plus for each candidate only location, stack baseline,
-mechanism, basis, consequence, and sounder design. Strip the reader's
-reasoning, notes, and confidence. Never ask a challenger to finish an
+library-selection docs, shared stack baseline once, and for each candidate only
+location, baseline delta, mechanism, basis, consequence, and sounder design with
+its Deletion Test, plus a binary `Done when`. Strip the reader's reasoning,
+notes, and confidence, and add no orchestrator attack hypotheses, file
+checklists, or suspected counter-arguments so the challenger chooses its own
+verification paths across all four lines. Never ask a challenger to finish an
 incomplete trace: complete a missing step from source yourself first, or mark
-the candidate unproven.
+the candidate unproven. If an idle challenger omits one of the five required
+bullets or a deciding anchor, send one neutral format-repair follow-up without
+steering the verdict.
 
 ## 5. Decide
 
