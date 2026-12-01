@@ -8,18 +8,20 @@ A challenger receives the claims and proofs, never the reader's reasoning or
 conversation. Messaging an idle reader retains its context and is no challenge.
 Run within the workflow's concurrency limit and available host slots.
 
-Both roles allow only `view_file` and `grep_search`: no shell, writing or
-delegation tools or MCP servers are configured. The parent acquires source
-read-only as the workflow allows, without cloning, copying, checking out,
-building, or running the project. Give children revision-specific contents, the
-`D..H` diff with removed lines inline, workspace/sibling layout maps (including
-the Workspace Mechanism & Dependency Index in `subsystem-audit`), manifests
-and lockfiles, lint and runtime configs (`application.yml`, `Dockerfile`),
-relevant ADRs, and any needed out-of-workspace library or relevant test excerpts
-where their tools cannot read them directly
-(resolving missing external library steps from local caches before the
-challenge, without marking code-visible structural or bypass flaws unproven if
-caches are absent); unavailable source is unread coverage.
+Both roles allow only read and search tools (`view_file`, `grep_search`): no
+shell, git, writing, or delegation tools are configured. The parent acquires
+git state read-only as the workflow allows (without cloning, copying, checking
+out, building, or running the project) and supplies what requires shell or git:
+pinned revision, `D..H` diff with removed lines inline, revision-specific
+contents for non-checked-out refs or PRs, and compact workspace/sibling layout
+maps (including the Workspace Mechanism & Dependency Index in
+`subsystem-audit`). On a local working tree, pass absolute paths so children
+read scoped source, siblings, manifests, lockfiles, lint/runtime configs, ADRs,
+library-selection docs, and on-disk library caches directly; read and inline
+excerpts only for non-checked-out revisions or paths a child's read actually
+cannot access (resolving missing external library steps from local caches before
+the challenge, without marking code-visible structural or bypass flaws unproven
+if caches are absent); unavailable source is unread coverage.
 
 Use **Gemini 4 Hydrogen with High reasoning** (`gemini-4-hydrogen-high`) for
 every reader and challenger, including retries and continuations, unless the

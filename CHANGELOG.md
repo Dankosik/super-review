@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.41.4 — 2026-12-01
+
+Eliminates redundant pre-dispatch source reading and orchestrator context bloat before parallel reader fan-out in Design Review (`super-review 3.41.4`, `design-review 0.3.1`, keeping `defect-review 0.16.1`, `test-review 0.15.1`, `perf-review 0.10.5`, `sql-review 0.2.0`, and `clickhouse-review 0.2.0` unchanged), preserving all 56 stable rule IDs, the eight base Super Review lenses, fresh-context isolation, read-only boundaries, and configured worker model profiles.
+
+- **Index-only pre-dispatch budget and trace-driven verification (`skills/design-review/references/workflow.md`, `tests/design-review.test.ts`).** Directs the orchestrator in Step 1 to build the stack baseline and Workspace Mechanism & Dependency Index from manifests, lockfiles, file/LOC lists, and targeted symbol searches in a few batched calls, passing paths to configs, ADRs, and source rather than reading full target/sibling source files, large ADRs, lens files, `challenge.md`, or `report-template.md` before readers launch; in Step 3, directs the orchestrator to wait for reader results instead of pre-reading scoped/sibling source into parent context, reserving targeted file/line reads for Steps 4 and 5 verification.
+- **Antigravity shell/git vs local-file separation (`skills/design-review/references/harnesses/antigravity.md`, `tests/design-review.test.ts`).** Clarifies that shell-less Antigravity workers rely on the parent for git state (`HEAD`, `D..H` diff, non-checked-out ref/PR contents) and compact workspace/sibling index maps, while on a local working tree the parent passes absolute paths so children read scoped source, siblings, manifests, lockfiles, configs, ADRs, library-selection docs, and on-disk library caches directly (inlining excerpts only for non-checked-out revisions or paths a child's read actually cannot access).
+
+Package, native configuration, and fixture integrity checks pass; live behavioral model evaluation for `DR01`–`DR54` and `DC1`–`DC9` remains NOT RUN.
+
 ## 3.41.3 — 2026-12-01
 
 Fixes GitHub Release publishing in `.github/workflows/validate.yml` by extracting only the tagged version's section from `CHANGELOG.md` (resolving the HTTP 422 125,000-character body limit hit when publishing `v3.41.2`) and publishes the hardened Design Review `0.3.0` release (`super-review 3.41.3`, `design-review 0.3.0`, keeping `defect-review 0.16.1`, `test-review 0.15.1`, `perf-review 0.10.5`, `sql-review 0.2.0`, and `clickhouse-review 0.2.0` unchanged).

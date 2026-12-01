@@ -144,6 +144,9 @@ test("a finding requires four checkable parts, Deletion Test, explicit bases, bo
   expect(read("skills/design-review/references/lenses/module-depth.md")).not.toContain("@SuppressWarnings");
   expect(read("skills/design-review/assets/finding-template.md")).toContain("- Confirmation (if context-dependent):");
   expect(flat("skills/design-review/references/harnesses/antigravity.md")).toContain("workspace/sibling layout maps");
+  expect(flat("skills/design-review/references/harnesses/antigravity.md")).toContain("pass absolute paths so children read scoped source");
+  expect(flat("skills/design-review/references/workflow.md")).toContain("Pre-dispatch budget:");
+  expect(flat("skills/design-review/references/workflow.md")).toContain("wait for their results rather than reading all scoped or sibling source files");
   expect(flat("skills/design-review/references/harnesses/codex.md")).toContain("pass absolute paths to every child");
   expect(flat("skills/design-review/references/harnesses/codex.md")).toContain("all five structured fields");
 });
@@ -294,7 +297,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["design-review", "design-reader", "design-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"design-review"');
   const skillMeta = metadata("skills/design-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.3.0");
+  expect(skillMeta.metadata.version).toBe("0.3.1");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/design-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);

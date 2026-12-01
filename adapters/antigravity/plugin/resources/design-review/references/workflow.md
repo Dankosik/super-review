@@ -43,6 +43,11 @@ the report.
      libraries, entry points by mechanism (`entry points -> domain/policy ->
      storage/outbound clients`), workspace-wide consumer counts per declared
      dependency, lint/runtime configs, and ADR/rationale doc paths (facts only).
+   - **Pre-dispatch budget:** Build the baseline and index from manifests,
+     lockfiles, file/LOC lists, and targeted symbol searches in a few batched
+     calls; pass paths to configs, ADRs, and source rather than reading full
+     target or sibling source files, large ADRs, lens files, `challenge.md`,
+     or `report-template.md` before readers launch (load those in Steps 4-5).
    - **Early stop:** When the scope contains neither supported Go, TypeScript,
      Rust, or Java production code nor a manifest or lint/compiler config
      belonging to such a codebase, start no readers; report the excluded or
@@ -95,9 +100,13 @@ context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
 flaws, prior findings, decisions to respect, or severity.
 
 Run up to eight agents concurrently unless the user overrides the limit,
-honoring explicit user model/effort overrides through native configuration. If
-a reader leaves files in its scope unread, dispatch one fresh retry for that
-lens with only the unread files; anything still unread goes in the report.
+honoring explicit user model/effort overrides through native configuration.
+After launching readers, wait for their results rather than reading all scoped
+or sibling source files into orchestrator context; read specific files and
+lines on demand during Steps 4 and 5 to verify cross-seam patterns and every
+surviving trace. If a reader leaves files in its scope unread, dispatch one
+fresh retry for that lens with only the unread files; anything still unread
+goes in the report.
 
 ## 4. Merge and challenge
 
