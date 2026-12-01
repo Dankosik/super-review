@@ -7,11 +7,11 @@ Every agent in this review works under these rules.
 Review in-code architecture and mechanism design in the selected Go,
 TypeScript, Rust, or Java production source (PR, local changes, subsystem, or
 whole repository). Read whatever is needed to understand how a mechanism works
-end to end: callers, callees, manifests and lockfiles (`Cargo.toml`/`Cargo.lock`,
-`go.mod`/`go.sum`, `package.json`/lockfiles/`tsconfig.json`, `pom.xml`/Gradle),
-on-disk dependency and standard library source, sibling modules or services in
-the workspace, lint/compiler configs, and ADRs, library-selection rationales,
-architecture docs, or vendor patch notes.
+end to end: callers, callees, manifests, lockfiles, and on-disk dependency and
+standard-library source (per the matching language context under
+`references/languages/`), sibling modules or services in the workspace,
+lint/compiler configs, and ADRs, library-selection rationales, architecture
+docs, or vendor patch notes.
 
 Supported usage modes:
 
@@ -98,10 +98,10 @@ lines in order:
 
 - **Pin the existing stack.** Read language version, runtime, dependencies, and
   enabled features from manifests and lockfiles, never memory. Inspect on-disk
-  library/stdlib source (`vendor/`, `~/.cargo/registry/src`, `rust-src`,
-  `node_modules/`, `GOMODCACHE`, `~/.m2/repository`, `~/.gradle/caches`) to
-  confirm a native capability exists before recommending it. Never download
-  code; mark only steps relying on absent library internals `unproven`.
+  library and standard-library roots named in the matching language context
+  (`references/languages/<lang>.md`) to confirm a native capability exists
+  before recommending it. Never download code; mark only steps relying on
+  absent library internals `unproven`.
 - **Look beyond the immediate file.** Follow callers, callees, and sibling
   crates, packages, or services in the workspace to verify whether a rule,
   sandbox, extractor, or migration already exists elsewhere, or whether a
@@ -137,12 +137,12 @@ telemetry.
 
 When a claim's static flaw holds except for an unconfirmed operational,
 deployment, or product fact (whether an upstream gateway caps input count or
-request size, whether external YAML/Helm config sets client timeouts, which
-target runtime JDK runs virtual threads, whether a downstream endpoint is
-idempotent, whether a legacy export must stay for external callers, whether a
-migration is intentionally staged, or whether a second implementation exists
-outside the repo), route it to **needs confirmation** with the exact question
-that settles it.
+request size, whether external deployment or runtime configs supply missing
+limits or runtime guarantees listed in `references/languages/<lang>.md`,
+whether a downstream endpoint is idempotent, whether a legacy export must stay
+for external callers, whether a migration is intentionally staged, or whether a
+second implementation exists outside the repo), route it to **needs
+confirmation** with the exact question that settles it.
 
 ## Sounder design and Deletion Test
 
@@ -159,8 +159,8 @@ external services.
 
 Verify what the sounder design preserves: observable results, error semantics,
 transaction and rollback boundaries, in-flight rolling-deploy (`D -> H`) state
-and tolerant-reader compatibility, cancellation/shutdown cleanup, concurrency
-bounds, and published external API compatibility.
+(merge-base `D` to head `H`) and tolerant-reader compatibility, cancellation/
+shutdown cleanup, concurrency bounds, and published external API compatibility.
 
 - **Finding**: builds on the existing stack (reusing an existing outbox,
   durable worker, or shared crate), passes the Deletion Test, keeps published

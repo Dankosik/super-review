@@ -41,8 +41,3 @@ Do not alter database mappings, query semantics or API payloads to make a type f
 Show which decoding convention disappears and what construction, conversion and
 compatibility obligations remain. No ORM migration, performance assertion or
 framework-error search is part of the question.
-
-Background: [Persistence specification](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2),
-[Spring Data JPA projections](https://docs.spring.io/spring-data/jpa/reference/repositories/projections.html),
-[Hibernate value types](https://docs.hibernate.org/orm/6.6/introduction/html_single/),
-[Boot JSON integration](https://docs.spring.io/spring-boot/reference/features/json.html).

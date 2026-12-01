@@ -81,22 +81,19 @@ A promised behavior can break without any test failing. Four parts:
    neighbor boundary, the other variant, the cleanup missing on one path,
    the fresh duration, the early return before the recording. Not something
    the compiler, a type or an enforced lint would reject.
-3. **The tests that reach it.** Find every test that drives the changed
-   lines: unit tests, integration tests, doc tests, tests in other packages.
-   Search by the symbol and its callers. For each, say from its own lines
-   why it still passes: its input stays inside the interior and never hits the
-   changed boundary, it does not take the changed branch, it asserts past the
-   seam on mocks or private state while leaving the promised outcome unpinned,
-   or it asserts nothing the mutant changes. A finding is a surviving mutant; a
-   test whose assertion would fail kills it, and there is no finding. A test the project's own
-   test command never runs protects on paper only; name it apart.
+3. **The tests that reach it.** Find every test driving the changed lines
+   (unit, integration, doc, and cross-package tests) by symbol and callers.
+   Quote each test's lines to show why it still passes (interior input, missed
+   branch, mocks or private state, or unpinned outcome). A test the project's
+   own test command never runs protects on paper only; name it apart.
 4. **The witness**: an input and an assertion that hold for the original
    code and fail for the mutant, followed through both with the lines that
    decide it. It asserts the promise and nothing more. Write it as a short
    test in the project's own style when that is easy, marked as not run.
 
-The witness separates an unpinned behavior from an equivalent mutant. If
-none can be stated, the candidate is unproven.
+A finding is a surviving mutant: a reaching test whose assertion would fail
+kills it, and there is no finding. The witness separates an unpinned behavior
+from an equivalent mutant; if none can be stated, the candidate is unproven.
 
 ### Quoted
 

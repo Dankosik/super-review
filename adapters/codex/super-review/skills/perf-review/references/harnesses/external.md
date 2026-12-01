@@ -18,25 +18,29 @@ in this review.
 Use the non-interactive mode, model, directory and permission flags the
 installed CLI documents.
 
-- OpenCode: `opencode run --standalone --agent perf-reader --model
-  provider/model`, with `OPENCODE_DISABLE_PROJECT_CONFIG=1` and
-  `OPENCODE_CONFIG_CONTENT` defining `perf-reader` for this process only:
-  `{"agent":{"perf-reader":{"mode":"primary","prompt":"<role>","permission":{"*":"deny","read":"allow","glob":"allow","grep":"allow","bash":"allow","external_directory":"allow"}}}}`.
-  Pass effort as a model variant, `provider/model#variant`: cached model
-  metadata may omit variants that exist, and an unknown one fails the first
-  launch, so do not probe metadata or run trial tasks. Never load the user's
-  own OpenCode configuration.
-- Codex: `codex exec` with a read-only sandbox, `-C <source root>` and `-m`.
+- OpenCode: `opencode run --standalone --agent <role> --model provider/model`
+  (`<role>` is `perf-reader` or `perf-challenger`), with
+  `OPENCODE_DISABLE_PROJECT_CONFIG=1` and `OPENCODE_CONFIG_CONTENT` defining
+  `<role>` for this process only:
+  `{"agent":{"<role>":{"mode":"primary","prompt":"<role-prompt>","permission":{"*":"deny","read":"allow","glob":"allow","grep":"allow","bash":"allow","external_directory":"allow"}}}}`.
+- Codex: `codex exec` with a read-only sandbox (`-s read-only`), `--ephemeral`,
+  `-C <source root>`, and `-m` (plus `-c model_reasoning_effort=...` when set).
 - Claude Code: `claude -p` with read and search tools only and `--model`.
 
-One fresh process per task, run in the source root. The role text is: read
-the files at the given paths, find and read source only, never edit, build
-or run the project, its benchmarks or a profiler, delegate, or take another
-lens. Pass the same materials
-as a native task, with the result format, through an argument or a file
-outside the reviewed tree; redirect stdin from `/dev/null` otherwise. Never
-use flags that auto-approve or skip permissions, such as `--auto`, and do
-not change the harness's global configuration or login.
+For OpenCode, pass effort as a model variant (`provider/model#variant`): cached
+model metadata may omit variants that exist, and an unknown one fails the first
+launch, so do not probe metadata or run trial tasks, and never load the user's
+own OpenCode configuration.
+
+One fresh process per task, run in the source root. The role text is: read the
+files at the given paths, find and read source only, never edit, build or run
+the project, its benchmarks or a profiler, delegate, or take another lens; for a
+challenger: test supplied claims independently from quoted source; never propose
+fixes, alternatives, or raise new claims. Pass the same materials as a native
+task, with the result format, through an argument or a file outside the reviewed
+tree; redirect stdin from `/dev/null` otherwise. Never use flags that
+auto-approve or skip permissions, such as `--auto`, and do not change the
+harness's global configuration or login.
 
 ## Collect
 

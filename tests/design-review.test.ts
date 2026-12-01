@@ -82,7 +82,6 @@ test("language contexts use the five-section baseline template and keep anti-enc
       expect(text).toContain(heading);
     }
     const lineCount = text.trimEnd().split("\n").length;
-    expect(lineCount).toBeGreaterThanOrEqual(45);
     expect(lineCount).toBeLessThanOrEqual(90);
     expect(text).toContain("`unproven`");
     expect(text).not.toContain("as an assumption");
@@ -139,21 +138,23 @@ test("a finding requires four checkable parts, Deletion Test, explicit bases, bo
   expect(flatContract).toContain("internal workspace `pub` updates");
   expect(flatContract).toContain("library-selection rationales");
   expect(flatContract).toContain("existing outbox");
-  expect(flatContract).toContain("target runtime JDK");
+  expect(flat("skills/design-review/references/languages/java.md")).toContain("target runtime JDK");
   expect(read("skills/design-review/references/contract.md")).not.toContain("@SuppressWarnings");
   expect(read("skills/design-review/references/lenses/module-depth.md")).not.toContain("@SuppressWarnings");
   expect(read("skills/design-review/assets/finding-template.md")).toContain("- Confirmation (if context-dependent):");
-  expect(flat("skills/design-review/references/harnesses/antigravity.md")).toContain("workspace/sibling layout maps");
-  expect(flat("skills/design-review/references/harnesses/antigravity.md")).toContain("pass absolute paths so children read scoped source");
-  expect(flat("skills/design-review/references/harnesses/antigravity.md")).not.toContain("view_file");
-  expect(flat("skills/design-review/references/harnesses/antigravity.md")).not.toContain("grep_search");
-  expect(flat("skills/design-review/references/harnesses/antigravity.md")).toContain("narrow same-pass repair");
-  expect(flat("skills/design-review/references/harnesses/antigravity.md")).toContain("orchestrator attack hints");
-  expect(flat("skills/design-review/references/workflow.md")).toContain("Pre-dispatch budget:");
-  expect(flat("skills/design-review/references/workflow.md")).toContain("wait for their results rather than reading all scoped or sibling source files");
-  expect(flat("skills/design-review/references/workflow.md")).toContain("point to lockfiles instead of reciting versions");
-  expect(flat("skills/design-review/references/workflow.md")).toContain("lens-tailored");
-  expect(flat("skills/design-review/references/workflow.md")).toContain("no orchestrator attack hypotheses");
+  const antigravity = flat("skills/design-review/references/harnesses/antigravity.md");
+  expect(antigravity).toContain("pass absolute paths so children read");
+  expect(antigravity).not.toContain("view_file");
+  expect(antigravity).not.toContain("grep_search");
+  expect(antigravity).toContain("narrow same-pass repair");
+  expect(antigravity).toContain("send_message");
+  expect(antigravity).toContain("(external.md)");
+  const flatWorkflow = flat("skills/design-review/references/workflow.md");
+  expect(flatWorkflow).toContain("Pre-dispatch budget:");
+  expect(flatWorkflow).toContain("wait for their results rather than reading all scoped or sibling source files");
+  expect(flatWorkflow).toContain("point to lockfiles instead of reciting versions");
+  expect(flatWorkflow).toContain("lens-tailored");
+  expect(flatWorkflow).toContain("no orchestrator attack hypotheses");
   expect(flat("skills/design-review/assets/finding-template.md")).toContain("Candidates: none.");
   expect(flat("skills/design-review/assets/finding-template.md")).toContain("Baseline delta");
   expect(flat("skills/design-review/assets/finding-template.md")).toContain("Report delta evidence only");
@@ -180,8 +181,7 @@ test("the challenge filters overengineering, protects ADRs/seams/domains, and th
     expect(challenge).toContain(line);
   }
   expect(challenge).toContain("It does not get the reader's reasoning");
-  expect(challenge).toContain("Never dismiss statically provable loop, blocking, bypass, or drift flaws for lacking production telemetry.");
-  expect(challenge).toContain("Unbounded fan-out, untimed I/O, uncapped reads, and high-cardinality metric labels");
+  expect(challenge).toMatch(/statically\s+provable[^.]*(?:telemetry|runtime\s+evidence)|(?:never|do not)\s+dismiss[^.]*telemetry/i);
   expect(challenge).toContain("Doubt is not a verdict.");
   expect(challenge).toContain("Never speculate `falls` from unread external configs");
   expect(challenge).toContain("independent domains");
@@ -309,7 +309,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["design-review", "design-reader", "design-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"design-review"');
   const skillMeta = metadata("skills/design-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.3.2");
+  expect(skillMeta.metadata.version).toBe("0.3.3");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/design-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);

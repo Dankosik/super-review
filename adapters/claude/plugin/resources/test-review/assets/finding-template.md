@@ -5,13 +5,13 @@ you read. Never present a witness as run. No defects in production code and
 no remarks on test style.
 
 - Question and scope.
-- Read: test files and production files read in full, promise sources used.
-  What in scope you could not read.
-- Mutants considered, and for each one a test catches: where, and which
-  assertion would fail.
+- Coverage: confirm `all N/N scoped test and production files read` (or exact
+  unread/partial paths) and promise sources used.
+- Mutants summary: considered N, killed K, surviving S (omit per-killed-mutant
+  checklists).
 - Promises in scope you did not probe.
 
-With no candidates, say so.
+With no candidates, end with `Candidates: none.` and stop.
 
 ## <number>. <the promised behavior no test pins, in one line>
 

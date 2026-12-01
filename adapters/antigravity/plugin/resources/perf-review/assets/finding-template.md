@@ -1,41 +1,53 @@
 # Results
 
 Compact Markdown. Evidence, not a transcript of reasoning. Quote only code
-you read. No timings you did not measure, no edits, and no remarks on
-readability or bugs.
+you read. Omit cleared-item checklists, unmeasured timings, edits, and remarks
+on readability or bugs.
 
 ## Reader result
 
-- Lens and scope.
-- Read: files and symbols read in full, callers and dependency source
-  consulted, evidence of load used. What in scope you could not read.
+- Lens, language, pinned revision, and scope.
+- Baseline: language/runtime version and key manifest/lockfile anchors stated
+  once for the whole pass.
+- Coverage: confirm `all N/N scoped files read` (or list exact unread/partial
+  paths), plus only non-scoped callers, load evidence, or on-disk dependency or
+  stdlib files that anchored a claim or settled a boundary.
 - Outside the scope: one line for each cost whose cheaper form changes only
-  code the user's narrowing left out, with its location and the work.
+  code the user's narrowing left out, with its location and the work, or `none`.
 
-With no candidates, say so.
+Include trace-complete candidates lacking hotness proof (basis `unconfirmed`
+with a settling question) so the orchestrator can route them to
+`Needs your confirmation`. With no candidates, end with `Candidates: none.` and
+stop (omit any `Checked and cleared` summary).
 
 ### <number>. <the work removed, where, per what unit>
 
 - Location: path, symbol and lines. For a change review, how the change
   introduces or exposes it, or `pre-existing`.
-- Hot path: the entry, the unit and the multiplier, with its basis:
-  `source` (the quoted caller, loop or registration), `document` (quoted
-  with path and lines), `measurement` (the profile or benchmark output the
-  user supplied, the part quoted) or `user` (their words).
+- Hot path: the entry, the unit and the multiplier, with its basis: `source`
+  (quoted caller, loop or registration), `document` (quoted with path and
+  lines), `measurement` (quoted user-supplied profile or benchmark output),
+  `user` (their words), or `unconfirmed` (settling question: user confirmation,
+  load figure, or profile).
 - Cost: `traced` (numbered steps from one unit to the work, each with path,
   lines, quoted code and the work it does; the scale as operations times
   the multiplier; where you looked for something that already avoids the
   work) or `none` with the missing step.
 - Cheaper form: a minimal sketch, and what it keeps: results, order, errors,
-  what has happened on a failure halfway, drop timing, `Send` and `Sync`,
-  public API; and that it builds within the project's `rust-version`,
-  features and targets. Anything it changes, named.
+  halfway-failure state, cleanup/lifecycle and concurrency contracts, public
+  API, and that it builds on the project's declared language, runtime, and
+  dependency baseline (per contract and language context). Name any change.
 - Resource: what is saved, as counts per unit before and after, or, for an
   operation the form makes cheaper, the count with what one operation does
   on each side and the basis for its cost; the largest cost on the same
   path for that resource; and any work that only moved.
 
 ## Challenger result
+
+Keep all five bullets per claim (do not compress into a summary table or single
+paragraph) so every line of attack is auditable. Report delta evidence only:
+cite verified anchors, independent counter-checks, and any breaking line
+without re-narrating confirmed reader steps.
 
 ### <number>. `stands` | `falls` | `tradeoff` | no verdict
 

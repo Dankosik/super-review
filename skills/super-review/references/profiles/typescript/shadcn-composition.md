@@ -43,11 +43,3 @@ form adapter should preserve the existing form library's field/value/ref contrac
 choosing another form library is not API clarification. Source-supported reading
 burden is required, not a hypothetical accessibility defect or a visual redesign.
 Whether `cn` is local or packaged does not by itself justify migration.
-
-Background: [open code and composition](https://ui.shadcn.com/docs),
-[local configuration](https://ui.shadcn.com/docs/components-json),
-[semantic theming](https://ui.shadcn.com/docs/theming),
-[Radix composition](https://www.radix-ui.com/primitives/docs/guides/composition),
-[Base UI composition](https://base-ui.com/react/handbook/composition),
-[React Aria base](https://ui.shadcn.com/docs/changelog/2026-07-react-aria),
-[React Aria contracts](https://react-aria.adobe.com/styling).

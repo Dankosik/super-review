@@ -36,17 +36,17 @@ what is left running. Add up what a caller waits in total.
 - A shorter internal limit cutting work still inside the caller's longer
   one.
 - Backoff that exceeds its cap, never resets after success, or resets on every
-  failure; or a debounce/throttle timer recreated per update instead of kept
-  across updates.
+  failure; or a pacing timer recreated on every event instead of retained across
+  updates.
 - Wall-clock time where elapsed time was meant, or UTC midnight mixed with
   local calendar dates.
 - A timeout reported as plain failure for an operation that is not
   idempotent, and then retried.
 - Local work or scheduled timers that keep running after their caller's
-  deadline, route change, or owner teardown and still publish stale state.
+  deadline or owner teardown and still publish stale state.
 
-For "the caller went away", name the suspension point where the future is
-dropped and what runs afterwards.
+For "the caller went away", name the cancellation or suspension point and what
+runs afterward.
 
 ## Not a bug
 

@@ -25,8 +25,3 @@ Compare logging, reset keys, navigation clearing and special redirect/notFound
 handling before accepting any replacement. A custom recovery contract may warrant
 retention. Keep the built-in boundary around `error.tsx`; do not wrap its export
 again just to use the newer API. Earlier minors must not receive the stable import.
-
-Background: [Suspense](https://react.dev/reference/react/Suspense),
-[Next loading UI](https://nextjs.org/docs/app/api-reference/file-conventions/loading),
-[error handling](https://nextjs.org/docs/app/getting-started/error-handling),
-[catchError](https://nextjs.org/docs/app/api-reference/functions/catchError).

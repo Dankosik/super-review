@@ -18,11 +18,11 @@ ADRs itself.
 Take each claim through all four.
 
 1. **The mechanism flaw does not hold on this codebase and stack.** Re-read
-   source, callers, siblings, manifests, library-selection docs, and runtime/
-   YAML/Dockerfile configs (bounded `ctx`, YAML timeouts, runtime JDKs). Never
-   dismiss statically provable loop, blocking, bypass, or drift flaws for
-   lacking production telemetry. Unbounded fan-out, untimed I/O, uncapped
-   reads, and high-cardinality metric labels need no telemetry when structural.
+   source, callers, siblings, manifests, library-selection docs, and runtime or
+   deployment configs (per the language context). Never dismiss statically
+   provable structural flaws (loop, blocking, bypass, drift, unbounded fan-out,
+   untimed I/O, uncapped reads, or high-cardinality metric labels) for lacking
+   production telemetry.
 2. **Overengineering or Deletion Test failure.** Apply the contract's Deletion
    Test: does the design delete net boilerplate, indirection, or drift (or fix
    a mechanism-shape flaw without ceremony), rather than proposing a trivial

@@ -39,28 +39,21 @@ Without user narrowing, retain the eight-base-lens applicability plan and select
 each contextual aspect whose subject is present. Attach selected profiles to
 their owner's task for that area; they do not replace the base question or
 require separate workers. A selected profile whose owner is a conditional lens,
-such as diagnostics under rationale, selects that owner for the area. Several relevant profiles can share that owner;
-never add unrelated questions to a task. Do not load the whole profile library
-into every specialist.
+such as diagnostics under rationale, selects that owner for the area. Several
+relevant profiles can share that owner; never add unrelated questions to a task
+or load the whole profile library into every specialist.
 
 Honor ordinary-language inclusions and exclusions before automatic selection.
-A lens-only request considers profiles of that lens, not unrelated lenses.
-A profile-only request selects its owner for that narrower question; do not
-claim a full owner-lens review. An explicit exclusion wins over an automatic
-signal. A request to add an aspect does not discard the rest of the plan.
-
-Record each decision with scope and a source anchor: `selected`, `not applicable`
-(structural reason), `not requested` (user scope), or `not checked` (missing
-context/capability or a real budget limit). Group identical reasons compactly.
-Selected work later receives the usual completed/not-applicable/unfinished
-result; selection is not completion. A skipped applicable check or unresolved
-applicability makes affected coverage partial. Record disabled rules separately;
-a profile cannot revive its disabled owner rule or evade an override/conflict.
-Effective policy defines the required guideline scope: disabled rules are policy
-exclusions, not missing execution or a structural absence.
+A lens-only request considers profiles of that lens, not unrelated lenses. A
+profile-only request selects its owner for that narrower question; do not claim
+a full owner-lens review. An explicit exclusion wins over an automatic signal,
+and a request to add an aspect does not discard the rest of the plan. Record
+selection decisions (`selected`, `not applicable`, `not requested`, `not
+checked`) separately from execution coverage under
+[the contract](review-contract.md#coverage) and effective
+[team rules](team-rules.md).
 
 A specialist may return a new signal with its path/symbol and missing question,
 not another lens's verdict. The parent checks scope and the existing plan, then
-adds only an uncovered aspect or a focused continuation. Do not rerun completed
-areas, create recursive discovery waves, or fill a worker/finding quota. Stop
-when the source inventory, applicability decisions, and selected tasks are resolved.
+adds only an uncovered aspect or a focused continuation without rerunning
+completed areas or creating recursive discovery waves.

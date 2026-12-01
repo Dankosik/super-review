@@ -42,7 +42,3 @@ TransactionTemplate/TransactionalOperator scope.
 Show the lifetime/transformation fact that becomes visible and the strongest
 reason to keep the present boundary. If the mechanism cannot be established,
 retain the observation but limit the remedy rather than claiming equivalence.
-
-Background: [bean scopes](https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html),
-[bean lifecycle](https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html),
-[transaction execution models](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Transactional.html).

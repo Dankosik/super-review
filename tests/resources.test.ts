@@ -61,11 +61,13 @@ test("agent-facing instructions contain no em-dashes", () => {
 });
 
 test("Super Review supports follow-up delta review, pre-dispatch loading, and optional polish separation", () => {
-  const workflow = read("skills/super-review/references/workflow.md");
+  const workflow = read("skills/super-review/references/workflow.md").replace(/\s+/g, " ");
   expect(workflow).toContain("before spawning any");
   expect(workflow).toContain("maintenance-impact labels");
-  expect(workflow).toContain("## Follow-up delta review");
-  expect(workflow).toContain("Keep previously rejected or deferred candidates closed");
+  expect(workflow).toContain("scoped-modes.md");
+  const scopedModes = read("skills/super-review/references/scoped-modes.md");
+  expect(scopedModes).toContain("## Follow-up delta review");
+  expect(scopedModes.replace(/\s+/g, " ")).toContain("Keep previously rejected or deferred candidates closed");
   const report = read("skills/super-review/assets/report-template.md");
   expect(report).toContain("### Optional polish");
   expect(report).toContain("non-blocking");

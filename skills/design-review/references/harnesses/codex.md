@@ -23,9 +23,12 @@ than compressing verdicts into prose paragraphs or summary tables. A challenger
 is never the reader whose claims it tests.
 
 Pass `gpt-6.1-terra` with `high` reasoning effort for every child unless the
-user names another model or effort; then pass that for every child. An
-unavailable model or child facility is a gap to report, not a reason to
-substitute silently. The review needs read access only and never edits, builds,
-or runs project code, tests, or linters.
+user names another model or effort; then pass that for every child. When the
+user explicitly asks to run readers or challengers in another installed harness,
+follow [external agents](external.md). An unavailable model or child facility is
+a gap to report, not a reason to substitute silently. The review needs read
+access only and never edits, builds, or runs project code, tests, or linters.
 
-Wait for every result; a missing one is unread coverage.
+Wait for every result; a missing one is unread coverage. A finished child can
+hold its slot until it is closed: close it once you have its full result, never
+a running child to make room.

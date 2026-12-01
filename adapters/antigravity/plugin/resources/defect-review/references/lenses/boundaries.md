@@ -24,7 +24,7 @@ back out, through every default, conversion, clamp and validation. Compare
 what should be accepted with what the code accepts, in both directions.
 
 - A range, relation or required key enforced on one loading path and not
-  another: file, environment, `Default`, serde default, `From`, reload.
+  another: file, environment, type/schema defaults, conversions, or reload.
 - A validation or normalization helper whose body checks fewer invariants than
   downstream callers rely on after calling it.
 - Two defaults for one key, or a missing, invalid, or cleared value silently
@@ -32,19 +32,17 @@ what should be accepted with what the code accepts, in both directions.
   (fail-open).
 - Seconds read as milliseconds, bytes as characters, a duration truncated to
   whole seconds, or a date-only value shifted across time zones.
-- A narrowing cast, saturating arithmetic, unvalidated external/client input,
-  or server-versus-client initial render mismatch where refusal or parity was
-  required.
+- A narrowing cast, saturating arithmetic, unvalidated external input, or
+  cross-boundary representation mismatch where refusal or parity was required.
 - An unknown field or variant accepted where it must be refused, or refused
   where forward compatibility needs it.
 - Written with one encoding, key format or escaping and read with another, or
-  changed on `encode`/`Serialize`/writer without updating `decode`/`Deserialize`/reader.
-- Breaking state in flight across a change (`D -> H`): a persisted row, client
-  storage entry, URL parameter, cached value, queued job, cursor token, or wire
-  message written by `D` that fails or changes meaning when read by `H` (renamed
-  variant/field without alias or migration, optional field made required without
-  default, changed cache-key inputs sharing the old prefix, reordered positional
-  fields).
+  changed on the writer/serializer without updating the reader/deserializer.
+- Breaking state in flight across a change (merge-base `D` to head `H`,
+  `D -> H`): persisted rows, client storage, URL params, cached values, queued
+  jobs, cursors, or wire messages written by `D` that fail or change meaning
+  when read by `H` (renamed fields without alias/migration, optional made
+  required without default, changed cache-key inputs on an old prefix).
 - The body read before its size is compared; the list built before its
   length is checked.
 - A second, unvalidated entry to the same code.

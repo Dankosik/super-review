@@ -76,9 +76,9 @@ parse failures or cache misses returned as `Err`).
 
 Follow callers outward until something sets the frequency. The basis is one of:
 
-- **the source**: a loop, handler registration, per-element iterator, or
-  per-unit trait impl (`Iterator::next`, `Future::poll`, `Stream::poll_next`,
-  `Service::call`, codec `Decoder`/`Encoder`, `Hash`, `Ord`, `Serialize`);
+- **the source**: a loop, handler or middleware registration, per-element
+  iterator or stream callback, RPC/HTTP service call, codec/serializer hook,
+  or key comparator/hasher invoked per item;
 - **a document** in the repository: a stated load/latency target or benchmark;
 - **a measurement or the user's words**: a supplied profile, flamegraph,
   benchmark output, or explicit user statement.
@@ -86,8 +86,8 @@ Follow callers outward until something sets the frequency. The basis is one of:
 For a library, a public function documented, named, or benchmarked for per-item
 use is hot for its callers even without an in-repo loop; a public function
 without such a sign stays unproven until a measurement or the user confirms it. A
-candidate whose trace holds and whose only gap is hotness stays unproven and
-becomes a question to the user.
+candidate whose cost trace and cheaper form hold and whose only gap is hotness
+is emitted with basis `unconfirmed` and becomes a question to the user.
 
 ## Cost trace
 
@@ -117,14 +117,13 @@ order:
 
 Give the smallest change that removes the work, as a sketch, and verify what it
 keeps: results and order, errors and when they surface, halfway-failure state,
-drop/close timing and destructor/cleanup side effects, concurrency and
-`Send`/`Sync` bounds, the public API, and locking/timing observed by other
-callers. Verify the cheaper form's own calls against boundary inputs and
-on-disk standard library or dependency source rather than memory. It must build
-within the `rust-version`, edition, dependencies and enabled
-features in `Cargo.toml` (or the project's Go, TypeScript, or Java language,
-runtime, and dependency baseline) for every shipped target. A form that keeps
-all of that is a **finding**.
+cleanup/drop/close timing and side effects, concurrency and thread-safety
+contracts, the public API, and locking/timing observed by other callers. Verify
+the cheaper form's own calls against boundary inputs and on-disk standard
+library or dependency source rather than memory. It must build within the
+project's declared language, runtime, feature, and dependency baseline (per the
+language context) for every shipped target. A form that keeps all of that is a
+**finding**.
 
 A form that changes something the team must weigh is a **tradeoff**: public
 API, `unsafe`, a new dependency or feature, longer memory retention, bounded

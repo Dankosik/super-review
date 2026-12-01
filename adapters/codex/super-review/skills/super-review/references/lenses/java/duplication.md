@@ -31,9 +31,6 @@ Read it as evidence and anchor the candidate in reviewed source. A default that
 applies only when the external value is absent, such as a local-run fallback, is
 not a second owner of that value.
 
-Name the searched decisions and their keys in the coverage you already report,
-so a clean result shows what was looked for.
-
 A `switch` expression over a sealed type or a required constructor parameter
 connects its copies through a compile error, so such a copy costs an extra edit
 rather than silent divergence; judge it by that cost. A reverse table, such as a
@@ -41,25 +38,11 @@ parser or lookup ending in a `default` branch, is not connected even when its
 forward `switch` is exhaustive; read both directions for a key set the assigned
 code declares or edits.
 
-Treat DTO mapping, construction, and boundary translation in context. Similar
-field assignments between distinct external contracts are not necessarily one
-abstraction. Reflection, Lombok, a mapping library, or a builder earns its place
-by sharing knowledge, which a lower line count alone does not show. Keep an
-established generator/framework convention unless handwritten code shows a
-demonstrated burden. Generated output
-itself remains excluded.
-
-When proposing reuse, name the exact supported helper/API and check whether
-inline rules, constants, conversions or call-site plumbing duplicate an
-operation already owned by the JDK (at the module's release baseline) or a
-declared library, such as re-parsing an already-parsed value, matching raw
-error or SQL codes a library classifies, or hand-building URLs, headers, forms
-or unit math. Delegate the generic mechanism while keeping domain or protocol
-adaptation local; do not add a new library for a trivial formula. Preserve
-accepted inputs, first-exception order, evaluation order, mutability,
-null/absence policy, cancellation/interruption, time precision, and wire or
-stored bytes. Equal constants may represent different units or policies. Extract
-the common knowledge, not accidental syntax; retain duplication when that
-knowledge is independent or when boundary semantics intentionally differ. Show
-what change to the already implemented rule becomes local, without inventing
-future features as a reason to generalize.
+Treat DTO mapping, construction, and boundary translation in context: similar
+field assignments between distinct external contracts are not automatically one
+abstraction, and generated output remains excluded. When handwritten mechanics or
+boundary glue duplicate an existing JDK (within `--release`) or declared-library
+operation, delegate the generic mechanism while keeping domain rules local
+(applying `existing-helpers` for full owner hierarchy and boundary equivalence
+checks). Extract shared knowledge, not accidental syntax, and show what change
+to the implemented rule becomes local.

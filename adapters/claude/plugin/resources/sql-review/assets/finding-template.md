@@ -8,15 +8,16 @@ counts, no database execution, no edits, and no cosmetic SQL style remarks.
 
 - Lens, dialect and pinned version baseline (or `unstated`), migration runner
   tx mode (or `unstated`), and scope.
-- Read: SQL files, ordered migrations and cumulative schema sources, ORM or
-  declarative schemas, callers, and driver source consulted; `EXPLAIN` plans or
-  cardinality docs used. What in scope you could not read.
+- Coverage: confirm `all N/N scoped files read` (or list exact unread/partial
+  paths), plus only non-scoped migrations, schemas, callers, `EXPLAIN` plans, or
+  on-disk driver files that anchored a claim or settled a boundary.
 - Outside the scope: one line for each issue whose safer form changes only code
-  or schema outside the user's narrowed scope, with location and mechanism.
+  or schema outside the user's narrowed scope, with location and mechanism, or
+  `none`.
 
 Include runtime-dependent candidates with their static mechanism and settling
 check so the orchestrator can route them to `needs confirmation`. With no
-candidates, say so.
+candidates, end with `Candidates: none.` and stop (omit cleared-item summaries).
 
 ### <number>. <the failure or risk, where>
 
@@ -38,6 +39,11 @@ candidates, say so.
   boundaries); any tradeoff or safe/tradeoff split.
 
 ## Challenger result
+
+Keep all five bullets per claim (do not compress into a summary table or single
+paragraph) so every line of attack is auditable. Report delta evidence only:
+cite verified anchors, independent counter-checks, and any breaking line
+without re-narrating confirmed reader steps.
 
 ### <number>. `stands` | `falls` | `tradeoff` | `disputed` | no verdict
 

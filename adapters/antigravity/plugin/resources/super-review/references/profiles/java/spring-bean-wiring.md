@@ -49,8 +49,3 @@ when actual callers no longer need to navigate a contract-free forwarding layer.
 Show the construction/configuration knowledge that consumers stop reconstructing.
 Keep a small domain factory, registry or wrapper when it owns a real decision;
 a shorter annotation list is not sufficient benefit.
-
-Background: [externalized configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html),
-[configuration modes](https://docs.spring.io/spring-framework/reference/core/beans/java/basic-concepts.html),
-[auto-configuration conditions](https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html),
-[primary/fallback selection](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-primary.html).

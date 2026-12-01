@@ -20,15 +20,15 @@ them changes between passes.
 - **Invariant parsing or environment reads**: re-reading or re-parsing an
   environment variable, configuration value, URL, date format, header, or
   deploy-static file on every pass.
-- **Loop-invariant or render-invariant work**: repeating lookups, conversions,
+- **Loop-invariant or update-invariant work**: repeating lookups, conversions,
   formatter/schema setup, or `O(N)` passes over unchanged inputs on every
   iteration or unrelated update; eagerly initializing unused modules or static
-  client subtrees on route entry.
-- **Coarse UI fan-out and per-row setup**: driving high-frequency frame values
-  through broad component state, subscribing `N` rows to a whole collection so
-  one edit re-renders all `N`, running synchronous derived effects for an extra
-  render pass, re-rendering finished stream items per chunk, or duplicating
-  observers, closed portals, or invariant setup per row.
+  subtrees on entry.
+- **Coarse sibling fan-out and per-item setup**: driving high-frequency updates
+  through broad shared state or subscribing `N` items to a whole collection so
+  one edit recomputes all `N`, cascading synchronous derived updates into extra
+  passes, reprocessing completed stream prefixes per chunk, or duplicating
+  invariant observers, formatters, or hidden setup per item.
 - **Duplicate work on one path**: validating, hashing, serializing, or fetching
   the same value twice across layers in one unit; probing a map twice for the
   same key (`contains` then `get`/`insert`) when a single non-allocating lookup

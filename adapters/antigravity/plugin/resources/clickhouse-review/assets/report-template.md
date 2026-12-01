@@ -44,11 +44,10 @@ multiple findings touch the same table, MV chain, or `Distributed` wrapper.
 
 ### Schema-evolution fragility
 
-Findings for provable schema-evolution fragility (`SELECT *` on wide MergeTree
-tables or inside views/MVs, columnless `INSERT`, positional `ORDER BY 1`/
-`GROUP BY 1`, unqualified multi-table columns), compactly at the end of
-Findings, one row each: location, quoted line, concrete column-evolution or
-Distributed-wrapper breakage, safer form, and that the challenge stood.
+Findings for provable schema-evolution fragility (per the `queries-distributed`
+lens), compactly at the end of Findings, one row each: location, quoted line,
+concrete column-evolution or `Distributed`-wrapper breakage, safer form, and
+that the challenge stood.
 
 ## Tradeoffs
 

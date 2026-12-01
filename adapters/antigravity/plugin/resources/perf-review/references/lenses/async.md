@@ -23,17 +23,18 @@ their need.
 
 - **Blocking work on an async executor or event loop**: synchronous file,
   network, storage, crypto, compression, large serialization, or data-parallel
-  pool calls running inline on worker or UI threads, or carrier-thread pinning.
+  pool calls running inline on worker or main event-loop threads, or
+  executor-thread pinning.
 - **Sequential independent waits**: awaits that do not depend on each other's
-  results, awaits placed before a branch that ignores them, mount-then-fetch
-  waterfalls, or per-item loops awaiting each remote call before starting the
-  next.
-- **Uncoalesced events, stale work, and recreated timers**: running multiple
-  passes per paint on raw sub-frame input, leaving superseded reads running on
-  rapid input, keeping idle animation/timer loops running when settled or
-  offscreen, recreating timers or stateful futures every turn of a hot `select`
-  loop, or detached spawned tasks (dropped `JoinHandle`) continuing work after
-  their sole consumer times out or cancels.
+  results, awaits placed before a branch that ignores them, chained
+  client/server fetch waterfalls, or per-item loops awaiting each remote call
+  before starting the next.
+- **Uncoalesced events, stale work, and detached tasks**: running multiple
+  passes per output frame on uncoalesced high-frequency events, leaving
+  superseded async reads running on rapid input, keeping idle poll/timer loops
+  active when settled or inactive, recreating timers or stateful futures every
+  loop turn, or detached background tasks continuing work after their sole
+  consumer times out or cancels.
 - **Lock held across an async suspension**: an async lock or permit kept alive
   across a network or disk wait, queueing concurrent callers behind one wait.
 - **Task or offload per tiny item**: spawning a task, goroutine, or blocking
@@ -43,9 +44,9 @@ their need.
 ## Not a finding
 
 - Blocking work that already runs off the executor (blocking pool, dedicated
-  thread, startup before serving, or `block_in_place` on a multi-threaded
-  runtime; never propose `block_in_place` where a `current_thread` runtime can
-  run it). Verify which thread runs it.
+  thread, startup before serving, or a runtime-supported in-place offload on a
+  multi-threaded executor; verify runtime configuration before proposing an
+  offload, per the language context). Verify which thread runs it.
 - A brief synchronous lock with no `.await` inside: switching it to an async
   lock adds overhead.
 - Sequential waits required by data dependency, ordering, transactions,

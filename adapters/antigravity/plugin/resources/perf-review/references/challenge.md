@@ -15,35 +15,24 @@ anyone hopes for. It reads the code and documents itself.
 
 Take each claim through all four.
 
-1. **The path is not hot.** Follow the callers yourself. Measured against
-   the program's unit of work, is the code reached once for many units,
-   behind a cache, or on an error path real input rarely takes? Does the
-   multiplier the claim names reach this code, or does
-   something upstream keep it small: a protocol limit, a configuration
-   bound, a fixed-size type? For a library, "no caller here loops over it"
-   defeats nothing when the interface is for per-item use.
-2. **The work is not done.** Walk the trace yourself from one unit and note
-   what each line does. Is every quoted line there? Do your counts before
-   and after match the claim's? For an operation the form makes cheaper,
-   does the basis for its cost say what the claim says? Check on-disk
-   standard library, runtime, and locked dependency source rather than memory:
-   does the callee or dependency already avoid the work (capacity reserved, a
-   borrow returned, a buffer or cache inside, a reference count where the
-   claim saw a copy)? A claim about what the compiler, the hardware or a
-   database does needs a profile, a benchmark, a query plan or a documented
-   guarantee, from you as from the reader.
-3. **The cheaper form changes behavior.** Run the sketch through the inputs
-   the entry admits: empty, one, duplicates, malformed or uncapped lengths,
-   a failure halfway, a dropped future, a panic while a lock is held. Verify
-   the cheaper form's calls in on-disk standard library or locked dependency
-   source whenever edge-case, framing, or runtime behavior could diverge. Does
-   it keep results, their order, errors and when they surface, what has
-   happened when something fails, drop timing, `Send` and `Sync`, the public
-   API, and what other callers observe of locking and timing? Does an item
-   now wait longer for a batch or a buffer? Does it build within the
-   project's `rust-version`, features and targets? A change the team could
-   accept makes the claim a tradeoff; one callers rely on, or a form that
-   does not build, makes it fall.
+1. **The path is not hot.** Follow callers yourself: is the code proven cold
+   (startup, behind a cache, rare error) or upstream-bounded (protocol limit,
+   config cap, fixed size)? Separate proven-cold or bounded paths from merely
+   unconfirmed hotness (state which applies: the orchestrator routes unconfirmed
+   hotness to confirmation, not `rejected`). For a library, "no caller here
+   loops over it" defeats nothing on a per-item interface.
+2. **The work is not done.** Walk the trace from one unit: verify every quoted
+   line, counts before and after, and any per-operation cost basis. Check
+   on-disk standard library, runtime, and locked dependency source rather than
+   memory for work already avoided (reserved capacity, borrows, caches,
+   ref-counts). Compiler, hardware, or planner claims need a profile, benchmark,
+   query plan, or documented guarantee from you as from the reader.
+3. **The cheaper form changes behavior.** Walk boundary inputs (empty, one,
+   duplicates, malformed/uncapped lengths, halfway failure, cancellation/drop)
+   and verify calls in on-disk standard library or locked dependency source.
+   Check all contract and language-context behavior, concurrency, lifecycle, and
+   declared language/runtime/dependency baseline rules: a weighable cost makes
+   it `tradeoff`; broken relied-on behavior or build failure makes it `falls`.
 4. **A larger cost swallows the saving (Amdahl).** Find the largest cost on
    the same path for the same resource. Does it bound the resource whatever
    the saving does, so no caller or operator sees a change? A network wait
@@ -56,7 +45,7 @@ Take each claim through all four.
 | Verdict | Means | Requires |
 | --- | --- | --- |
 | `stands` | Nothing on the four lines defeats the claim. | What you checked on each line, including your own walk of the trace. |
-| `falls` | The claim is wrong: the path is not hot, the work is not done, the cheaper form breaks what callers rely on, or the saving is swallowed. | The counter-evidence, quoted with its location. |
+| `falls` | The path is proven cold/bounded, hotness is unconfirmed, the work is not done, the cheaper form breaks relied-on behavior or build baseline, or the saving is swallowed. | Quoted counter-evidence with location; explicitly state whether hotness is proven cold/bounded or merely unconfirmed. |
 | `tradeoff` | The saving is real and the cheaper form changes something the team must weigh. | What changes, quoted, and who would notice it. |
 
 Doubt is not a verdict. If you could not read a source you needed, say which

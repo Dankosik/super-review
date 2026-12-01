@@ -6,8 +6,8 @@ Every agent in this review works under these rules.
 
 Review SQL schemas, migrations, queries, transactions, indexes, and database
 boundaries in the selected target (PR, local changes, or whole project) for
-**PostgreSQL**, **MySQL** (InnoDB primary baseline; verify MariaDB divergences
-against repo version and docs), and **SQLite**. Read whatever is needed to
+**PostgreSQL**, **MySQL** (including MariaDB, per the MySQL dialect context),
+and **SQLite**. Read whatever is needed to
 understand them: ordered migration histories, cumulative schema snapshots,
 declarative and ORM schemas, migration runner configs, embedded SQL and DB
 call sites in Go, TypeScript, Rust, and Java, configs, lockfiles, driver source
@@ -151,13 +151,11 @@ transactional mode, and driver baseline. Verify boundary inputs (`NULL`, empty
 sets, duplicates, collations, concurrent writes, rollback/retry paths,
 rolling-deploy `D -> H` peers).
 
-Before proposing DDL that requires non-transactional execution (`CONCURRENTLY`)
-or separate transactions (`NOT VALID` followed by `VALIDATE`), check the
-project's migration runner transactional mode and opt-out syntax in repo configs
-or existing migrations; outside a transaction block, use session-scoped
-`SET lock_timeout` paired with `RESET lock_timeout` instead of `SET LOCAL
-lock_timeout`. Route to `needs confirmation` when runner tx mode is unstated in
-scope and determines whether the sketch executes safely.
+Before proposing DDL that requires non-transactional execution, separate
+transactions, or session-scoped lock settings (per the active dialect context),
+check the project's migration runner transactional mode and opt-out syntax in
+repo configs or existing migrations. Route to `needs confirmation` when runner
+tx mode is unstated in scope and determines whether the sketch executes safely.
 
 - **Finding**: valid on the pinned dialect, version, and runner mode; keeps
   query results, `NULL`/collation semantics, error contracts, transaction

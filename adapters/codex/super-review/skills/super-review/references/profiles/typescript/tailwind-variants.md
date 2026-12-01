@@ -24,9 +24,3 @@ distinct roles (brand, chart, one-off arbitrary values, runtime CSS variables),
 or the project uses Tailwind v3 configuration rather than v4 `@theme`. Preserve
 variant order, dark/responsive/container/state selectors, `group`/`peer` scope,
 specificity, consumer `className` override precedence, and focus/motion styles.
-
-Background: [utility composition](https://tailwindcss.com/docs/styling-with-utility-classes),
-[theme variables](https://tailwindcss.com/docs/theme),
-[source detection](https://tailwindcss.com/docs/detecting-classes-in-source-files),
-[custom styles](https://tailwindcss.com/docs/adding-custom-styles),
-[v3/v4 differences](https://tailwindcss.com/docs/upgrade-guide).

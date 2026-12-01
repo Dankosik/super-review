@@ -3,7 +3,7 @@ name: clickhouse-review
 description: "Explicit ClickHouse Review of MergeTree schemas, parts, mutations, materialized views, projections, columnar and Distributed queries, cluster DDL, and client ingestion in PRs or local source by reading, or help using that review."
 disable-model-invocation: true
 metadata:
-  version: "0.2.1"
+  version: "0.3.0"
 ---
 
 # ClickHouse Review
@@ -20,29 +20,18 @@ version and deployment baseline, states its basis and concrete impact, gives a
 minimal safer form valid for that baseline, and survives an independent
 challenge.
 
-Supported deployments: Self-managed ClickHouse (OSS/Altinity with ClickHouse
-Keeper or ZooKeeper, v24-25+) and ClickHouse Cloud (`SharedMergeTree` and
-`Shared` database). Supported sources: standalone `.sql` files (DDL,
-migrations, views, materialized views, projections, named queries, backfills),
-ClickHouse server and cluster configs (`config.xml`, `users.xml`,
-`remote_servers.xml`, Helm/Kubernetes operator CRDs, Terraform), and embedded
-ClickHouse SQL or client ingestion/query code in Go, TypeScript, Rust, Java,
-and Python. Non-ClickHouse databases (PostgreSQL, MySQL, SQLite, SQL Server,
-Oracle, BigQuery, Snowflake, DuckDB, and NoSQL stores) are excluded and listed,
-never reviewed by analogy.
+Supported deployments: Self-managed ClickHouse (OSS/Altinity on ClickHouse
+Keeper or ZooKeeper) and ClickHouse Cloud (`SharedMergeTree` and `Shared`
+database) across `.sql` DDL/queries, server/cluster configs, and Go,
+TypeScript, Rust, Java, or Python callers; non-ClickHouse databases are
+excluded and listed, never reviewed by analogy. Scope, exclusions, and in-scope
+ClickHouse security boundaries are defined in
+[the contract](references/contract.md).
 
-Cosmetic SQL formatting, broad security or compliance audits, general
-host-language readability, non-ClickHouse logic bugs, and test quality are out
-of scope. Concrete source-provable ClickHouse boundary failures whose harm is
-security stay in scope: broken query parameterization (SQL injection),
-unallowlisted dynamic identifiers, and unbounded destructive `DELETE`,
-`ALTER TABLE ... DELETE`, or `DROP`/`TRUNCATE` statements.
-
-The review reads. It never connects to a ClickHouse cluster, runs ClickHouse
-CLIs, executes HTTP queries, applies migrations, builds or runs project code,
-edits files, or posts comments. User-supplied or committed `EXPLAIN indexes = 1`,
-`EXPLAIN PLAN`, `system.parts`, `system.query_log`, `system.mutations`, and
-`SHOW CREATE TABLE` outputs are evidence.
+The review reads only: never connect to ClickHouse, run ClickHouse CLIs, send
+HTTP queries, apply migrations, build or run project code, or edit files.
+User-supplied or committed `EXPLAIN` plans, `system.*` snapshots, and
+`SHOW CREATE TABLE` dumps are evidence.
 
 ## Run
 

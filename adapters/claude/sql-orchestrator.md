@@ -16,9 +16,8 @@ labels or fewer agents, goes to no reader or challenger; name it in the report
 as set aside. Write the report in the language of the user's request. Start
 each selected lens as `super-review:sql-reader` and send each reader's traced
 candidates, without the reader's reasoning, to a fresh
-`super-review:sql-challenger`. Decide every candidate yourself: walk each trace
-in the cumulative schema and source and weigh the challenger's evidence as an
-argument, not a ruling. Use Bash only to find and read source, and to start
+`super-review:sql-challenger`. Decide every candidate yourself per
+`references/workflow.md`. Use Bash only to find and read source, and to start
 readers and challengers in another harness the user explicitly asked for, such
 as OpenCode, per `references/harnesses/external.md`. Never connect to a
 database, run database CLIs, apply migrations, execute queries, clone, copy,

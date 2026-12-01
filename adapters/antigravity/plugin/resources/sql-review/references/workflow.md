@@ -1,7 +1,11 @@
 # Workflow
 
 For the orchestrator. Readers and challengers work from
-[the contract](contract.md).
+[the contract](contract.md). Take from the user request only target, mode,
+file/lens narrowing, explicit harness/model overrides, and factual user-supplied
+`EXPLAIN` plans, schema dumps, or cardinality docs; set aside any
+caller-supplied suspected issues, severity, or verdict hints and note them in
+the report.
 
 ## 1. Pin source, baseline, and cumulative schema
 
@@ -72,14 +76,17 @@ Readers overlap on purpose; you merge their outputs.
 ## 3. Run fresh readers
 
 Start each reader in a fresh context with no conversation history and no peer
-results. Supply: target and pinned revision, assigned lens or pair, exact
-files, ordered migration manifest and per-table file chains (including renames
-and post-snapshot delta migrations), plus the `D..H` diff with removed lines
-inline, cumulative schema snapshot, baseline config (including migration runner
-tx mode), and needed driver excerpts when readers lack Git or shell access,
-pinned dialect/version baseline, located `EXPLAIN`/cardinality docs, and paths
-to [the contract](contract.md), its assigned lens(es), the matching dialect
-context ([PostgreSQL](dialects/postgresql.md), [MySQL](dialects/mysql.md), or
+results. Keep each brief to the task delta, pointers, and a binary `Done when`
+without restating role guardrails, contract rules, tool names, or output schema
+already owned by custom roles and skill files. Supply: target and pinned
+revision, assigned lens or pair, exact files, ordered migration manifest and
+per-table file chains (including renames and post-snapshot delta migrations),
+plus the `D..H` diff with removed lines inline, cumulative schema snapshot,
+baseline config (including migration runner tx mode), and needed driver excerpts
+when readers lack Git or shell access, pinned dialect/version baseline, located
+`EXPLAIN`/cardinality docs, and paths to [the contract](contract.md), its
+assigned lens(es), the matching dialect context
+([PostgreSQL](dialects/postgresql.md), [MySQL](dialects/mysql.md), or
 [SQLite](dialects/sqlite.md)), and
 [the result format](../assets/finding-template.md). Never supply suspected
 issues, prior findings, decisions to respect, or severity.
@@ -89,9 +96,11 @@ honoring explicit user model/effort overrides through native configuration.
 After launching readers, wait for their results rather than pre-reading all
 scoped SQL or application files into orchestrator context; read specific files
 and lines on demand during Steps 4 and 5 to verify cross-seam compatibility and
-every trace. If a reader leaves files in its scope unread, dispatch one fresh
-retry for that lens with only the unread files; anything still unread goes in
-the report.
+every trace. If an idle reader leaves 1 to 2 scoped files unread or omits a
+required quote or field on the same pass, send one targeted follow-up to that
+reader for the delta where the harness supports follow-up messaging; otherwise
+(or for crashed agents or broader gaps) dispatch one fresh retry for that lens
+with only the unread files. Anything still unread goes in the report.
 
 ## 4. Merge and challenge
 
@@ -104,12 +113,19 @@ across service/repository layers. Add any traced candidate you find to the
 matching lens's challenge.
 
 Send every traced or quoted candidate to a fresh challenger (one per reader
-task; a merged candidate goes to one challenger). Give it the same materials,
-lens included, plus [the challenge](challenge.md), and for each candidate only
-location, dialect baseline, mechanism, basis, impact, and safer form. Strip the
-reader's reasoning, notes, and confidence. Never ask a challenger to finish an
-incomplete trace: complete a missing step from source yourself first, or mark
-the candidate unproven.
+task; a merged candidate goes to one challenger). Give it explicit paths to
+[the contract](contract.md), [the challenge](challenge.md), its assigned
+lens(es), the matching dialect context, [the result format](../assets/finding-template.md),
+pinned source, cumulative schema/migration paths, and configs, shared dialect
+baseline once, and for each candidate only location, dialect baseline delta,
+mechanism, basis, impact, and safer form, plus a binary `Done when`. Strip the
+reader's reasoning, notes, and confidence, and add no orchestrator attack
+hypotheses, file checklists, or suspected counter-arguments so the challenger
+chooses its own verification paths across all four lines. Never ask a challenger
+to finish an incomplete trace: complete a missing step from source yourself
+first, or mark the candidate unproven. If an idle challenger omits one of the
+five required bullets or a deciding anchor, send one neutral format-repair
+follow-up without steering the verdict.
 
 ## 5. Decide
 
@@ -124,21 +140,16 @@ evidence.
   rewriting the claim.
 - **Check dialect validity, runner mode, and safe-part splitting.** Verify the
   safer form is a minimal working sketch on the pinned dialect, version, and
-  migration runner tx mode (`CONCURRENTLY` outside a tx with `SET`/`RESET
-  lock_timeout`, separate-tx `NOT VALID` + `VALIDATE`), and walk `NULL`, empty,
-  duplicate, rollback, and `D -> H` cases. When full removal is a `tradeoff`,
-  split any behavior-keeping safe part into its own `finding` beside it.
+  migration runner transactional mode (per the active dialect context), and walk
+  `NULL`, empty, duplicate, rollback, and `D -> H` cases. When full removal is a
+  `tradeoff`, split any behavior-keeping safe part into its own `finding` beside
+  it.
 - **Check findings on the same table, migration, or query together.** Preserve
   uniqueness invariants (never widen `UNIQUE (a, b)` into `UNIQUE (a, b, c)` for
-  lookups or sorts): let `UNIQUE (a, b)` cover prefix lookups, use `INCLUDE`
-  where supported for projection-only index-only scans, absorb strictly covered
-  non-unique indexes, or keep distinct predicates separate with an explicit
-  write-amplification `tradeoff`.
-- **Emit one coherent DDL sequence.** Apply safe-DDL rules (`lock_timeout`,
-  non-transactional `CONCURRENTLY` + `USING INDEX` where supported, separate-tx
-  `NOT VALID` + `VALIDATE`, runner tx mode) to every proposed schema or index
-  DDL on the same table, and combine compatible changes into one ordered
-  migration sequence.
+  lookups or sorts), weigh index write amplification across overlapping indexes,
+  and combine compatible schema or index changes on the same table into one
+  coherent ordered DDL sequence obeying the active dialect's safe-DDL and runner
+  transactional rules.
 - **Weigh the challenge as an argument, not a ruling.** Verify counter-evidence
   on `falls`. When `falls` rests only on unconfirmed server version, runner tx
   mode, live-traffic status, scale, cardinality, or missing `EXPLAIN` while the
@@ -172,14 +183,13 @@ Finish deciding, ranking, and checking siblings before drafting the report.
 
 ## 6. Check siblings and report
 
-Search the repository for siblings of each surviving finding (same unsafe DDL
-lock, missing `WHERE`, `NOT IN` nullable subquery, non-sargable filter,
-unparameterized interpolation, or N+1 loop elsewhere). Give in-scope siblings
-to one fresh reader with that finding's lens, the finding as pattern, and those
-files (the sole task that receives a known finding); each sibling still needs
-its own trace, challenge, and decision (`pre-existing` if outside the change).
-A sibling in code the user's narrowing left out gets no reader or challenge:
-list it in one line with location and repeated finding.
+Search the repository for siblings sharing each surviving finding's root-cause
+pattern. Give in-scope siblings to one fresh reader with that finding's lens,
+the finding as pattern, and those files (the sole task that receives a known
+finding); each sibling still needs its own trace, challenge, and decision
+(`pre-existing` if outside the change). A sibling in code the user's narrowing
+left out gets no reader or challenge: list it in one line with location and
+repeated finding.
 
 Deliver [the report template](../assets/report-template.md) with every
 surviving finding, tradeoff, disputed item, and confirmation question (never

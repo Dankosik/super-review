@@ -3,7 +3,7 @@ name: sql-review
 description: "Explicit SQL Review of PostgreSQL, MySQL, or SQLite schemas, migrations, queries, transactions, indexes, and database boundaries in PRs or local source by reading, or help using that review."
 disable-model-invocation: true
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # SQL Review
@@ -17,25 +17,15 @@ A finding traces or quotes the mechanism under the project's pinned dialect and
 version baseline, states its basis and concrete impact, gives a minimal safer
 form valid for that baseline, and survives an independent challenge.
 
-Supported dialects: PostgreSQL, MySQL (InnoDB primary baseline), and SQLite.
-Supported sources: standalone `.sql` files (migrations, views, routines,
-triggers, named queries, backfills), declarative and ORM schemas, and embedded
-SQL or database call sites in Go, TypeScript, Rust, and Java. Unsupported
-dialects (SQL Server/T-SQL, Oracle, ClickHouse, BigQuery, Snowflake, DuckDB,
-and NoSQL stores) are excluded and listed, never reviewed by analogy.
+Supported dialects: PostgreSQL, MySQL, and SQLite across `.sql` files,
+declarative/ORM schemas, and Go, TypeScript, Rust, or Java database callers;
+other dialects are excluded and listed, never reviewed by analogy. Scope,
+exclusions, and in-scope SQL security boundaries are defined in
+[the contract](references/contract.md).
 
-Cosmetic SQL style and formatting, broad security or compliance audits, general
-code readability, non-database logic bugs, and test quality are out of scope.
-Concrete source-provable SQL contract failures whose harm is security stay in
-scope: broken parameterization (SQL injection), unallowlisted dynamic SQL
-identifiers, broken declared row-level security or tenant isolation,
-`SECURITY DEFINER` routines without a pinned `search_path`, and unbounded
-`UPDATE` or `DELETE` statements missing a `WHERE` clause.
-
-The review reads. It never connects to a database, runs database CLIs, applies
-migrations, executes queries, builds or runs project code, edits files, or
-posts comments. User-supplied or committed `EXPLAIN` plans and schema dumps are
-evidence.
+The review reads only: never connect to a database, run database CLIs, apply
+migrations, execute queries, build or run project code, or edit files.
+User-supplied or committed `EXPLAIN` plans and schema dumps are evidence.
 
 ## Run
 

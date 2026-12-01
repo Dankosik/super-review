@@ -29,9 +29,9 @@ deciding config to `needs confirmation` or mark absent source `unproven`.
 - **Foreign keys and concurrent indexes**: Does `ADD FOREIGN KEY ... NOT VALID`
   take `SHARE ROW EXCLUSIVE` on both child and parent tables without a
   `lock_timeout`? Check runner non-transactional opt-out before `CREATE INDEX
-  CONCURRENTLY` (use `SET`/`RESET lock_timeout`, not `SET LOCAL`); partitioned
-  parents need `ON ONLY` plus per-leaf `CONCURRENTLY` and attach; failed builds
-  leave `INVALID` indexes that `IF NOT EXISTS` skips.
+  CONCURRENTLY` (`SET lock_timeout` + `RESET lock_timeout`, not `SET LOCAL`);
+  partitioned parents need `ON ONLY` + per-leaf `CONCURRENTLY` and attach;
+  failed builds leave `INVALID` indexes that `IF NOT EXISTS` skips.
 - **Session state, poolers, and MVCC**: Is `SET LOCAL` run outside an explicit
   `BEGIN...COMMIT` (warning/no-op)? Does code use explicit SQL `PREPARE`,
   session `SET`, `LISTEN`, or temp tables under transaction-mode pooling? Check

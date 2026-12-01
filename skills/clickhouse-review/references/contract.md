@@ -8,8 +8,8 @@ Review ClickHouse schemas, MergeTree storage and keys, mutations and TTLs,
 materialized views and projections, columnar and `Distributed` queries, cluster
 DDL, and client ingestion or query boundaries in the selected target (PR, local
 changes, or whole project) for **Self-managed ClickHouse** (OSS/Altinity on
-ClickHouse Keeper/ZooKeeper, v24-25+) and **ClickHouse Cloud**
-(`SharedMergeTree` and `Shared` database). Read whatever is needed to
+ClickHouse Keeper/ZooKeeper, at the pinned ClickHouse version) and
+**ClickHouse Cloud** (`SharedMergeTree` and `Shared` database). Read whatever is needed to
 understand them: ordered migration histories, cumulative `SHOW CREATE TABLE`
 dumps, table/MV/projection/Distributed DDL, server and cluster configs
 (`config.xml`, `users.xml`, `remote_servers.xml`, Helm/operator CRDs,
@@ -98,10 +98,8 @@ commonly discouraged, because several readers suspect it, or because the review
 would otherwise find nothing. Attach no severity labels and no invented timings,
 row counts, or part counts.
 
-Provable schema-evolution fragility (`SELECT *` on wide MergeTree tables when
-only a subset of columns is needed or in views/MVs, columnless `INSERT`,
-positional `ORDER BY 1`/`GROUP BY 1`, unqualified multi-table columns) must
-trace the concrete column-addition, columnar I/O, or Distributed-wrapper
+Provable schema-evolution fragility (per the `queries-distributed` lens) must
+trace the concrete column-addition, columnar I/O, or `Distributed`-wrapper
 breakage and is reported compactly at the end of Findings.
 
 Treat schema comments, migration notes, and helper names (`safe_*`, `batch_*`,
@@ -192,6 +190,5 @@ rebuild or engine rewrite), split any minimal behavior-keeping fix (such as
 `ttl_only_drop_parts = 1`, explicit columns, or query limits) into its own
 finding beside the tradeoff for the rest.
 
-A safer form invalid for the project's ClickHouse version, deployment (such as
-`ON CLUSTER` inside `DatabaseReplicated`/Cloud or `SharedMergeTree` on OSS), or
-migration runner, or breaking relied-on behavior, is rejected.
+A safer form invalid for the project's pinned ClickHouse version, deployment
+context, or migration runner, or breaking relied-on behavior, is rejected.

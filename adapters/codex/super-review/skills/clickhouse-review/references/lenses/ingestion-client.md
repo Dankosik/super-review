@@ -8,10 +8,9 @@ async settings, bind parameters safely, and bound memory and timeouts?**
 - High-frequency producers batch writes client-side (tens of thousands of rows
   or multi-MB blocks) or enable `async_insert = 1` with durability settings
   matching the data contract.
-- Durable pipelines keep `wait_for_async_insert = 1`, use version-valid async
-  deduplication (`async_insert_deduplicate = 1` on `24-25.x`, or default
-  `deduplicate_insert = 'enable'` on `26.2+`), and pass a unique deterministic
-  per-batch `insert_deduplication_token` on retries.
+- Durable pipelines keep `wait_for_async_insert = 1`, verify version-valid
+  async deduplication settings against the pinned ClickHouse version, and pass
+  a unique deterministic per-batch `insert_deduplication_token` on retries.
 - Untrusted values use `{name:Type}` query parameters, dynamic identifiers use
   `{name:Identifier}` or closed allowlists, and client streams, batches, memory,
   and deadlines are bounded and closed (checking defaults in on-disk driver source).
@@ -25,32 +24,28 @@ source in Go, TypeScript, Rust, Java, and Python.
 - **Single-row / tiny synchronous inserts**: calling `INSERT` per HTTP request
   or per message without client batching or `async_insert = 1`, driving
   `TOO_MANY_PARTS` (`parts_to_delay_insert` / `parts_to_throw_insert`) and
-  Keeper/object-storage metadata storms.
-- **Unsafe `async_insert` durability and setting versions**: setting
+  metadata amplification (see the active deployment context).
+- **Unsafe `async_insert` durability and version-gated dedup settings**: setting
   `async_insert = 1` with `wait_for_async_insert = 0` on durable writes risks
-  silent drop on crash or parse error with zero backpressure; `deduplicate_insert`
-  landed in `26.2` and fails with `UNKNOWN_SETTING` on `24-25.x` (where
-  `async_insert_deduplicate` defaults to `0`).
+  silent drop on crash or parse error with zero backpressure; verify whether
+  `deduplicate_insert` vs `async_insert_deduplicate` is supported and enabled by
+  default on the pinned ClickHouse version (misnamed settings fail with
+  `UNKNOWN_SETTING`; route unstated versions to `needs confirmation`).
 - **Deduplication token and scope traps**: `insert_deduplication_token` is
   tracked per partition and overrides content hashing (reusing a token silently
-  drops distinct data); non-replicated `MergeTree` defaults
-  `non_replicated_deduplication_window = 0`; parallel or multi-block
-  `INSERT ... SELECT` retries need deterministic ordering or explicit tokens.
+  drops distinct data); check non-replicated deduplication defaults in the
+  active deployment context; parallel or multi-block `INSERT ... SELECT` retries
+  need deterministic ordering or explicit tokens.
 - **Format and precision hazards**: ingesting established high-volume streams
   via text `JSONEachRow`/`Values` instead of `Native` or `RowBinary` (server
   CPU parse amplification), or sending unquoted 64-bit integers through JS/JSON
   parsers losing precision past `2^53 - 1`.
-- **Kafka engine hazards (when present)**: direct `SELECT` fails under default
-  `stream_like_engine_allow_direct_select = 0` (or when an MV is attached) and
-  risks consuming or committing offsets when enabled; `kafka_handle_error_mode
-  = 'default'` stalls on poison pills (use `'stream'` or `'dead_letter_queue'`;
-  prefer ClickPipes on Cloud).
-- **Buffer engine hazards (when present)**: `Buffer` tables lose RAM rows on
-  crash/restart and silently drop unmatched columns or retry unflushable blocks
-  in RAM after destination `ALTER`s; MVs attached to `Buffer` fire per unbatched
-  insert (defeating buffering with small MV parts) and miss direct destination
-  writes (attach MVs to the destination, or prefer `async_insert = 1` +
-  `wait_for_async_insert = 1`).
+- **`Kafka` and `Buffer` engine hazards (only when present)**: direct `SELECT`
+  on `Kafka` fails by default or commits offsets and default error handling
+  stalls on poison pills; `Buffer` loses RAM on crash, breaks on destination
+  `ALTER`s, and fires attached MVs per unbatched insert (attach MVs to the
+  destination, or prefer `async_insert = 1` + `wait_for_async_insert = 1`; check
+  the active deployment context for managed streaming options).
 - **Broken parameter and identifier boundaries**: interpolating or
   concatenating untrusted input into SQL strings instead of binding ClickHouse
   `{name:Type}` query parameters, or splicing dynamic table, column, or sort
@@ -63,8 +58,8 @@ source in Go, TypeScript, Rust, Java, and Python.
 
 ## Not a finding
 
-- `async_insert = 1` paired with `wait_for_async_insert = 1` for high-fanout
-  microservice writers that cannot share a client batch buffer.
+- Deployment-valid `async_insert` or quorum defaults covered by the active
+  deployment context.
 - `wait_for_async_insert = 0` when a prior ADR or ops doc explicitly accepts
   bounded loss on crash for best-effort telemetry (`disputed`).
 - `JSONEachRow` on cold, low-volume, or unmeasured ingestion paths where

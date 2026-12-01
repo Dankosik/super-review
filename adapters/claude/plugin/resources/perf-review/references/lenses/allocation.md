@@ -46,10 +46,10 @@ was not needed.
 
 ## Not a finding
 
-- A `clone` of a shared handle (`Arc`, `Rc`, `Bytes`): it shares backing data
+- Cloning a shared reference-counted or sliced handle: it shares backing data
   instead of copying it, unless keeping the extra strong reference alive forces
-  a copy-on-write clone (`Arc::make_mut`, `Rc::make_mut`, `unwrap_or_clone`).
-  Many threads cloning one `Arc` belong to [contention](contention.md).
+  a copy-on-write deep copy on mutation. Contended shared ref-count updates
+  across threads belong to [contention](contention.md).
 - An owned value the receiver keeps: moved into a map, a channel, a struct or a
   spawned task.
 - Collecting from an iterator whose exact length is known (or in-place owned

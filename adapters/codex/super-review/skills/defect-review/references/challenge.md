@@ -32,14 +32,12 @@ Take each claim through all four.
    make the expected behavior impossible or harmful? Check such a claim
    against the source: "the connection cannot be trusted after an error" is
    a fact about a protocol and a driver, not a slogan.
-4. **The behavior is a deliberate, reasoned choice.** Look for the decision:
-   a decision record, a guide passage, a comment at the code, a test that
-   pins the behavior. A self-ratifying comment or test added in the same change
-   shows only that the author wrote both, not that callers or operators
-   accepted the cost. Is a reason given? Is it true of this code today? Does
-   it accept the cost that was shown, where the affected party would read
-   it, without breaking what existing callers or higher-authority documents
-   still rely on?
+4. **The behavior is a deliberate, reasoned choice.** Check decision records,
+   docs, comments, and pinning tests under [the contract](contract.md#documented-behavior):
+   a self-ratifying note or test added in the same change is not a prior
+   contract. Verify that a reason is stated, still true of this code, and
+   accepts the shown cost where affected parties read it without breaking
+   existing callers or higher-authority docs.
 
 Also ask whether anyone is harmed: who observes the effect, and what do they
 do differently because of it?

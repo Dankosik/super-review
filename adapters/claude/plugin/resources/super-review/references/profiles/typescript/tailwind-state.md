@@ -27,6 +27,3 @@ owning Tailwind version and configuration. No accessibility or visual audit.
 
 The duplication owner handles shared design decisions; this task handles redundant
 state ownership. Keep those questions separate even when they touch the same JSX.
-
-Background: [state variants](https://tailwindcss.com/docs/hover-focus-and-other-states)
-and [React Aria styling](https://react-aria.adobe.com/styling).

@@ -1,8 +1,5 @@
 # Java context
 
-Go, TypeScript, Rust and Java have language contexts in this review. Source in
-another language is listed as excluded, not reviewed by analogy.
-
 ## Where Java code states its cost
 
 Javadoc complexity or allocation notes, JMH benchmarks (`@Benchmark`), committed

@@ -1,40 +1,32 @@
 # thiserror and anyhow inside existing Rust questions
 
-Use only for an implicated error type, conversion, or context chain under
-[Rust context](../languages/rust.md), verifying declared crate versions and
-features without prescribing a new dependency or crate migration.
+Use only for an implicated `thiserror` or `anyhow` boundary under
+[Rust context](../languages/rust.md). Verify declared versions and features in
+`Cargo.toml`, `Cargo.lock`, and `~/.cargo/registry/src` (or `vendor/`) without
+prescribing a dependency or crate migration.
 
 ## control-flow with error-expression
 
-- **`thiserror` derives vs manual impls**: when `thiserror` is declared, replace
-  boilerplate `Display`/`Error`/`From` triples with variant attributes, keeping
-  manual impls that redact, localize, or compute messages. Avoid `#[from]` on
-  broad shared types such as `io::Error` where `?` erases which file or request
-  failed (carry operation context in fields or `map_err` instead), and use
-  `#[error(transparent)]` for pure pass-through wrappers.
-- **`anyhow` context preservation**: attach operation context via `.context` or
-  lazy `.with_context` rather than `map_err(|e| anyhow!("...: {e}"))`, which
-  flattens the cause into text and destroys `source()`/`downcast_ref` chains.
+- **`thiserror` attributes:** replace boilerplate `Display`/`Error`/`From`
+  triples with `thiserror` derives (keeping manual impls that redact, localize,
+  or compute messages); use `#[error(transparent)]` for pass-through wrappers,
+  and avoid `#[from]` on broad shared errors (`io::Error`) where `?` drops
+  per-site operation context.
+- **`anyhow` context chains:** attach context via `.context`/`.with_context`
+  rather than `map_err(|e| anyhow!("...: {e}"))`, which flattens the cause and
+  breaks `source()`/`downcast_ref` chains.
 
 ## api-clarity
 
-- **Typed vs opaque boundaries**: expose typed errors on library APIs and
-  internal boundaries where callers branch on failure modes; reserve
-  `anyhow::Error` for reporting boundaries where no caller matches variants, and
-  convert once at the boundary rather than mixing both along one call chain.
-  Preserve existing public error types, `source()` chains, and downcasting
-  contracts.
+- **Typed vs opaque boundaries:** expose typed errors on libraries and internal
+  boundaries where callers branch on failure modes; reserve `anyhow::Error` for
+  reporting boundaries and convert once rather than mixing both along one chain.
+  Preserve public error types, `source()` chains, and downcasting contracts.
 
 ## rationale with diagnostics
 
-- **Cause-preserving error output**: avoid interpolating a `#[source]`/`#[from]`
-  field inside `#[error("...")]`, because chained error reporters then render the
-  cause twice. Format `anyhow::Error` with `{:#}` or `{:?}` where diagnostics
-  need the full cause chain rather than `{}` (which prints only the outermost
-  context). Preserve `Display` text when inspected callers or log queries depend
-  on exact wording.
-
-Sources: [thiserror](https://docs.rs/thiserror/latest/thiserror/),
-[anyhow](https://docs.rs/anyhow/latest/anyhow/),
-[Context](https://docs.rs/anyhow/latest/anyhow/trait.Context.html),
-and [Error](https://doc.rust-lang.org/std/error/trait.Error.html).
+- **Cause-preserving formatting:** avoid interpolating a `#[source]`/`#[from]`
+  field inside `#[error("...")]` (chained reporters duplicate the cause), and
+  use `{:#}`/`{:?}` on `anyhow::Error` where diagnostics need the full cause
+  chain (`{}` prints only the outer context). Preserve exact `Display` text when
+  callers or log queries depend on it.

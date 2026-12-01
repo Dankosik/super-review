@@ -40,20 +40,12 @@ case-sensitive; a prefix includes descendants. Wildcards and implicit nested
 inheritance are not supported in v1. Use explicit links and paths in monorepos.
 
 Each rule needs a unique ID, language, paths, lens, action, statement, and reason.
-The stable default rule IDs are headings in the lens resources. The conditional
-lenses use `Lens: representation` / `go.representation.express-concepts`,
-`Lens: rationale` / `go.rationale.explain-constraints`, `Lens: conventions` /
-`go.conventions.follow-established-approach`, `Lens: placement` /
-`go.placement.find-it-where-it-belongs` and `Lens: logic` /
-`go.logic.fewer-moving-parts`. No existing ID changes. TypeScript uses the matching `ts.*` headings from
-[language routing](languages.md), including `ts.representation.express-concepts`,
-`ts.rationale.explain-constraints`, `ts.conventions.follow-established-approach`,
-`ts.placement.find-it-where-it-belongs` and `ts.logic.fewer-moving-parts`. Write `Language: TypeScript` for these
-rules (`TS` is an alias). Resolve rule IDs within the declared language; a Go
-override cannot disable or replace a TS default, or vice versa. Rust rules use
-`Language: Rust` and their `rust.*` headings. Java rules use `Language: Java` and
-their `java.*` headings. All four namespaces are independent;
-a language's override/disable follows only its own owner rule into profiles.
+The stable default rule IDs are the `## <ns>.*` headings in each language's lens
+files under [language routing](languages.md) (`Language: Go` for `go.*`,
+`Language: Java` for `java.*`, `Language: Rust` for `rust.*`, and
+`Language: TypeScript` or `TS` for `ts.*`). All four namespaces are independent:
+resolve rule IDs within the declared language so an override or disable affects
+only that language's owner rule and its attached profiles.
 
 A contextual profile is not a new rule namespace. Use its declared owner as
 `Lens` and apply that owner's effective rules, including the profile's named

@@ -1,8 +1,5 @@
 # TypeScript context
 
-Go, TypeScript, Rust and Java have language contexts in this review. Source in
-another language is listed as excluded, not reviewed by analogy.
-
 ## Where TypeScript code states its cost
 
 JSDoc complexity or batching notes, benchmark scripts (`*.bench.ts`), committed

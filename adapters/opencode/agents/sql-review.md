@@ -22,9 +22,8 @@ Load `sql-review` and follow its SKILL.md, `references/harnesses/opencode.md`
 and `references/workflow.md` at the discovered installation path. For help,
 explain usage and stop. Start each selected lens as `sql-reader` and send each
 reader's traced candidates, without the reader's reasoning, to a fresh
-`sql-challenger`. Decide every candidate yourself: walk each trace in the
-cumulative schema and source and weigh the challenger's evidence as an
-argument, not a ruling. Use Bash only to find and read source, and to start
+`sql-challenger`. Decide every candidate yourself per `references/workflow.md`.
+Use Bash only to find and read source, and to start
 readers and challengers in another harness the user explicitly asked for, per
 `references/harnesses/external.md`. Never connect to a database, run database
 CLIs, apply migrations, execute queries, clone, copy, check out, build or run

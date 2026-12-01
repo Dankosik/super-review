@@ -53,7 +53,7 @@ sorts, foreign keys, and any committed or supplied `EXPLAIN` outputs.
   (route to `needs confirmation` or `tradeoff`).
 - **Reflexive foreign-key indexes**: demanding a child index on every foreign
   key when no parent `DELETE`/`UPDATE` of the referenced key or child join or
-  lookup on that FK is traced (in MySQL/InnoDB, verify whether InnoDB already
-  auto-creates a supporting child index).
+  lookup on that FK is traced (check the dialect context for engines that
+  auto-create supporting child FK indexes).
 - **Heap-only tuple (HOT) or planner speculation**: claiming HOT-update loss or
   index-versus-sequential choice without `EXPLAIN` is never a static finding.

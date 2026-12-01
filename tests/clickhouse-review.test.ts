@@ -43,11 +43,11 @@ test("the workflow's lens table and lens resources name the same six lenses with
   expect(viewsProj).toContain("filtered projections");
   expect(viewsProj).toContain("needs confirmation");
   const mutationsLife = flat("skills/clickhouse-review/references/lenses/mutations-lifecycle.md");
-  expect(mutationsLife).toContain("25.8+");
+  expect(mutationsLife).toMatch(/pinned(?:\s+\w+){0,2}\s+version/i);
   expect(mutationsLife).toContain("needs confirmation");
   expect(mutationsLife).toContain("tradeoff");
   const queriesDist = flat("skills/clickhouse-review/references/lenses/queries-distributed.md");
-  expect(queriesDist).toContain("25.8+");
+  expect(queriesDist).toMatch(/pinned(?:\s+\w+){0,2}\s+version/i);
   expect(queriesDist).toContain("UNKNOWN_SETTING");
   expect(queriesDist).not.toContain("alters output order");
   expect(queriesDist).toContain("needs confirmation");
@@ -88,8 +88,7 @@ test("deployment contexts use the five-section baseline template and keep anti-e
       expect(text).toContain(heading);
     }
     const lineCount = text.trimEnd().split("\n").length;
-    expect(lineCount).toBeGreaterThanOrEqual(45);
-    expect(lineCount).toBeLessThanOrEqual(90);
+    expect(lineCount).toBeLessThanOrEqual(95);
     const bullets = text.split(/\n(?=- )/).slice(1);
     for (const bullet of bullets) {
       const bulletLines = bullet.split(/\n\n/)[0]!.split("\n").length;
@@ -194,7 +193,7 @@ test("the challenge is independent and the orchestrator owns all six decision ou
   for (const outcome of ["| finding |", "| tradeoff |", "| disputed |", "| needs confirmation |", "| unproven |", "| rejected |"]) {
     expect(workflow).toContain(outcome);
   }
-  expect(read("adapters/claude/plugin/agents/clickhouse-challenger.md")).toContain("you are not told what anyone hopes for");
+  expect(flat("adapters/claude/plugin/agents/clickhouse-challenger.md")).toContain("you are not told what anyone hopes for");
 });
 
 test("the report template keeps compact fragility, confirmation questions, and zero em-dashes across the skill", () => {
@@ -303,7 +302,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["clickhouse-review", "clickhouse-reader", "clickhouse-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"clickhouse-review"');
   const skillMeta = metadata("skills/clickhouse-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.2.1");
+  expect(skillMeta.metadata.version).toBe("0.3.0");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/clickhouse-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);

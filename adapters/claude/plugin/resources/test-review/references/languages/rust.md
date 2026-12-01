@@ -5,62 +5,52 @@ another language are listed as excluded.
 
 ## Where tests live
 
-- Unit tests: `#[cfg(test)]` modules inside the crate, with access to private
-  items. Integration tests: each file under `tests/` is its own crate and
-  sees only the public API. Doc tests: examples in doc comments, unless
-  marked `ignore` or `no_run`.
-- Tests the project's own command does not run: `#[ignore]`, tests behind a
-  feature that is off by default, targets excluded in the workspace or in CI
-  configuration.
-- Retries configured in the test runner hide unstable tests; note them.
+- Unit tests (`#[cfg(test)]` modules with access to private items), integration
+  tests (`tests/*.rs`, each compiled as its own crate seeing only public API),
+  and doc tests (unless marked `ignore` or `no_run`).
+- Skipped or unexecuted tests: `#[ignore]`, tests behind off-by-default Cargo
+  features, targets excluded in workspace or CI configs, and runner retries
+  configured to mask unstable tests.
 
 ## Choosing a mutant
 
-A workspace that denies warnings turns an unused binding, import or `mut`
-left by a careless mutant into a compile error, which shows nothing about
-the tests. An exhaustive match, a `#[must_use]` result or a type that makes
-the mistake unrepresentable is pinned by the compiler and needs no test.
+A workspace that denies warnings turns an unused binding, import, or `mut` left
+by a careless mutant into a compile error, which proves nothing about the tests.
+An exhaustive match, a `#[must_use]` result, or a type making the mistake
+unrepresentable is pinned by the compiler and needs no test.
 
-Forms a plausible Rust mistake takes:
+Rust-specific mistakes worth probing (beyond generic classes in `questions/`):
 
-- `<` for `<=`, `..` for `..=`, `min` for `max`, `saturating_sub` dropped.
-- `map_err` to a neighboring variant; a specific arm removed so the wildcard
-  takes it; `?` replaced by `.ok()` or `let _ =`.
-- `unwrap_or(default)` with another default; `Some`/`None` or `Ok`/`Err`
-  swapped on one branch.
-- `Instant::now() + timeout` where a deadline computed above was passed down;
-  a `timeout` wrapper removed from one await.
-- `biased;` removed from a `select!`; a cancellation arm dropped.
-- A guard bound with `let _ =` so it drops at once; cleanup moved after a `?`.
-- A counter or label recorded with the wrong value, on the wrong branch, or
-  not at all on an early return.
-- A spawned task's handle dropped where it was awaited.
+- Replacing `?` with `.ok()` or `let _ =`, or silently altering a `From` error
+  conversion.
+- Dropping `biased;` from `select!`, dropping a cancellation arm, or passing a
+  fresh `Instant::now() + timeout` instead of a propagated deadline.
+- Binding a guard with `let _ =` (dropping it immediately), moving cleanup
+  after `?`, or dropping a spawned task's `JoinHandle` instead of awaiting it.
 
 ## Writing a witness
 
-Write it for the place beside the crate's own tests for that code, with its
-helpers and fakes. Use the paused clock when the crate's tests do
-(`#[tokio::test(start_paused = true)]`); code under it must measure with
-`tokio::time`. Synchronize on a handle, a notification or observable state,
-never on a sleep. Assert through what a caller or operator observes.
+Write it beside the crate's own tests using its helpers and fakes. Use the
+paused clock when the crate's tests do (`#[tokio::test(start_paused = true)]`;
+code under it must measure with `tokio::time`). Synchronize on a handle,
+notification, or observable state, never on a real sleep, and assert through
+what callers or operators observe.
 
 ## Reading a test for stability
 
-A test under a paused clock on a current-thread runtime does not depend on
-real time. A multi-thread runtime, `tokio::spawn` without a join, a
-real-time sleep before an assertion, iteration over a `HashMap`, a
-process-wide static or environment variable, and a fixed port are where two
-orders of events come from.
+A test under a paused clock on a current-thread runtime does not depend on real
+time. A multi-thread runtime, `tokio::spawn` without a join, a real-time sleep
+before an assertion, iteration over a `HashMap`, a process-wide static or
+environment variable, and a fixed port are where two orders of events come from.
 
 ## Dependencies
 
-The version in use is the one `Cargo.lock` resolves. Read a dependency's
-source where it already is on disk: a vendor directory, or Cargo's registry
-cache under `~/.cargo/registry/src`. When it is not on disk, a step that
-depends on it is an assumption: name it.
+The version in use is the one `Cargo.lock` resolves. Read dependency source
+already on disk (`vendor/`, `~/.cargo/registry/src`) and `rust-src` without
+downloading. When absent on disk, record the unresolved step as an assumption.
 
 ## Not a finding in Rust
 
-Missing tests for `Debug`, `Clone` or other derived behavior nobody
-documented. `unwrap` and `expect` in tests. Tests of private helpers when no
-rule says otherwise.
+Missing tests for `Debug`, `Clone`, or other derived behavior nobody documented.
+`unwrap` and `expect` in tests. Tests of private helpers when no team rule says
+otherwise.

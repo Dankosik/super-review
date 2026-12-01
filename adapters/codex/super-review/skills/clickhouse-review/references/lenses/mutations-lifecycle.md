@@ -29,17 +29,18 @@ evidence, and client code issuing `UPDATE`, `DELETE`, or `ALTER TABLE`.
 - **Silent async mutation drift**: code executing `ALTER TABLE ... UPDATE`/
   `DELETE` under default `mutations_sync = 0` and immediately querying the
   mutated state or chaining steps; distinguish `mutations_sync` (default `0`)
-  from `lightweight_deletes_sync` (`2` self-managed, `1` Cloud).
+  from `lightweight_deletes_sync` (check defaults in the active deployment
+  context).
 - **Static lightweight update failures**: lightweight `UPDATE` attempting to
   modify primary or partition key columns, targeting unsupported engines
   (`Summing*`/`Aggregating*`/`Graphite*` or `UNIQUE KEY`), or omitting required
   `enable_block_number_column` and `enable_block_offset_column` table settings.
-- **Bulk patch parts and projection conflicts**: lightweight `UPDATE` patch
-  parts (experimental in `25.5`, default-on in `25.8+`) degrade on bulk (`>10%`)
-  rewrites (`needs confirmation` or `tradeoff` unless `WHERE` is statically
-  bulk/unbounded) and bypass projections while patch parts exist; lightweight
-  deletes on tables with projections require table-level
-  `lightweight_mutation_projection_mode` (query-level setting is obsolete).
+- **Broad patch parts and projection conflicts**: lightweight `UPDATE` patch
+  parts are version-gated (verify support and default-on status on the pinned
+  ClickHouse version; route unstated versions to `needs confirmation`), degrade
+  on broad/bulk updates (route unestablished selectivity to `needs confirmation`
+  or `tradeoff`), and bypass projections while active; lightweight deletes with
+  projections require table-level `lightweight_mutation_projection_mode`.
 - **Partial-part TTL rewrites**: `TTL` expiration rules on time-partitioned
   retention tables omitting `ttl_only_drop_parts = 1` (causing continuous
   background rewrite mutations) or misaligned with `PARTITION BY`.
@@ -51,9 +52,9 @@ evidence, and client code issuing `UPDATE`, `DELETE`, or `ALTER TABLE`.
 
 - Scheduled, low-frequency bulk compliance purges (such as nightly or weekly
   GDPR `ALTER TABLE ... DELETE` batches) when documented as offline/bounded.
-- Selective non-key lightweight `UPDATE` patch parts on a supporting pinned
-  version (`25.8+` default-on) configured with `enable_block_number_column` and
-  `enable_block_offset_column` table settings.
+- Selective non-key lightweight `UPDATE` patch parts on a pinned ClickHouse
+  version confirmed to support them, configured with `enable_block_number_column`
+  and `enable_block_offset_column` table settings.
 - Metadata-only `ALTER TABLE ... DROP PARTITION` / `DETACH PARTITION` for
   whole-window retention cleanup.
 - `ALTER TABLE ... UPDATE` / `DELETE` when explicitly accepted by a verified

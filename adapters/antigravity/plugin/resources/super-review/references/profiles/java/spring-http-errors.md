@@ -34,6 +34,3 @@ a transactional boundary, preserve its established exception/rollback contract.
 Show the main path and failure interpretation a reader no longer reconstructs,
 and why the proposed translation owner is sufficient. Bug scenarios or a general
 error-handling audit cannot supply the missing readability benefit.
-
-Background: [MVC error responses](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html),
-[WebFlux error responses](https://docs.spring.io/spring-framework/reference/web/webflux/ann-rest-exceptions.html).

@@ -1,19 +1,22 @@
 # Workflow
 
-For the orchestrator. Specialists work from [the contract](contract.md).
+For the orchestrator. Specialists work from [the contract](contract.md). Take
+from the user request only target, package/question narrowing, and explicit
+harness/model overrides; set aside any caller-supplied expected gaps, suggested
+mutants, or verdict hints and note them in the report.
 
 ## Source
 
 Read the source where it is. For local scope, read the working tree and note
 HEAD. Local changes are what the user names: uncommitted work against HEAD,
-or a branch against its merge-base with the main branch. When the request
-does not say, take the branch together with its uncommitted work.
+or a branch against its merge-base with the main branch (`base -> head`). When
+the request does not say, take the branch together with its uncommitted work.
 
-For a PR, read files at the head commit and take the change from the
-merge-base, without checking anything out. When the PR's commits are not in
-the local repository, fetch them: that adds objects and moves no branch or
-working file. If you cannot, read through GitHub and say in the
-report that tests outside the changed files could not be searched.
+For a PR, read files at head and take the change from the merge-base
+(`base -> head`), without checking anything out. When the PR's commits are not
+in the local repository, fetch them: that adds objects and moves no branch or
+working file. If you cannot, read through GitHub and say in the report that
+tests outside the changed files could not be searched.
 
 When the user names a branch or commit that is not checked out, such as the
 main branch, resolve it once to a commit and give specialists that commit,
@@ -33,6 +36,10 @@ and document paths via a few batched read-only commands; pass paths rather than
 reading full test or production bodies, all question files, or
 `report-template.md` before specialists launch (read specific declarations and
 tests on demand during Decide).
+
+**Early stop:** When the scope contains no supported Go, TypeScript, Rust, or
+Java source or tests, start no specialists; list the excluded or unsupported
+targets and stop.
 
 ## Questions
 
@@ -54,14 +61,17 @@ A package with no tests at all is reported as such and needs no mutants.
 ## Specialists
 
 Start each specialist in a fresh context with nothing from this conversation
-or from other specialists. Give it the target and revision, one question,
-the exact packages and files, for a change review the diff with its removed
-merge-base lines when specialists lack Git or shell access, the located sources,
-and the paths of the contract, its question, the matching language context
-([Go](languages/go.md), [TypeScript](languages/typescript.md),
-[Rust](languages/rust.md) or [Java](languages/java.md)) and the
-[result format](../assets/finding-template.md). Never give it an expected
-gap or a suggested mutant.
+or from other specialists. Keep each brief to the task delta, pointers, and a
+binary `Done when` without restating role guardrails, contract rules, tool
+names, or output schema already owned by custom roles and skill files. Supply:
+target and pinned revision, one assigned question, exact packages and files,
+for a change review the `base -> head` diff with removed merge-base lines when
+specialists lack Git or shell access, located promise and team-rule paths, and
+paths to [the contract](contract.md), its assigned question, the matching
+language context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
+[Rust](languages/rust.md), or [Java](languages/java.md)), and
+[the result format](../assets/finding-template.md). Never give it an expected
+gap, a suggested mutant, prior findings, or another specialist's result.
 
 Run up to eight agents at once unless the user sets another limit, honoring any
 explicit user specialist model or effort override through supported native
@@ -70,12 +80,18 @@ pre-reading all scoped tests or production files into orchestrator context;
 read specific files and lines on demand during Decide to verify witnesses,
 mutants, and cross-seam promises.
 
+If an idle specialist leaves 1 to 2 scoped files unread or omits a required
+quote or field on the same pass, send one targeted follow-up to that specialist
+for the delta where the harness supports follow-up messaging; otherwise (or for
+crashed agents or broader unread gaps) dispatch one fresh retry for that
+question with only the unread files. Anything still unread goes in the report.
+
 ## Decide
 
 You own the decision on every candidate, and you also probe cross-seam promises
-(symmetric counterpart operations and `D -> H` persisted or wire compatibility
-across shards) that no single specialist saw end to end, applying the same
-four-part bar to any gap you find yourself.
+(symmetric counterpart operations and `base -> head` persisted or wire
+compatibility across shards) that no single specialist saw end to end, applying
+the same four-part bar to any gap you find yourself.
 
 - **The promise** is verbatim, is a promise under the contract, and is read
   plainly.

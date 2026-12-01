@@ -35,10 +35,11 @@ queries reading MV targets, `users.xml`/profile settings, and `PROJECTION`s.
   data survival to `DROP VIEW` and hinders evolution (`MODIFY QUERY` is allowed
   on `.inner`, yet neither alters `.inner_id.*` columns nor backfills rows).
 - **Non-atomic multi-MV writes and error hiding**: source inserts plus multiple
-  MVs are not atomic; under default `deduplicate_blocks_in_dependent_materialized_views
-  = 0` (pre-26.2), retrying a partially failed insert skips source blocks and
-  leaves failed MVs missing (enabling `= 1` requires synchronous inserts
-  pre-26.1). Also flag `materialized_views_ignore_errors = 1` hiding drift.
+  MVs are not atomic; check the pinned ClickHouse version's default and sync
+  requirements for `deduplicate_blocks_in_dependent_materialized_views` (when
+  disabled, retrying a partially failed insert skips source blocks and leaves
+  failed MVs missing; route unstated versions to `needs confirmation`). Also
+  flag `materialized_views_ignore_errors = 1` hiding drift.
 - **MV `JOIN` asymmetry and cascading traps**: incremental MV with `JOIN`
   triggers only on left-table inserts (right-table updates never refresh past
   rows); downstream MV attached to `Replacing*`/`Collapsing*`/`Summing*`
@@ -51,9 +52,10 @@ queries reading MV targets, `users.xml`/profile settings, and `PROJECTION`s.
   on versions lacking filtered projections, or adding a projection without
   `MATERIALIZE PROJECTION` while expecting historical parts to prune.
 - **Projections on merging/deduplicating engines**: adding a `PROJECTION` to
-  `Replacing*`/`Summing*`/`Aggregating*`/`Collapsing*` fails under `24.8+`
-  default table setting `deduplicate_merge_projection_mode = 'throw'` unless
-  explicitly configured to `'drop'` or `'rebuild'`.
+  `Replacing*`/`Summing*`/`Aggregating*`/`Collapsing*` fails when the pinned
+  ClickHouse version defaults `deduplicate_merge_projection_mode = 'throw'`
+  unless explicitly configured to `'drop'` or `'rebuild'` (route unstated
+  versions to `needs confirmation`).
 
 ## Not a finding
 

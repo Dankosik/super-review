@@ -30,9 +30,3 @@ documented primitive/Slot adapters, library render props, compatible
 or load-bearing memoization already state the contract clearly. Preserve
 accepted calls, inference, defaults, controlled/uncontrolled ownership, and
 event-handler versus value-callback shapes.
-
-Background: [passing props](https://react.dev/learn/passing-props-to-a-component),
-[React 19 refs/providers](https://react.dev/blog/2024/12/05/react-19),
-[Compiler tradeoffs](https://react.dev/learn/react-compiler/introduction),
-[child composition alternatives](https://react.dev/reference/react/cloneElement),
-[React 19.3 RSC Context](https://react.dev/blog/2026/09/09/react-19-3).

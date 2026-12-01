@@ -1,10 +1,5 @@
 # ClickHouse Cloud context
 
-ClickHouse Cloud (`SharedMergeTree` on disaggregated object storage with
-`Shared` catalog/database) and self-managed ClickHouse have separate deployment
-contexts. Non-ClickHouse databases are listed as excluded, never reviewed by
-analogy.
-
 ## Where ClickHouse Cloud projects state their baseline
 
 Cloud service definitions in Terraform (`clickhouse_service`), Kubernetes

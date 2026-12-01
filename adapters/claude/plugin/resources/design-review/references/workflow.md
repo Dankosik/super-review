@@ -11,8 +11,9 @@ the report.
 1. **Pin the target without modifying the tree.**
    - Local scope: read the working tree and record `HEAD`. For local changes,
      take uncommitted work against `HEAD` or the branch against its merge-base
-     with main (when unspecified, branch plus uncommitted work).
-   - PR: read files at the head commit and diff from merge-base without
+     with main (`merge-base (D) -> head (H)`; when unspecified, branch plus
+     uncommitted work).
+   - PR: read files at head (`H`) and diff from merge-base (`D`) to `H` without
      checking out. Fetch missing PR commits if possible (adds objects only);
      otherwise read via GitHub and note in the report that code outside changed
      files could not be searched.
@@ -24,12 +25,10 @@ the report.
    - Classify the request as `change` (PR or local changes before merge) or
      `subsystem-audit` (an explicitly requested subsystem, service, workspace,
      or repository audit).
-   - Locate workspace manifests/lockfiles (`Cargo.toml`/`Cargo.lock`,
-     `go.mod`/`go.sum`, `package.json`/`tsconfig.json`/lockfiles, `pom.xml`/
-     Gradle), lint/runtime configs (`application.yml`, `Dockerfile`), on-disk
-     library roots (`vendor/`, `~/.cargo/registry/src`, `rust-src`,
-     `node_modules/`, `GOMODCACHE`, `~/.m2/repository`, `~/.gradle/caches`),
-     ADRs, library-selection docs, and `vendor/*/PATCHES.md` beyond prompt hints.
+   - Locate per-language manifests, lockfiles, and on-disk library/stdlib roots
+     named in the matching language context (`languages/<lang>.md`), plus lint
+     and runtime configs, ADRs, library-selection docs, and vendor patch notes
+     beyond prompt hints.
 3. **Map mechanisms, boundaries, and sibling layout.**
    - Identify supported Go, TypeScript, Rust, and Java production files; list
      tests, generated files, vendor trees, and unsupported languages as
@@ -153,64 +152,45 @@ evidence.
   dependency caches.
 - **Enforce the Deletion Test and stack baseline.** Confirm the sounder design
   builds on the existing stack, preserves rolling-deploy (`D -> H`) and
-  published external contracts, and deletes net ceremony or drift. Reject
-  speculative layers or merging independent domains; keep internal workspace
-  `pub` updates as `finding` and split external API, dependency, new-outbox, or
-  cross-service refactors into `tradeoff`.
+  published external contracts, and deletes net ceremony or drift. Keep
+  internal workspace `pub` updates as `finding`; split external API,
+  dependency, new-outbox, or cross-service refactors into `tradeoff`.
 - **Check combined findings on one mechanism.** Walk surviving designs touching
   the same pipeline, module, or manifest together so proposed extractors,
   shared modules, and deletions compose cleanly without contradiction.
 - **Weigh the challenge as an argument, not a ruling.** Verify quoted evidence
-  on `falls`: protect valid ADRs, narrow non-deterministic seams (`Clock`),
-  startup guards, and verified YAML/runtime configs; refute `falls` demanding
-  telemetry or guessing external overrides bypassed in code. Route unconfirmed
-  external bounds, runtime JDKs, or idempotency contracts to `needs confirmation`.
-- **Verify `stands`, `tradeoff`, and `disputed` verdicts.** Reject unbacked
-  `stands`, name both sides on `tradeoff`, and route confirmed costs explicitly
-  accepted by a truthful prior ADR to `disputed` (not `tradeoff`; a
-  false-premise ADR `stands`).
+  on `falls`, reject unbacked `stands`, and refute `falls` demanding telemetry
+  or guessing external overrides bypassed in code. Protect valid ADRs, narrow
+  non-deterministic seams (`Clock`), startup guards, and verified runtime
+  configs; route confirmed costs explicitly accepted by a truthful prior ADR to
+  `disputed` (not `tradeoff`; a false-premise ADR `stands`).
 
 | Outcome | When |
 | --- | --- |
 | finding | Mechanism flaw confirmed on pinned stack, sounder design passes Deletion Test and keeps contracts, and challenge stood (or `falls` refuted). |
 | tradeoff | Confirmed design flaw whose sounder design carries a real published API, dependency, new-outbox, migration, or behavior cost the team must weigh. |
 | disputed | Confirmed design cost backed by a prior documented ADR or decision whose stated reason holds and explicitly accepts that cost. |
-| needs confirmation | Static flaw holds except for an unconfirmed external contract, staged rollout, upstream cap, runtime JDK, external YAML/Helm limit, downstream idempotency, or external second impl. |
+| needs confirmation | Static flaw holds except for an unconfirmed external contract, staged rollout, upstream cap, external deployment/runtime config or limit (`languages/<lang>.md`), downstream idempotency, or external second impl. |
 | unproven | Missing trace step, unread manifest, ADR, sibling file, or library source, or no challenge run. |
 | rejected | Flaw does not hold, fails Deletion Test / overengineering, breaks `D -> H` compatibility, targets a protected seam, merges independent domains, invalid on baseline, or out of scope. |
 
 Rank surviving findings by architectural impact class:
-1. Systemic mechanism shape and structural boundary flaws (unbounded N+1 loops
-   inside transactions, transactions or coarse locks across external I/O or
-   batch work, unbounded fan-out or buffering, blocking async executors,
-   imperative auth across handlers, ORM-to-wire entity leaks; never localized
-   single-site bugs).
-2. Cross-module or cross-service SSOT drift and duplicated infrastructure
-   (diverging shared policies, parallel auth/retry/durable-worker engines
-   bypassing a workspace crate, Shotgun Surgery dialect splits, or
-   half-migrations lacking a clean deprecation seam).
-3. Module depth, macro-decomposition, and guardrail integrity (monolithic
-   multi-domain files or god-functions failing `Design It Twice`, shallow
-   pass-through chains failing the Deletion Test, mock-only single-impl traits,
-   fail-open `Unavailable*` stubs, leaked test hooks, or wide lint bypasses).
-4. Stack under-leverage and dead workspace weight (imperative handler pipelines
-   duplicating framework extractors or middleware, bypassing locked workspace
-   crates across multiple sites, single-consumer dependencies, or heavy feature
-   bloat; never trivial micro-swaps).
+1. Systemic mechanism shape and structural boundary flaws (never localized single-site bugs).
+2. Cross-module or cross-service SSOT drift, duplicated infrastructure, and incomplete half-migrations.
+3. Module depth, macro-decomposition (`Design It Twice`), Deletion Test failures, and guardrail integrity.
+4. Stack under-leverage across multiple sites and dead workspace dependency weight (never trivial micro-swaps).
 
 Finish deciding, ranking, and checking siblings before drafting the report.
 
 ## 6. Check siblings and report
 
-Search the repository or workspace for siblings of each surviving finding (same
-N+1 transaction loop, file-wide lint disable, imperative auth check, unbounded
-subprocess runner, shallow wrapper, or half-migrated helper elsewhere). Give
-in-scope siblings to one fresh reader with that finding's lens, the finding as
-pattern, and those files (the sole task that receives a known finding); each
-sibling still needs its own trace, Deletion Test, challenge, and decision
-(`pre-existing` if outside a change review). A sibling outside the user's
-narrowed scope gets no reader or challenge: list it in one line with location
-and repeated finding.
+Search the repository or workspace for siblings sharing each surviving finding's
+root-cause pattern. Give in-scope siblings to one fresh reader with that
+finding's lens, the finding as pattern, and those files (the sole task that
+receives a known finding); each sibling still needs its own trace, Deletion
+Test, challenge, and decision (`pre-existing` if outside a change review). A
+sibling outside the user's narrowed scope gets no reader or challenge: list it
+in one line with location and repeated finding.
 
 Deliver [the report template](../assets/report-template.md) preserving its
 bucket separation (`Findings` vs `Tradeoffs` vs `Disputed`) and IDs (`DR-NNN`,

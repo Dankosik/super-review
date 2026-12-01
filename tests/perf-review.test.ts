@@ -28,21 +28,22 @@ test("the workflow's lens table and the lens resources name the same six lenses"
     expect(text).toMatch(/^# .+\n\n\*\*[^*]+\?\*\*\n/);
     for (const heading of ["## Expect", "## Look for", "## Not a finding"]) expect(text).toContain(heading);
   }
-  expect(workflow).toContain("complexity with allocation,\nasync with contention, io with repeated-work");
+  expect(flat("skills/perf-review/references/workflow.md")).toContain("complexity with allocation, async with contention, io with repeated-work");
 });
 
 test("a finding needs a hot path, a cost trace, a cheaper form and a resource", () => {
   const contract = read("skills/perf-review/references/contract.md");
+  const flatContract = flat("skills/perf-review/references/contract.md");
   for (const part of ["**The hot path.**", "**The cost, traced.**", "**The cheaper form.**", "**The resource.**"]) expect(contract).toContain(part);
   for (const section of ["## Hot path", "## Cost trace", "## Cheaper form", "## Resource"]) expect(contract).toContain(section);
-  expect(contract).toContain("A candidate whose trace has a gap is **unproven**");
-  expect(contract).toContain("**tradeoff**");
-  expect(contract).toContain("Do not invent milliseconds or percentages.");
-  expect(contract).toContain("Read the removed lines");
-  expect(contract).toContain("Hot is relative to the program's unit of work");
-  expect(contract).toContain("within the `rust-version`, edition, dependencies and enabled\nfeatures in `Cargo.toml`");
-  for (const outside of ["memory footprint", "build profiles", "the global allocator", "compile time"]) expect(contract).toContain(outside);
-  expect(read("skills/perf-review/references/workflow.md")).toContain("For whole-project source, also locate where work enters the program");
+  expect(flatContract).toContain("A candidate whose trace has a gap is **unproven**");
+  expect(flatContract).toContain("**tradeoff**");
+  expect(flatContract).toContain("Do not invent milliseconds or percentages.");
+  expect(flatContract).toContain("Read the removed lines");
+  expect(flatContract).toContain("Hot is relative to the program's unit of work");
+  expect(flatContract).toMatch(/declared language|baseline/i);
+  for (const outside of ["memory footprint", "build profiles", "the global allocator", "compile time"]) expect(flatContract).toContain(outside);
+  expect(flat("skills/perf-review/references/workflow.md")).toContain("For whole-project source, also locate where work enters the program");
   const template = read("skills/perf-review/assets/finding-template.md");
   for (const basis of ["`source`", "`document`", "`measurement`", "`user`"]) expect(template).toContain(basis);
   expect(template).toContain("`traced`");
@@ -59,12 +60,13 @@ test("the challenge is independent and its verdicts are arguments the orchestrat
   expect(challenge).toContain("It does not get the reader's reasoning");
   expect(challenge).toContain("Doubt is not a verdict.");
   const workflow = read("skills/perf-review/references/workflow.md");
-  expect(workflow).toContain("Strip the reader's reasoning");
+  const flatWorkflow = flat("skills/perf-review/references/workflow.md");
+  expect(flatWorkflow).toContain("Strip the reader's reasoning");
   expect(workflow).toContain("**Walk each trace yourself.**");
   expect(workflow).toContain("**Weigh the challenge as an argument, not a ruling.**");
   for (const outcome of ["| finding |", "| tradeoff |", "| unproven |", "| rejected |"]) expect(workflow).toContain(outcome);
-  expect(workflow).toContain("Give it the same\nmaterials, lens included");
-  expect(read("adapters/claude/plugin/agents/perf-challenger.md")).toContain("you are not told what anyone hopes for");
+  expect(flatWorkflow).toContain("Give it the same materials, lens included");
+  expect(flat("adapters/claude/plugin/agents/perf-challenger.md")).toContain("you are not told what anyone hopes for");
 });
 
 test("the report ranks by work removed, asks the user what only they know, and hands measurement to whoever applies it", () => {
@@ -117,7 +119,7 @@ test("every review of the family reads in full and pins a named branch", () => {
 });
 
 test("the review only reads: nothing is built or run and no role can write", () => {
-  expect(read("skills/perf-review/references/contract.md")).toContain("This review reads. It does not build, run tests, benchmarks, profilers or\nany project code, write files, or clone, copy or check out the repository.");
+  expect(flat("skills/perf-review/references/contract.md")).toContain("This review reads. It does not build, run tests, benchmarks, profilers or any project code, write files, or clone, copy or check out the repository.");
   expect(tools("perf-orchestrator")).toEqual(["Agent", "Bash", "Glob", "Grep", "Read"]);
   for (const role of ["perf-reader", "perf-challenger"]) expect(tools(role)).toEqual(["Bash", "Glob", "Grep", "Read"]);
   for (const role of roles) {
@@ -156,7 +158,7 @@ test("delivery copies are identical and only the adapters that support it carry 
   expect(existsSync(resolve(root, "adapters/cursor/plugin/resources/perf-review"))).toBe(false);
   for (const role of ["perf-review", "perf-reader", "perf-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"perf-review"');
-  expect(metadata("skills/perf-review/SKILL.md").metadata.version).toBe("0.10.6");
+  expect(metadata("skills/perf-review/SKILL.md").metadata.version).toBe("0.11.0");
 });
 
 test("TypeScript performance context anchors verification and decision boundaries and stays prose-clean", () => {
@@ -167,16 +169,16 @@ test("TypeScript performance context anchors verification and decision boundarie
     "## Questions to settle before claiming",
     "## TypeScript boundaries",
     "## Not a finding in TypeScript",
-    "React Compiler",
-    "pointerrawupdate",
-    "document.hidden",
-    "content-visibility: auto",
-    "useDeferredValue",
-    "Transferable",
-    "Adding `will-change` without a profile",
+    "node_modules/",
+    "package.json",
+    "tsconfig.json",
+    "**Finding**:",
+    "**Tradeoff**:",
   ]) {
     expect(ts).toContain(anchor);
   }
+  const tsNotFinding = read("skills/perf-review/references/languages/typescript.md").split("## Not a finding in TypeScript")[1] ?? "";
+  expect(tsNotFinding).toMatch(/profile|benchmark/i);
   expect(ts).not.toContain("timeupdate");
   for (const file of files(resolve(skill, "references")).filter(path => path.endsWith(".md"))) {
     expect({ file: relative(root, file), hasEmDash: read(relative(root, file)).includes("—") }).toEqual({
@@ -186,7 +188,7 @@ test("TypeScript performance context anchors verification and decision boundarie
   }
 });
 
-test("Rust performance context anchors source verification, equivalence questions, and boundaries", () => {
+test("language performance contexts anchor source verification, equivalence questions, and boundaries", () => {
   const rust = flat("skills/perf-review/references/languages/rust.md");
   for (const anchor of [
     "## Where Rust code states its cost",
@@ -194,27 +196,30 @@ test("Rust performance context anchors source verification, equivalence question
     "## Questions to settle before claiming",
     "## Rust boundaries",
     "## Not a finding in Rust",
+    "Cargo.toml",
     "Cargo.lock",
     "lib/rustlib/src/rust/library",
     "share/doc/rust/html/src",
     "rust-version",
-    "#[derive(Clone)]",
-    "make_mut",
-    "if let",
-    "O(capacity)",
-    "tokio::task::block_in_place",
-    "JoinHandle",
-    "with_capacity(n)",
-    "`write!` on unbuffered `io::Write`",
-    "Vec::set_len",
-    "Vec::new()",
+    "**Finding**:",
+    "**Tradeoff**:",
     "`unsafe`",
   ]) {
     expect(rust).toContain(anchor);
   }
-  for (const [lang, boundary] of [["go", "## Go boundaries"], ["java", "## Java boundaries"]] as const) {
+  const rustNotFinding = read("skills/perf-review/references/languages/rust.md").split("## Not a finding in Rust")[1] ?? "";
+  expect(rustNotFinding).toMatch(/profile|benchmark/i);
+  for (const [lang, title] of [["go", "Go"], ["java", "Java"]] as const) {
     const text = flat(`skills/perf-review/references/languages/${lang}.md`);
-    for (const heading of ["## Verify in source", "## Questions to settle before claiming", boundary]) {
+    for (const heading of [
+      `## Where ${title} code states its cost`,
+      "## Verify in source",
+      "## Questions to settle before claiming",
+      `## ${title} boundaries`,
+      `## Not a finding in ${title}`,
+      "**Finding**:",
+      "**Tradeoff**:",
+    ]) {
       expect(text).toContain(heading);
     }
   }
@@ -222,13 +227,13 @@ test("Rust performance context anchors source verification, equivalence question
   expect(workflow).toContain("build and dependency baseline manifests");
   expect(workflow).toContain("standard library source root");
   const allocation = flat("skills/perf-review/references/lenses/allocation.md");
-  expect(allocation).toContain("Arc::make_mut");
+  expect(allocation).toMatch(/shared\s+(?:handle|ref-?counted)|copy-on-write|\bCoW\b/i);
   const asyncLens = flat("skills/perf-review/references/lenses/async.md");
-  expect(asyncLens).toContain("current_thread");
-  expect(asyncLens).toContain("JoinHandle");
+  expect(asyncLens).toMatch(/blocking pool|off the executor/i);
+  expect(asyncLens).toMatch(/detached|uncoalesced/i);
   const contract = flat("skills/perf-review/references/contract.md");
-  expect(contract).toContain("Future::poll");
-  expect(contract).toContain("standard library or runtime source");
+  expect(contract).toMatch(/per-unit/i);
+  expect(contract).toMatch(/(?:standard library|stdlib)[^.]*(?:runtime|dependency) source/i);
   const challenge = flat("skills/perf-review/references/challenge.md");
-  expect(challenge).toContain("standard library, runtime, and locked dependency source");
+  expect(challenge).toMatch(/(?:standard library|stdlib)[^.]*dependency source/i);
 });

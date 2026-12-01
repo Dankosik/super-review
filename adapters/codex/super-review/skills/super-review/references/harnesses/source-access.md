@@ -52,12 +52,11 @@ resetting, or otherwise altering the user's index or working files:
 - **Unborn branch:** record absent `HEAD` and use an empty old side where
   appropriate, without inventing a commit or confusing it with failed access to
   an existing ref.
-- **Working files:** capture once into a fixed version with a recorded identity
-  (copied outside the reviewed tree when permitted) so children read that copy
-  or a pinned revision, never the live checkout even when clean. Recapture scope
-  that changed during capture or record it as a gap; without a shared copy,
-  count an inspected version toward shared coverage only when its identity
-  matches, and never let subsequent index or worktree drift retarget the report.
+- **Working files:** record the snapshot identity (`HEAD`/index state plus
+  content hashes of dirty working files) and let children read the pinned
+  revision or workspace paths directly. Recapture scope or record an explicit
+  coverage gap if a file's hash drifts before verification, never letting
+  subsequent index or worktree changes silently retarget the report.
 
 ## File boundaries and source anchors
 

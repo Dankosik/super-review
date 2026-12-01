@@ -8,7 +8,9 @@ in the outcome.
 The proven findings, the gap that lets most through first, and the counts:
 mutants considered, killed and surviving; findings by kind; unproven;
 rejected. With nothing proven, say that every mutant considered is killed
-and name what was not probed.
+and name what was not probed. When no supported Go, TypeScript, Rust, or Java
+source or tests were in scope, list the excluded or unsupported targets and
+state that no specialists were started.
 
 What was reviewed: the PR or local root and revision, the questions used and
 left out, the promise sources read, packages with no tests, tests the
@@ -17,7 +19,7 @@ was applied; each witness is a test that has not been run.
 
 ## Findings
 
-### T-001 — <the promised behavior no test pins>
+### T-001: <the promised behavior no test pins>
 
 **Promise.** Verbatim quotation with path and lines.
 

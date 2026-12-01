@@ -3,7 +3,7 @@ name: super-review
 description: "Explicit Super Review of Go, TypeScript, Rust, or Java PRs or local source for readability and maintainability, or help using that review."
 disable-model-invocation: true
 metadata:
-  version: "3.41.6"
+  version: "3.42.0"
 ---
 
 # Super Review
@@ -27,9 +27,9 @@ ordinary language.
 
 Orchestrate through the active adapter: [Codex](references/harnesses/codex.md),
 [Claude Code](references/harnesses/claude.md), [Cursor](references/harnesses/cursor.md),
-[Antigravity](references/harnesses/antigravity.md),
-or the installed OpenCode role. When the user explicitly asks to run specialists
-in another installed harness, launch them there through
+[Antigravity](references/harnesses/antigravity.md), or
+[OpenCode](references/harnesses/opencode.md). When the user explicitly asks to run
+specialists in another installed harness, launch them there through
 [external specialists](references/harnesses/external.md).
 
 ## Review and deliver
@@ -38,7 +38,7 @@ Follow [the contract](references/review-contract.md), [workflow](references/work
 and the active adapter in full before spawning any child for source pinning, team
 policy, [language](references/languages.md) and aspect selection, neutral task
 packets, and completion. Keep all eight base questions unless the user narrows scope
-or explicitly requests a [follow-up delta review](references/workflow.md#follow-up-delta-review);
+or explicitly requests a [follow-up delta review](references/scoped-modes.md#follow-up-delta-review);
 profiles deepen their owner lens. Give each fresh specialist one lens, or a
 related pair only when the user explicitly asks for a compact review of a small
 change or a small follow-up fix delta.

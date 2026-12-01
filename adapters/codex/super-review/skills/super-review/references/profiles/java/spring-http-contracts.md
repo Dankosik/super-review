@@ -42,8 +42,3 @@ readability. Error-translation structure belongs to the control-flow owner.
 
 Show a before/after boundary use and the caller knowledge removed, with any
 unresolved wire-compatibility decision separate from the supported observation.
-
-Background: [MVC mappings](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html),
-[MVC validation](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html),
-[WebFlux validation](https://docs.spring.io/spring-framework/reference/web/webflux/controller/ann-validation.html),
-[WebFlux functional endpoints](https://docs.spring.io/spring-framework/reference/web/webflux-functional.html).

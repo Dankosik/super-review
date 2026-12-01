@@ -30,9 +30,6 @@ Read it as evidence and anchor the candidate in reviewed source. A default that
 applies only when the external value is absent, such as a local-run fallback, is
 not a second owner of that value.
 
-Name the searched decisions and their keys in the coverage you already report,
-so a clean result shows what was looked for.
-
 An exhaustive `match` or a required struct field connects its copies through a
 compile error, so such a copy costs an extra edit rather than silent divergence;
 judge it by that cost. A reverse table, such as a `FromStr` or label lookup
@@ -40,22 +37,8 @@ ending in a `_` arm, is not connected even when its forward `match` is
 exhaustive; read both directions for a key set the assigned code declares or
 edits.
 
-**Maintained owners.** Compare handwritten mechanics and inline boundary glue
-with workspace helpers, `std` operations within `rust-version`, and declared
-dependencies (re-parsing parsed values, formatting only to test an input
-property, matching raw error or SQL codes a crate classifies, manual
-URL/header/form/unit plumbing beside the crate that owns it, or indirect library
-workarounds when a direct API exists). Delegate generic framing, encoding,
-parsing, backoff, or coordination to `std` or the declared crate (naming any
-Cargo feature or workspace-dependency edit; when only a net-new crate handles
-non-trivial edge cases, name adopting it as a dependency decision) and keep
-domain or protocol rules local. Never propose a new crate or higher MSRV for a
-trivial formula.
-
-**Keep when:** cases evolve independently; a plain loop reads more clearly than
-a callback or macro; an explicit `no_std`, std-only, or tiny fixed-grammar
-constraint justifies local code; or the candidate `std`/crate operation differs
-on accepted inputs, first-error precedence, ordering, ownership,
-cancellation/drop timing, time precision, evaluation behavior, or wire/stored
-bytes (retain custom code and let `rationale` check whether that boundary is
-recorded at the site).
+When handwritten mechanics or boundary glue duplicate a workspace helper, `std`
+operation (within `rust-version`), or declared crate, delegate the generic
+mechanism while keeping domain rules local (applying `existing-helpers` for full
+owner hierarchy and boundary equivalence checks). Keep independent cases, clear
+plain loops, or `no_std`/boundary-distinct custom code separate.

@@ -23,6 +23,3 @@ updates, lazy init, `key`/reset lifetime, committed versus optimistic meaning,
 and observable intermediate states, keeping I/O outside pure reducers. Leave
 remedies unresolved when external state consumers are outside visibility. State
 ownership belongs to `data-flow`; hand cross-owner signals back to the parent.
-
-Background: [reducers](https://react.dev/learn/extracting-state-logic-into-a-reducer)
-and [state structure](https://react.dev/learn/choosing-the-state-structure).

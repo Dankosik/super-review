@@ -9,6 +9,8 @@ The bugs that stood, most harmful and most ordinary trigger first, those
 this repository's own code reaches before those only its public interface
 admits, and the counts: bugs, disputed, drift, rule violations, unproven,
 rejected. With nothing found, say that no bug was shown in what was read.
+When no supported Go, TypeScript, Rust, or Java source was in scope, list the
+excluded or unsupported targets and state that no readers were started.
 
 What was reviewed: the PR or local root and revision, the lenses used and
 left out, what could not be read, where siblings of each bug were looked
@@ -17,7 +19,7 @@ findings rest on reading.
 
 ## Bugs
 
-### F-001 — <what goes wrong, for whom>
+### F-001: <what goes wrong, for whom>
 
 **Expected.** What should have happened, and the basis.
 
@@ -38,7 +40,7 @@ that did not settle it. Omit when nothing was found.
 
 ## Disputed
 
-### D-001 — <the effect and the decision>
+### D-001: <the effect and the decision>
 
 The effect as for a bug, then the decision: its text, its stated reason and
 the cost it accepts, quoted. Report both sides and do not say which the team

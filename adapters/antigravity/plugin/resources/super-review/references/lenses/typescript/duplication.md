@@ -31,9 +31,6 @@ Read it as evidence and anchor the candidate in reviewed source. A default that
 applies only when the external value is absent, such as a local-run fallback, is
 not a second owner of that value.
 
-Name the searched decisions and their keys in the coverage you already report,
-so a clean result shows what was looked for.
-
 An exhaustive `never` check or a required property connects its copies through a
 compile error, so such a copy costs an extra edit rather than silent divergence;
 judge it by that cost. A reverse table, such as a parser or lookup ending in a
@@ -42,30 +39,10 @@ read both directions for a key set the assigned code declares or edits.
 
 A type derived from an existing schema or value can remove duplicate
 declarations when the relationship is intentional and that facility already
-exists. Transport, domain and UI types keep their own shapes where they change for
-their own reasons. `Pick`, `Omit`, indexed access, and `ReturnType` can
-couple consumers to implementation details; an explicit public shape may be
-clearer and more stable.
-
-Establish the direction of derivation. A schema's accepted input can differ from
-its parsed/transformed output; choose the library's existing input/output
-facility for the phase consumers actually use. Keep independent public shapes
-even when currently equal. Deriving a type does not authorize adding parsing,
-defaults or coercion to a runtime path. Likewise, `keyof typeof` can follow a
-complete registry that owns the key set, but a partial label/handler table must
-not define the domain. A known domain type may instead constrain its table while
-keeping value inference.
-
-For repeated types, handlers and boundary glue, show which exact knowledge is
-shared and which adaptation stays local. Check whether inline rules, constants,
-conversions or formatting/parsing steps duplicate an operation already owned by
-the platform runtime or an imported package, such as re-parsing a validated or
-parsed value, hand-assembling URLs, query parameters, headers or unit constants,
-or working around an indirect library call when a direct API exists. Hand the
-generic mechanism to that owner while keeping domain policy in application code;
-do not add an external package for a trivial formula, and retain custom code
-whose boundary semantics (accepted inputs, first error thrown, cancellation,
-time precision, wire output) intentionally differ. A configurable helper with
-flags for unrelated cases can be worse than small repetition. Deduplicate shared
-knowledge rather than matching text, and build on the clear helpers the project
-already has.
+exists; distinguish schema input vs parsed output types, keep independent
+transport/domain/UI shapes separate, and let a known domain type constrain a
+partial label/handler table rather than deriving the domain from it. When
+handwritten mechanics or boundary glue duplicate an existing platform or
+imported-package operation, delegate the generic mechanism while keeping domain
+policy local (applying `existing-helpers` for full owner hierarchy and boundary
+equivalence checks). Avoid flag-heavy shared helpers that couple unrelated cases.

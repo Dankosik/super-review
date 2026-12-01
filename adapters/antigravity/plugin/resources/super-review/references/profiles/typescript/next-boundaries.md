@@ -26,8 +26,3 @@ external-facing Route Handler, interactive client subtree owner, or narrower
 domain type outside `.next` globals already earns its place. Preserve framework
 entry exports, Next 16 async request/param awaiting, runtime targets, and
 serialization contracts.
-
-Background: [server/client composition](https://nextjs.org/docs/app/getting-started/server-and-client-components),
-[project structure](https://nextjs.org/docs/app/getting-started/project-structure),
-[Next.js 16 compatibility](https://nextjs.org/docs/app/guides/upgrading/version-16),
-[route-aware type helpers](https://nextjs.org/docs/app/api-reference/config/typescript).

@@ -53,10 +53,11 @@ protection, baseline/contract) and why the claim stood.
 ### T-001: <the improvement and what it costs>
 
 As for a finding, then the concrete cost the team must weigh (public API or
-wire change, new dependency or Cargo/framework feature, cross-service migration
-blast radius, or deliberate behavior change) and who would notice. When a cheap
-internal behavior-keeping improvement was split out, link its `DR-NNN` finding
-beside this tradeoff. Report both sides without prescribing the team's choice.
+wire change, new dependency or heavy framework/library feature, cross-service
+migration blast radius, or deliberate behavior change) and who would notice.
+When a cheap internal behavior-keeping improvement was split out, link its
+`DR-NNN` finding beside this tradeoff. Report both sides without prescribing
+the team's choice.
 
 ## Disputed
 
@@ -70,8 +71,8 @@ its explicitly accepted cost. Report both sides without prescribing the choice.
 
 Candidates whose static mechanism flaw held except for an unconfirmed context
 fact (external consumer contract, intentional staged migration, upstream input
-bound, target runtime JDK, external YAML/Helm limits, downstream idempotency,
-or planned second implementation). One line each: location, mechanism, and the
+bound, external deployment/runtime config or limit, downstream idempotency, or
+planned second implementation). One line each: location, mechanism, and the
 exact question or fact that settles it.
 
 ## Outside the scope

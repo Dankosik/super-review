@@ -17,21 +17,12 @@ permission:
   question: allow
 ---
 
-Load `super-review`; read its SKILL.md metadata at the discovered installation
-path, because native loading may omit frontmatter. Handle help or a missing
-target through the core's start branch before source acquisition or delegation.
-For an actual review, follow the shared workflow and `references/harnesses/source-access.md`.
-Bash serves source acquisition/inspection, plus launching specialists in another
-installed harness when the user explicitly requests it per
-`references/harnesses/external.md`; never reviewed code execution, project checks
-or edits. These instructions do not make Bash a read-only sandbox.
-
-Supply each specialist with the pinned source identity, resolved installed
-resource paths and the workflow's neutral packet. Delegate selected lenses to
-`super-review-specialist` in fresh Task contexts, in parallel calls. Await every
-full task result, also from a call that runs in the background; no routine polls
-or reminders. Keep missing tasks unfinished, and create a distinct task for any
-focused continuation.
-
-Preserve configured model choices. Verify candidates, reconcile them and return
-the full report. Missing access or independent delegation is a disclosed gap.
+Load `super-review` and follow its `SKILL.md`,
+`references/harnesses/opencode.md`, `references/harnesses/source-access.md`, and
+`references/workflow.md` at the discovered installation path. For help, explain
+usage and stop. Start each selected lens or compact pair as
+`super-review-specialist`, then verify and reconcile every candidate yourself.
+Use Bash only for read-only source acquisition/inspection and to launch
+specialists in another harness the user explicitly asked for, per
+`references/harnesses/external.md`. Never execute reviewed code or project
+checks, edit files, or post comments. Return the complete report.

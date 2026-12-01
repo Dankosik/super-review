@@ -1,17 +1,14 @@
 # Cluster DDL and topology
 
 **Do cluster topology, replication engines, DDL propagation, and
-rolling-deploy migrations match the pinned deployment (self-managed vs
-ClickHouse Cloud)?**
+rolling-deploy migrations match the active deployment baseline?**
 
 ## Expect
 
-- DDL propagation matches the deployment: `ON CLUSTER` in self-managed `Atomic`
-  clusters, no `ON CLUSTER` inside `DatabaseReplicated` or ClickHouse Cloud
-  `Shared` databases, and no `SharedMergeTree` syntax on self-managed OSS.
-- Replicated and `Distributed` configurations align: `internal_replication =
-  true` for `ReplicatedMergeTree` shards, durable writes avoid unguarded async
-  `Distributed` spools, and sharding keys align with deduplication/merge keys.
+- DDL propagation, database engine, and table engine syntax match the active
+  deployment context.
+- Replication, `Distributed` write durability, and sharding keys align with
+  table state and deduplication semantics.
 - Rolling-deploy (`D -> H`) schema changes keep old and new producers,
   dependent materialized views, and `Distributed` wrappers compatible.
 
@@ -20,21 +17,19 @@ ClickHouse Cloud)?**
 Inspect ordered migrations, `CREATE`/`ALTER`/`DROP` DDL, `remote_servers.xml`,
 `config.xml`, Helm/operator CRDs, Terraform manifests, and MV/Distributed links.
 
-- **Deployment and DDL propagation mismatches**: `ON CLUSTER` inside
-  `DatabaseReplicated` (fails with `ON CLUSTER is not allowed for Replicated
-  database`); missing `ON CLUSTER` in self-managed `Atomic` multi-node DDL;
-  hardcoded `ON CLUSTER`, manual Keeper paths, or redundant `Distributed`
-  wrappers in ClickHouse Cloud; `SharedMergeTree` DDL targeting OSS.
-- **Replication and sharding topology bugs**: non-replicated `MergeTree` on
-  multi-replica self-managed shards (including inside `DatabaseReplicated`,
-  which replicates DDL but not plain `MergeTree` data); hardcoded replica names
-  instead of `{shard}`/`{uuid}`/`{replica}` macros; `internal_replication =
-  false` on `ReplicatedMergeTree` shards (duplicating blocks); random sharding
-  (`rand()`) splitting `ReplacingMergeTree`/`AggregatingMergeTree` keys.
+- **Deployment and DDL propagation mismatches**: table engine, cluster clause,
+  Keeper-path, or wrapper DDL that conflicts with the active deployment context
+  (`self-managed` `Atomic` vs `DatabaseReplicated`, or ClickHouse Cloud; verify
+  deployment-specific rules in the active deployment context).
+- **Replication and sharding topology bugs**: un-replicated tables on
+  multi-replica shards, hardcoded replica/path identifiers instead of macros,
+  mismatched `internal_replication` duplicating blocks, or sharding keys
+  misaligned with deduplicating or aggregating merge keys (per the active
+  deployment context).
 - **Async `Distributed` write loss**: durable writers inserting through a
-  `Distributed` table with default `insert_distributed_sync = 0` on ephemeral
-  nodes/pods, spooling `.bin` files to local disk that vanish on crash or stall
-  silently in `DistributedFilesToSend`.
+  `Distributed` table with asynchronous local spooling (`insert_distributed_sync
+  = 0`) on ephemeral nodes where un-flushed `.bin` spools vanish on crash or
+  stall silently in `DistributedFilesToSend`.
 - **Rolling-deploy (`D -> H`) and wrapper drift**: altering or dropping columns
   on a local table without updating dependent `Distributed` wrappers or
   `MATERIALIZED VIEW` target tables; dropping or renaming columns while old
@@ -47,12 +42,8 @@ Inspect ordered migrations, `CREATE`/`ALTER`/`DROP` DDL, `remote_servers.xml`,
 
 ## Not a finding
 
-- Plain `ENGINE = MergeTree` (or `ReplacingMergeTree`, `AggregatingMergeTree`)
-  without `ON CLUSTER` on ClickHouse Cloud (`SharedMergeTree` conversion and
-  `Shared` DB replication are automatic).
-- Argless `ReplicatedMergeTree()` when `default_replica_path`/
-  `default_replica_name` or `DatabaseReplicated` defaults are configured in the
-  pinned server config.
+- Deployment-valid engine, cluster-clause, or replica-path defaults covered by
+  the active deployment context's `Not a finding` rules.
 - Appending a brand-new defaultless `ADD COLUMN` to `ORDER BY` in the same
   `ALTER TABLE`, or `EXCHANGE TABLES` atomic swap on `Atomic`, `Replicated`, or
   `Shared` databases.

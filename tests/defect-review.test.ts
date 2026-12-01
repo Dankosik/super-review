@@ -5,6 +5,7 @@ import { relative, resolve } from "node:path";
 const root = resolve(import.meta.dir, "..");
 const skill = resolve(root, "skills/defect-review");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
+const flat = (path: string) => read(path).replace(/\s+/g, " ");
 function files(path: string): string[] {
   return readdirSync(path, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? files(resolve(path, entry.name)) : [resolve(path, entry.name)]);
 }
@@ -28,10 +29,10 @@ test("the workflow's lens table and the lens resources name the same eight lense
 });
 
 test("a bug needs a traced effect, a stated basis, a harm and a survived challenge", () => {
-  const contract = read("skills/defect-review/references/contract.md");
+  const contract = flat("skills/defect-review/references/contract.md");
   for (const part of ["**The effect, traced.**", "**The expectation and its basis.**", "**The harm.**", "**A survived challenge.**"]) expect(contract).toContain(part);
   expect(contract).toContain("A candidate whose trace has a gap is **unproven**");
-  expect(contract).toContain("For a library it is anything the public interface's types and\ndocumentation admit");
+  expect(contract).toContain("For a library it is anything the public interface's types and documentation admit");
   expect(contract).toContain("Read the removed lines");
   const template = read("skills/defect-review/assets/finding-template.md");
   for (const basis of ["`written`", "`declared`", "`principle`"]) {
@@ -42,15 +43,15 @@ test("a bug needs a traced effect, a stated basis, a harm and a survived challen
 });
 
 test("a written promise is not a gate and a document does not settle a claim", () => {
-  expect(read("skills/defect-review/SKILL.md")).toContain("A written promise is one basis among several, not a precondition.");
-  const contract = read("skills/defect-review/references/contract.md");
-  expect(contract).toContain("Nothing has to be\nwritten down in advance for something to be a bug.");
+  expect(flat("skills/defect-review/SKILL.md")).toContain("A written promise is one basis among several, not a precondition.");
+  const contract = flat("skills/defect-review/references/contract.md");
+  expect(contract).toContain("Nothing has to be written down in advance for something to be a bug.");
   expect(contract).toContain("It does not settle the claim.");
   expect(contract).toContain("**disputed**");
 });
 
 test("the challenge is independent and its verdicts are arguments the orchestrator checks", () => {
-  const challenge = read("skills/defect-review/references/challenge.md").replace(/\s+/g, " ");
+  const challenge = flat("skills/defect-review/references/challenge.md");
   const template = read("skills/defect-review/assets/finding-template.md");
   for (const verdict of ["`stands`", "`falls`", "`disputed`"]) {
     expect(challenge).toContain(verdict);
@@ -59,21 +60,22 @@ test("the challenge is independent and its verdicts are arguments the orchestrat
   expect(challenge).toContain("It does not get the reader's reasoning");
   expect(challenge).toContain("Doubt is not a verdict.");
   const workflow = read("skills/defect-review/references/workflow.md");
-  expect(workflow).toContain("Strip the reader's reasoning");
+  const flatWorkflow = flat("skills/defect-review/references/workflow.md");
+  expect(flatWorkflow).toContain("Strip the reader's reasoning");
   expect(workflow).toContain("**Walk each trace yourself.**");
   expect(workflow).toContain("**Weigh the challenge as an argument, not a ruling.**");
   for (const outcome of ["| bug |", "| disputed |", "| drift |", "| rule violation |", "| unproven |", "| rejected |"]) expect(workflow).toContain(outcome);
-  expect(workflow).toContain("Give it the same materials, lens included");
-  expect(read("adapters/claude/plugin/agents/defect-challenger.md")).toContain("you are not told what\nanyone hopes for");
+  expect(flatWorkflow).toContain("Give it the same materials, lens included");
+  expect(flat("adapters/claude/plugin/agents/defect-challenger.md")).toContain("you are not told what anyone hopes for");
 });
 
 test("the review only reads: nothing is built or run and no role can write", () => {
-  const contract = read("skills/defect-review/references/contract.md");
-  expect(contract).toContain("This review reads. It does not build, run tests or any project code, write\nfiles, or clone, copy or check out the repository.");
+  const contract = flat("skills/defect-review/references/contract.md");
+  expect(contract).toContain("This review reads. It does not build, run tests or any project code, write files, or clone, copy or check out the repository.");
   expect(tools("defect-orchestrator")).toEqual(["Agent", "Bash", "Glob", "Grep", "Read"]);
   for (const role of ["defect-specialist", "defect-challenger"]) expect(tools(role)).toEqual(["Bash", "Glob", "Grep", "Read"]);
   for (const role of ["defect-orchestrator", "defect-specialist", "defect-challenger"]) {
-    const text = read(`adapters/claude/plugin/agents/${role}.md`).replace(/\s+/g, " ");
+    const text = flat(`adapters/claude/plugin/agents/${role}.md`);
     expect(text).toContain("Never clone, copy, check out, build or run the reviewed project");
     expect(text).toContain("user's checkout");
   }

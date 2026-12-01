@@ -18,12 +18,11 @@ const owners: Record<string, string> = {
 
 test("Java routing, exclusions and owner identities stay in native instruction packages", () => {
   const routing = read("skills/super-review/references/languages.md");
-  const contract = read("skills/super-review/references/review-contract.md");
   const context = read("skills/super-review/references/languages/java.md");
   expect(routing).toContain("languages/java.md");
   expect(routing).toContain(".java");
-  expect(contract).toContain("src/test/java");
-  expect(contract).toContain("target/generated-sources");
+  expect(context).toContain("src/test/java");
+  expect(context).toContain("target/generated-sources");
   expect(context).toContain("TestFactory.java");
   expect(context).toContain("../languages.md");
   expect(read("skills/super-review/SKILL.md")).toContain("references/languages.md");

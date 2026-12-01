@@ -1,10 +1,5 @@
 # Self-managed ClickHouse context
 
-Self-managed ClickHouse (OSS or Altinity builds with ClickHouse Keeper or
-ZooKeeper, v24-25+) and ClickHouse Cloud (`SharedMergeTree`) have separate
-deployment contexts. Non-ClickHouse databases are listed as excluded, never
-reviewed by analogy.
-
 ## Where Self-managed ClickHouse projects state their baseline
 
 Server image tag and version in Dockerfiles, Compose (`clickhouse/clickhouse-server:<tag>`,

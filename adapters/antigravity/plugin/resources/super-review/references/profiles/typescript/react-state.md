@@ -27,8 +27,3 @@ switching controlled and default props alters lifetime and intermediate UI:
 verify initialization, writers, and consumers before proposing a new owner, or
 leave the remedy unresolved. Hook dependency bugs, races, and render counts
 stay outside this profile.
-
-Background: [state structure](https://react.dev/learn/choosing-the-state-structure),
-[Effects versus derivation](https://react.dev/learn/you-might-not-need-an-effect),
-[Action state](https://react.dev/reference/react/useActionState),
-[optimistic state](https://react.dev/reference/react/useOptimistic).

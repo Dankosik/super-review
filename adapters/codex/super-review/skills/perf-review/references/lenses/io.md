@@ -16,9 +16,9 @@ needs?**
 
 ## Look for
 
-For each call that leaves the process or crosses into the OS or browser layout
-engine (database, network, RPC, cache, file, socket, syscall, storage, DOM
-layout), count how many times one unit makes it and what sets that number.
+For each call that leaves the process or forces an OS, storage, or rendering
+engine sync (database, network, RPC, cache, file, socket, syscall, storage,
+render layout), count how many times one unit makes it and what sets that number.
 
 - **N+1 reads and per-element writes**: a query, lazy relation load, RPC,
   cache lookup, insert, update, or storage transaction per item inside a loop
@@ -35,9 +35,10 @@ layout), count how many times one unit makes it and what sets that number.
 - **Over-reading and over-serializing**: reading an entire file or response to
   inspect a prefix or one field, or serializing unused fields per row across a
   network or client/server boundary.
-- **Forced layout or broad style invalidation**: interleaving DOM geometry
-  reads with writes per item, animating layout properties instead of compositor
-  properties, or invalidating styles at the document root per tick.
+- **Interleaved read/write flushes or render invalidations**: interleaving
+  state/geometry reads with writes per item so each pass forces a synchronous
+  flush or recalculation, or invalidating a broad root/tree per tick when a
+  scoped update suffices.
 - **Unindexed hot queries**: filtering, joining, or sorting on columns no
   migration index covers. Without a query plan or table sizes, the candidate
   stays unproven.

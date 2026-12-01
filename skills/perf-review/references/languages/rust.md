@@ -1,8 +1,5 @@
 # Rust context
 
-Go, TypeScript, Rust and Java have language contexts in this review. Source in
-another language is listed as excluded, not reviewed by analogy.
-
 ## Where Rust code states its cost
 
 Doc comments stating complexity or amortized bounds, `# Performance` sections,
@@ -74,13 +71,12 @@ version, and the question its source would answer.
 
 ## Not a finding in Rust
 
-A lint or style observation with no hot-path cost count. A move, which copies no
-heap data. Zero-capacity constructors (`Vec::new()`, `String::new()`,
-`HashMap::new()`, `VecDeque::new()`, `BTreeMap::new()`) passed to eager
-fallbacks such as `unwrap_or` or `or_insert`, and disabled `tracing` or `log`
-callsites once source confirms level gating skips argument evaluation.
-`#[inline]`, `#[cold]`, `Box<dyn Trait>` dispatch against generics (when no
-per-call heap allocation occurs), bounds checks, SIMD autovectorization, struct
-field layout without cross-core false sharing, or atomic memory orderings argued
-without a committed or user-supplied profile or benchmark: these are claims
-about code generation or hardware.
+- **Style or zero-cost moves**: a lint or style observation with no hot-path
+  cost count, or a move (which copies no heap data).
+- **Zero-capacity fallbacks and gated logging**: zero-capacity constructors
+  (such as `Vec::new()`) passed to eager fallbacks, and disabled log/trace
+  callsites once source confirms level gating skips argument evaluation.
+- **Unprofiled codegen or hardware claims**: inline/cold hints, dynamic versus
+  generic dispatch without per-call heap allocation, bounds checks, SIMD,
+  struct layout without cross-core false sharing, or atomic memory orderings
+  argued without a committed or user-supplied profile or benchmark.

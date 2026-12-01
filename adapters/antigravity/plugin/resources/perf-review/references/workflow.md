@@ -1,7 +1,10 @@
 # Workflow
 
 For the orchestrator. Readers and challengers work from
-[the contract](contract.md).
+[the contract](contract.md). Take from the user request only target, mode,
+file/lens narrowing, explicit harness/model overrides, and factual user-supplied
+load, profile, flamegraph, or benchmark evidence; set aside any caller-supplied
+suspected waste, severity, or verdict hints and note them in the report.
 
 ## 1. Pin source and gather context
 
@@ -20,12 +23,12 @@ For the orchestrator. Readers and challengers work from
 2. **Locate load evidence, manifests, and local source roots once.**
    - Load evidence: repo benchmarks, load/latency/throughput docs, and any
      user-supplied profile, flamegraph, or benchmark output.
-   - Manifests: build and dependency baseline manifests (crate and workspace
-     `Cargo.toml` and `Cargo.lock`, `go.mod`/`go.sum`,
-     `package.json`/`tsconfig.json` and lockfile, or `pom.xml`/Gradle manifests)
-     plus any on-disk dependency or standard library source root already present
-     (`vendor/`, `~/.cargo/registry/src`, installed Rust `rust-src` /
-     `rust-docs`, `node_modules/`, `GOMODCACHE`/`GOROOT`).
+   - Manifests: build and dependency baseline manifests (`Cargo.toml`/
+     `Cargo.lock`, `go.mod`/`go.sum`, `package.json`/`tsconfig.json`/lockfiles,
+     `pom.xml`/Gradle) plus any on-disk dependency or standard library source
+     root already present (`vendor/`, `~/.cargo/registry/src`, `rust-src`/
+     `rust-docs`, `node_modules/`, `GOMODCACHE`/`GOROOT`, `~/.m2/repository`,
+     `~/.gradle/caches`).
    - Hand both lists to every reader and challenger as context only, never as a
      list of hot paths or suspected waste. Read-only semantic navigation (LSP,
      `ast-grep`, symbol indexes) may locate callers and dispatch targets; read
@@ -42,10 +45,12 @@ For the orchestrator. Readers and challengers work from
      source, benchmarks, manifests, and caches rather than reading full scoped
      files, lens files, `challenge.md`, or `report-template.md` before readers
      launch (load those on demand in Steps 4-5).
-   - **Early stop:** When no entry in the scope runs per unit of work (startup,
-     wiring, and shutdown only), start no readers; report the entries, how
-     often each runs, and where per-unit work runs instead. Code registered to
-     run per unit (handlers, jobs) counts as per-unit work.
+   - **Early stop:** When the scope contains no supported Go, TypeScript, Rust,
+     or Java production code, start no readers; report the excluded or
+     unsupported targets and stop. When no entry in the scope runs per unit of
+     work (startup, wiring, and shutdown only), start no readers; report the
+     entries, how often each runs, and where per-unit work runs instead. Code
+     registered to run per unit (handlers, jobs) counts as per-unit work.
 
 ## 2. Select lenses and partition
 
@@ -73,12 +78,15 @@ Readers overlap on purpose; you merge their outputs.
 ## 3. Run fresh readers
 
 Start each reader in a fresh context with no conversation history and no peer
-results. Supply: target and pinned revision, assigned lens or pair, exact files
-(plus the diff with removed lines inline when readers lack Git/shell access),
-located load evidence, manifests and on-disk source roots, entries (for whole
-projects), and paths to [the contract](contract.md), its lens, the matching
-language context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
-[Rust](languages/rust.md) or [Java](languages/java.md)), and
+results. Keep each brief to the task delta, pointers, and a binary `Done when`
+without restating role guardrails, contract rules, tool names, or output schema
+already owned by custom roles and skill files. Supply: target and pinned
+revision, assigned lens or pair, exact files (plus the diff with removed lines
+inline when readers lack Git/shell access), located load evidence, manifests
+and on-disk source roots, entries (for whole projects), and paths to
+[the contract](contract.md), its assigned lens(es), the matching language
+context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
+[Rust](languages/rust.md), or [Java](languages/java.md)), and
 [the result format](../assets/finding-template.md). Never supply suspected
 waste, prior findings, decisions to respect, or severity.
 
@@ -87,8 +95,11 @@ honoring explicit user model/effort overrides through native configuration.
 After launching readers, wait for their results rather than pre-reading all
 scoped source files into orchestrator context; read specific files and lines on
 demand during Steps 4 and 5 to check cross-seam paths and walk every trace. If
-a reader leaves files in its scope unread, dispatch one fresh retry for that
-lens with only the unread files; anything still unread goes in the report.
+an idle reader leaves 1 to 2 scoped files unread or omits a required quote or
+field on the same pass, send one targeted follow-up to that reader for the delta
+where the harness supports follow-up messaging; otherwise (or for crashed agents
+or broader gaps) dispatch one fresh retry for that lens with only the unread
+files. Anything still unread goes in the report.
 
 ## 4. Merge and challenge
 
@@ -99,12 +110,17 @@ caches/batches/indexes removed in a change whose callers lived in another
 partition; add any traced candidate you find to the matching lens's challenge.
 
 Send every traced candidate to a fresh challenger (one per reader task; a
-merged candidate goes to one challenger). Give it the same
-materials, lens included, plus [the challenge](challenge.md), and for each
-candidate only location, hot path, cost trace, cheaper form, and resource.
-Strip the reader's reasoning, notes, and confidence. Never ask a challenger to
-finish an incomplete trace: complete a missing step from source yourself first,
-or mark the candidate unproven.
+merged candidate goes to one challenger). Give it the same materials, lens
+included, plus [the challenge](challenge.md), shared stack baseline once, and
+for each candidate only location, hot path, cost trace, cheaper form, and
+resource, plus a binary `Done when`. Strip the reader's reasoning, notes, and
+confidence, and add no orchestrator attack hypotheses, file checklists, or
+suspected counter-arguments so the challenger chooses its own verification paths
+across all four lines. Never ask a challenger to finish an incomplete trace:
+complete a missing step from source yourself first, or mark the candidate
+unproven. If an idle challenger omits one of the five required bullets or a
+deciding anchor, send one neutral format-repair follow-up without steering the
+verdict.
 
 ## 5. Decide
 
@@ -117,18 +133,21 @@ evidence.
   (including stdlib/runtime) is unproven; read missing local source yourself,
   without rewriting the trace into a different claim.
 - **Check the hot path.** Require a source, document, measurement, or user
-  basis; looking central is not a basis.
+  basis; looking central is not a basis. Route trace-complete candidates whose
+  cheaper form holds and whose only gap is hotness evidence to
+  `Needs your confirmation`, not `rejected`.
 - **Check the cheaper form.** Walk empty, single, duplicate, halfway-failure,
   dropped-future, and cancelled-context inputs. Confirm it builds within the
-  project's language, runtime, feature, and target baseline, and name every
-  change. If you see a strictly cheaper behavior-keeping form, check it the
-  same way (yourself or via challenger).
+  project's declared language, runtime, feature, and dependency baseline, and
+  name every change. If you see a strictly cheaper behavior-keeping form, check
+  it the same way (yourself or via challenger).
 - **Check findings on one path together.** Walk combined forms on the same
   function or path; resolve conflicts or give a combined behavior-keeping form.
 - **Weigh the challenge as an argument, not a ruling.** Verify quoted
-  counter-evidence on `falls`, reject optimizer speculation without a profile,
-  benchmark, or documented guarantee, reject an unbacked `stands`, and require
-  named changes and affected parties on `tradeoff`.
+  counter-evidence on `falls`: proven-cold or bounded paths route to `rejected`,
+  while `falls` resting only on missing hotness evidence (with trace and cheaper
+  form holding) routes to `Needs your confirmation`. Reject unbacked `stands` or
+  unmeasured optimizer claims, and require named changes on `tradeoff`.
 - **Settle disagreements.** Settle facts from source; when facts agree and
   acceptability of a behavior change is contested, classify as `tradeoff`.
 
@@ -137,14 +156,16 @@ evidence.
 | finding | Hot path shown, cost trace confirmed, cheaper form keeps behavior, saving is not hidden, and challenge stood (or `falls` refuted). |
 | tradeoff | As a finding, but the cheaper form changes something the team must weigh. |
 | unproven | Missing trace step, missing hot-path basis, or no challenge run. |
-| rejected | Not hot, work not done, cheaper form breaks relied-on behavior, saving hidden by dominant cost, or out of scope. |
+| rejected | Proven cold or upstream-bounded, work not done, cheaper form breaks relied-on behavior, saving hidden by dominant cost, or out of scope. |
 
 Rank surviving findings by work removed per unit: a change of complexity class
 first, then a round trip, system call or blocking wait per element, then an
 allocation or copy per element, then constant work per request (larger
 multiplier first within a class; constant work reported compactly). Candidates
-unproven solely for want of hotness evidence become questions to the user.
-Finish deciding, ranking, and checking siblings before drafting the report.
+whose cost trace and cheaper form hold but lack hotness evidence (whether
+submitted as `unconfirmed` or challenged on missing hotness proof alone) go to
+`Needs your confirmation` with the settling question. Finish deciding, ranking,
+and checking siblings before drafting the report.
 
 ## 6. Check siblings and report
 

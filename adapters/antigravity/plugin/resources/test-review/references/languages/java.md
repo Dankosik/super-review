@@ -16,40 +16,35 @@ another language are listed as excluded.
 ## Choosing a mutant
 
 Java's compiler enforces checked exceptions, method signatures, sealed switch
-exhaustiveness and final-variable assignment: a mutant that fails `javac`
-proves nothing about the tests.
+exhaustiveness, and `final` assignment: a mutant that fails `javac` proves
+nothing about the tests.
 
-Forms a plausible Java mistake takes:
+Java-specific mistakes worth probing (beyond generic classes in `questions/`):
 
-- `<` for `<=`, `BigDecimal.equals` in place of `compareTo` == 0, `==` on boxed
-  `Integer`/`Long`, or `int` overflow before widening to `long`.
-- Changing an exception type so Spring's `@Transactional` no longer rolls back
-  (or omitting `rollbackFor`), or self-invoking a `@Transactional`/`@Async`
-  method on `this`.
-- Swapping `Optional.orElseGet` for eager `orElse` with a side effect, or
-  replacing `.orElseThrow(...)` with `.orElse(defaultValue)`.
-- Dropping a field from a DTO mapper, JPA specification predicate, `@Cacheable`
-  key, or `equals`/`hashCode`.
-- Catching and logging an exception while returning `200 OK` or an empty list,
-  or dropping `@Valid` on a nested collection/request parameter.
+- `BigDecimal.equals` in place of `compareTo == 0`, `==` on boxed primitives,
+  or `int` overflow before widening to `long`.
+- Breaking Spring proxy or rollback semantics: self-invoking `@Transactional`/
+  `@Async` on `this`, or throwing a checked exception without `rollbackFor`.
+- Swapping lazy `Optional.orElseGet` for eager `orElse` with side effects, or
+  dropping nested `@Valid` on a request parameter or collection element.
 
 ## Writing a witness
 
 Write the witness in the module's existing JUnit/AssertJ/MockMvc/Testcontainers
 idiom. Inject `java.time.Clock` rather than calling `Thread.sleep`; synchronize
-concurrent work with `CountDownLatch`, `CompletableFuture` or bounded Awaitility
-predicates over observable state; and in `@DataJpaTest` / `@Transactional`
-tests flush and clear the `EntityManager` (`flush()` + `clear()`) when pinning
+concurrent work with `CountDownLatch`, `CompletableFuture`, or bounded
+Awaitility predicates over observable state. In `@DataJpaTest`/`@Transactional`
+tests, flush and clear the `EntityManager` (`flush()` + `clear()`) when pinning
 persistence mappings so assertions read the database rather than the first-level
-cache! Assert observable responses, persisted state or thrown causes rather than
-`Mockito.verify` choreography on internal collaborators.
+cache. Assert observable responses, persisted state, or thrown causes rather
+than `Mockito.verify` choreography on internal collaborators.
 
 ## Reading a test for stability
 
 `@Transactional` tests that never `flush()` (hiding SQL constraint violations),
-shared mutable state across `@SpringBootTest` cached contexts or uncleaned DB
+shared mutable state across cached `@SpringBootTest` contexts or uncleaned DB
 tables/Testcontainers, `HashMap`/`HashSet` iteration order asserted as a list,
-`LocalDateTime.now()` / default JVM timezone, `Thread.sleep` races, and fixed
+`LocalDateTime.now()` or default JVM timezone, `Thread.sleep` races, and fixed
 server ports (`DEFINED_PORT` instead of `RANDOM_PORT`) produce flaky or
 false-green tests.
 
@@ -63,4 +58,4 @@ or downloads; when absent, record the assumption.
 ## Not a finding in Java
 
 Generated boilerplate (`record` accessors, Lombok getters) nobody promised
-custom behavior on. AssertJ versus JUnit assertion-library style preferences.
+custom behavior on. AssertJ vs JUnit assertion-library style preferences.

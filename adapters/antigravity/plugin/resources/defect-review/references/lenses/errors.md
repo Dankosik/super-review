@@ -24,22 +24,20 @@ Someone acts on each.
 
 ## Look for
 
-List the distinct causes that can fail the operation: each fallible call,
-early return, cancellation, deadline and dependency failure. Follow each to
-every place it is reported, reading every conversion on the way (`From`
-implementations, `map_err`, `?`, catch-all arms). A conversion is where a
-cause is renamed.
+Trace each distinct failure cause (fallible call, early return, cancellation,
+deadline, and dependency failure) to every reporting channel, reading every
+error conversion, wrapper, and catch-all branch along the way. A conversion is
+where a cause is renamed.
 
 - One cause under another's name: a file that cannot be read reported as
   rejected credentials, a caller leaving reported as a timeout.
 - A catch-all that folds a distinguishable cause into a general one when a
   name for it exists.
-- A swallowed error: mapped to `None`, an empty result, or a default (`ok()`,
-  `unwrap_or_default`, `filter_map(Result::ok)` dropping failed batch items, an
-  error status inside a resolved response left unchecked, or an empty `catch`)
-  with nothing recording it, or where the caller acts on the substitute as fact:
-  "could not check" taken for "not there", a failed write shown as succeeded, or
-  a failed lookup taken for the permissive default (fail-open).
+- A swallowed error: mapped to absence, an empty result, or a default (silently
+  dropping failed batch items, leaving an error status inside a resolved
+  response unchecked, or an empty catch block) with nothing recording it, or
+  where callers act on the substitute as fact ("could not check" taken for
+  "not there", failed write shown as success, or fail-open lookup default).
 - An early return or failure skipping `finally` or guard cleanup, leaving an
   in-flight flag or lock permanently stuck.
 - The returned error says one thing and the metric label or log event

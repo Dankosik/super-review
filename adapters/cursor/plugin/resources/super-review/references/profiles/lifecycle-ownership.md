@@ -28,5 +28,4 @@ framework, replace contexts, or add goroutines to make code look idiomatic.
 
 Show which responsibility becomes local and what extra state or coupling the
 proposal introduces. Preserve timing and cleanup contracts. Do not search for
-leaks, races, missing closes, or missing joins. Apply the owner's effective team
-rule; this profile cannot bypass its disable, replacement, or conflict.
+leaks, races, missing closes, or missing joins.

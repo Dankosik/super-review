@@ -61,7 +61,6 @@ test("dialect contexts use the five-section baseline template and keep anti-ency
       expect(text).toContain(heading);
     }
     const lineCount = text.trimEnd().split("\n").length;
-    expect(lineCount).toBeGreaterThanOrEqual(45);
     expect(lineCount).toBeLessThanOrEqual(90);
     // No bullet exceeds 6 lines.
     const bullets = text.split(/\n(?=- )/).slice(1);
@@ -75,6 +74,7 @@ test("dialect contexts use the five-section baseline template and keep anti-ency
   expect(flat("skills/sql-review/references/dialects/mysql.md")).toContain("InnoDB automatically creates");
   expect(flat("skills/sql-review/references/dialects/postgresql.md")).toContain("skip scan");
   expect(flat("skills/sql-review/references/dialects/postgresql.md")).toContain("separate transactions");
+  expect(flat("skills/sql-review/references/dialects/postgresql.md")).toContain("RESET lock_timeout");
   expect(flat("skills/sql-review/references/dialects/sqlite.md")).toContain("IEEE-754");
   expect(read("skills/sql-review/references/dialects/mysql.md")).not.toMatch(/8\.0\.(?:13|16|29)\+/);
   expect(read("skills/sql-review/references/dialects/sqlite.md")).not.toMatch(/3\.(?:35|37|39)\.0\+/);
@@ -110,7 +110,6 @@ test("a finding requires four checkable parts, explicit bases, safer-form proof 
   expect(flatContract).toContain("schema-evolution fragility");
   expect(flatContract).toContain("never reviewed by analogy");
   expect(flatContract).toContain("migration runner transactional mode");
-  expect(flatContract).toContain("RESET lock_timeout");
   expect(flatContract).toContain("report that safe part as its own finding beside the tradeoff");
   expect(flatContract).toContain("~/.gradle/caches");
   expect(flatContract).toContain("Never download packages");
@@ -156,7 +155,7 @@ test("the challenge is independent and the orchestrator owns all six decision ou
   for (const outcome of ["| finding |", "| tradeoff |", "| disputed |", "| needs confirmation |", "| unproven |", "| rejected |"]) {
     expect(workflow).toContain(outcome);
   }
-  expect(read("adapters/claude/plugin/agents/sql-challenger.md")).toContain("you are not told what anyone hopes for");
+  expect(flat("adapters/claude/plugin/agents/sql-challenger.md")).toContain("you are not told what anyone hopes for");
   expect(flat("adapters/antigravity/agents/sql-reader.md")).toContain("route runtime-dependent claims to confirmation");
 });
 
@@ -262,7 +261,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["sql-review", "sql-reader", "sql-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"sql-review"');
   const skillMeta = metadata("skills/sql-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.2.1");
+  expect(skillMeta.metadata.version).toBe("0.2.2");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/sql-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);

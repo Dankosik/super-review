@@ -28,7 +28,8 @@ Mutants that show most:
 - One cause reported under a neighboring failure's variant, status or label.
 - A distinguishable cause folded into the general arm.
 - A failure or missing state turned into success, absence or a silent fallback
-  (`unwrap_or_default`, `else { return Ok(()); }`, or a wildcard `_` arm).
+  (default-on-error, early ok-return on absence, or a catch-all wildcard
+  branch).
 - The recording skipped on one early return, or done twice.
 - A fresh duration passed where the remaining budget was computed; a limit
   removed from one wait.

@@ -37,9 +37,3 @@ reloads/eviction or equate URL change with unmount. Preserve explicit URL/sessio
 ownership and continuous operations that must outlive a hidden route. State
 placement advice needs a demonstrated ownership benefit, not a retention claim
 inferred solely from navigation.
-
-Background: [data fetching](https://nextjs.org/docs/app/getting-started/fetching-data),
-[Cache Components](https://nextjs.org/docs/app/getting-started/cache-components),
-[mutating data](https://nextjs.org/docs/app/getting-started/mutating-data),
-[revalidation](https://nextjs.org/docs/app/getting-started/revalidating),
-[Activity navigation](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents).

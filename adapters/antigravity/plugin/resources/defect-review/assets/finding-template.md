@@ -6,10 +6,12 @@ you read. No fixes and no remarks on readability.
 ## Reader result
 
 - Lens and scope.
-- Read: files and symbols read in full, callers and dependency source
-  consulted, documents used. What in scope you could not read.
+- Coverage: confirm `all N/N scoped files read` (or exact unread/partial
+  paths), plus only non-scoped callers, docs, or dependency files that anchored
+  a claim or settled a boundary.
 
-With no candidates, say so.
+With no candidates, end with `Candidates: none.` and stop (omit cleared-item
+summaries).
 
 ### <number>. <what goes wrong, for whom, in one line>
 
@@ -30,6 +32,11 @@ With no candidates, say so.
   purpose, quoted with its reason, or `none found`.
 
 ## Challenger result
+
+Keep all five bullets per claim (do not compress into a summary table or single
+paragraph) so every line of attack is auditable. Report delta evidence only:
+cite verified anchors, independent counter-checks, and any breaking line
+without re-narrating confirmed reader steps.
 
 ### <number>. `stands` | `falls` | `disputed` | no verdict
 

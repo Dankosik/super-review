@@ -34,9 +34,3 @@ an intended mount run or post-commit DOM read; a ref has non-Effect readers or
 independent mutable storage; or server output before hydration carries meaning.
 Preserve Hook order, closure captures, cleanup symmetry, and existing form or
 handler conventions; leave duplicated state ownership to `data-flow`.
-
-Background: [custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks),
-[Effect lifecycle](https://react.dev/learn/lifecycle-of-reactive-effects),
-[React 19 Actions](https://react.dev/blog/2024/12/05/react-19),
-[Effect Events](https://react.dev/reference/react/useEffectEvent),
-[browser-only rendering](https://react.dev/reference/react-dom/browser).

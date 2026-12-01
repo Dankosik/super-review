@@ -36,7 +36,3 @@ added. A transparent repository wrapper without its own contract is evaluated by
 the abstractions owner; signal that question with an anchor instead of conducting
 another layer-wide pass. Existing programmatic transaction scope can itself tell
 the operation's story clearly; annotations are not a universal replacement.
-
-Background: [service transaction boundaries](https://docs.spring.io/spring-data/jpa/reference/jpa/transactions.html),
-[proxy semantics](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html),
-[programmatic transactions](https://docs.spring.io/spring-framework/reference/data-access/transaction/programmatic.html).

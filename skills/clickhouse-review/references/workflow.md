@@ -1,7 +1,11 @@
 # Workflow
 
 For the orchestrator. Readers and challengers work from
-[the contract](contract.md).
+[the contract](contract.md). Take from the user request only target, mode,
+file/lens narrowing, explicit harness/model overrides, and factual user-supplied
+`EXPLAIN indexes = 1`, `EXPLAIN PLAN`, `system.*`, or `SHOW CREATE TABLE`
+evidence; set aside any caller-supplied suspected issues, severity, or verdict
+hints and note them in the report.
 
 ## 1. Pin source, baseline, and cumulative schema
 
@@ -77,15 +81,18 @@ Readers overlap on purpose; you merge their outputs.
 ## 3. Run fresh readers
 
 Start each reader in a fresh context with no conversation history and no peer
-results. Supply: target and pinned revision, assigned lens or pair, exact
-files, ordered migration and schema snapshot paths (plus the `D..H` diff with
-removed lines inline, cumulative schema up to `HEAD`, effective settings
-profiles, `local -> Distributed` and `source -> MV -> target` dependency maps,
-cluster configs, and needed driver excerpts when readers lack Git/shell
-access), pinned ClickHouse version and deployment baseline, located
-`EXPLAIN indexes = 1` / `system.parts` / `system.query_log` / capacity docs,
-and paths to [the contract](contract.md), its assigned lens(es), the matching
-deployment context ([Self-managed](deployments/self-managed.md) or
+results. Keep each brief to the task delta, pointers, and a binary `Done when`
+without restating role guardrails, contract rules, tool names, or output schema
+already owned by custom roles and skill files. Supply: target and pinned
+revision, assigned lens or pair, exact files, ordered migration and schema
+snapshot paths (plus the `D..H` diff with removed lines inline, cumulative
+schema up to `HEAD`, effective settings profiles, `local -> Distributed` and
+`source -> MV -> target` dependency maps, cluster configs, and needed driver
+excerpts when readers lack Git/shell access), pinned ClickHouse version and
+deployment baseline, located `EXPLAIN indexes = 1` / `system.parts` /
+`system.query_log` / capacity docs, and paths to [the contract](contract.md),
+its assigned lens(es), the matching deployment context
+([Self-managed](deployments/self-managed.md) or
 [ClickHouse Cloud](deployments/cloud.md), or both when deployment is unstated
 or hybrid), and [the result format](../assets/finding-template.md). Never
 supply suspected issues, prior findings, decisions to respect, or severity.
@@ -95,9 +102,11 @@ honoring explicit user model/effort overrides through native configuration.
 After launching readers, wait for their results rather than pre-reading all
 scoped DDL, config, or client files into orchestrator context; read specific
 files and lines on demand during Steps 4 and 5 to check cross-seam chains and
-every trace. If a reader leaves files in its scope unread, dispatch one fresh
-retry for that lens with only the unread files; anything still unread goes in
-the report.
+every trace. If an idle reader leaves 1 to 2 scoped files unread or omits a
+required quote or field on the same pass, send one targeted follow-up to that
+reader for the delta where the harness supports follow-up messaging; otherwise
+(or for crashed agents or broader gaps) dispatch one fresh retry for that lens
+with only the unread files. Anything still unread goes in the report.
 
 ## 4. Merge and challenge
 
@@ -111,12 +120,20 @@ sharding keys. Add any traced candidate you find to the matching lens's
 challenge.
 
 Send every traced or quoted candidate to a fresh challenger (one per reader
-task; a merged candidate goes to one challenger). Give it the same materials,
-lens included, plus [the challenge](challenge.md), and for each candidate only
-location, ClickHouse baseline, mechanism, basis, impact, and safer form. Strip
-the reader's reasoning, notes, and confidence. Never ask a challenger to finish
-an incomplete trace: complete a missing step from source yourself first, or
-mark the candidate unproven.
+task; a merged candidate goes to one challenger). Give it explicit paths to
+[the contract](contract.md), [the challenge](challenge.md), its assigned
+lens(es), the matching deployment context(s),
+[the result format](../assets/finding-template.md), pinned source, cumulative
+schema/migration paths, configs, and dependency maps, shared ClickHouse
+baseline once, and for each candidate only location, ClickHouse baseline delta,
+mechanism, basis, impact, and safer form, plus a binary `Done when`. Strip the
+reader's reasoning, notes, and confidence, and add no orchestrator attack
+hypotheses, file checklists, or suspected counter-arguments so the challenger
+chooses its own verification paths across all four lines. Never ask a challenger
+to finish an incomplete trace: complete a missing step from source yourself
+first, or mark the candidate unproven. If an idle challenger omits one of the
+five required bullets or a deciding anchor, send one neutral format-repair
+follow-up without steering the verdict.
 
 ## 5. Decide
 
@@ -161,24 +178,11 @@ evidence.
 | rejected | Mechanism false on this ClickHouse version/deployment, prevented upstream, safer form invalid or breaks relied-on behavior, or out of scope. |
 
 Rank surviving findings by impact class:
-1. Data loss, silent corruption, or broken security boundary (MV per-block
-   corruption, `POPULATE` gap, `wait_for_async_insert = 0` or
-   `insert_distributed_sync = 0` durable-write drop, `internal_replication =
-   false` duplication, SQL injection, unallowlisted identifier, unbounded
-   destructive delete/drop).
-2. Cluster or ingestion outage (`TOO_MANY_PARTS` from high-cardinality
-   `PARTITION BY` or unbatched inserts, mutation rewrite storm, OOM right-side
-   `JOIN`, N^2 distributed query fan-out, invalid `ON CLUSTER` or engine DDL
-   for the pinned deployment, `D -> H` MV/Distributed break).
-3. Wrong analytical or deduplicated result (`ReplacingMergeTree` read without
-   `FINAL`/`argMax`, `max(is_deleted)` tombstone bug, cross-partition
-   `do_not_merge_across_partitions_select_final = 1`, `join_use_nulls = 0`
-   broken `IS NULL` anti-join, `SummingMergeTree` zero-sum drop, non-deterministic
-   `ANY JOIN` or unordered `LIMIT`).
-4. Provable scan, part, or parse amplification (non-monotonic predicate
-   defeating primary key, broken skipping index `GRANULARITY` or missing
-   `MATERIALIZE INDEX`, `TTL` partial-part rewrites, wide `SELECT *` I/O,
-   unbounded text-format parsing on high-volume ingest).
+1. Data loss, silent corruption, or broken security/parameter boundary.
+2. Cluster, ingestion, or memory outage (part/mutation storms, OOM joins,
+   distributed fan-out, invalid deployment DDL, or `D -> H` breaks).
+3. Wrong analytical, deduplicated, or outer-join result.
+4. Provable scan, part, TTL rewrite, or ingestion-parse amplification.
 5. Provable schema-evolution fragility (reported compactly at the end of
    Findings).
 
@@ -186,17 +190,13 @@ Finish deciding, ranking, and checking siblings before drafting the report.
 
 ## 6. Check siblings and report
 
-Search the repository for siblings of each surviving finding (same
-high-cardinality `PARTITION BY`, row-by-row `ALTER TABLE ... UPDATE`/`DELETE`,
-MV without `-State`/`-Merge`, `ReplacingMergeTree` read without `FINAL`/
-`argMax`, `join_use_nulls = 0` `IS NULL` anti-join, non-`GLOBAL` distributed
-subquery, unbatched single-row insert, `wait_for_async_insert = 0`, or
-unparameterized interpolation elsewhere). Give in-scope siblings to one fresh
-reader with that finding's lens, the finding as pattern, and those files (the
-sole task that receives a known finding); each sibling still needs its own
-trace, challenge, and decision (`pre-existing` if outside the change). A sibling
-in code the user's narrowing left out gets no reader or challenge: list it in
-one line with location and repeated finding.
+Search the repository for siblings sharing each surviving finding's root-cause
+pattern. Give in-scope siblings to one fresh reader with that finding's lens,
+the finding as pattern, and those files (the sole task that receives a known
+finding); each sibling still needs its own trace, challenge, and decision
+(`pre-existing` if outside the change). A sibling in code the user's narrowing
+left out gets no reader or challenge: list it in one line with location and
+repeated finding.
 
 Deliver [the report template](../assets/report-template.md) with every
 surviving finding, tradeoff, disputed item, and confirmation question (never

@@ -14,15 +14,16 @@ when forwarding a candidate, or include its identity when the block travels alon
   policy references.
 - Status: `completed`, `not applicable`, or `unfinished`; adapter enums keep their
   native spelling. For non-applicability give a structural reason.
-- Inspected evidence: verified paths/revisions, complete symbols and relevant uses.
-- Coverage: base/profile results, actual completed subcoverage, and missing required
-  evidence/capability, for each lens of a pair separately. A profile-only task is
-  not a full owner pass.
+- Coverage: confirm all N/N scoped files read in full (or list exact unread or
+  partial paths), plus base/profile subcoverage per lens and only the non-scoped
+  callers, docs, or dependency files that anchored a claim or settled a boundary.
+  A profile-only task is not a full owner pass.
 - New applicability signals: aspect, path/symbol, observed fact and missing question,
   or `none`. Signals are not findings or completed checks.
 
-With no candidates, state that explicitly after the header. Missing required
-coverage remains `unfinished`, never an empty clean result.
+With no candidates, end with `Candidates: none.` and stop (omit cleared-item
+summaries). Missing required coverage remains `unfinished`, never a clean empty
+result.
 
 ## C-<task>-<number>: <concrete observation>
 
@@ -30,7 +31,7 @@ coverage remains `unfinished`, never an empty clean result.
 - Basis: effective rule IDs and contributing profiles; mark convention-only advice.
 - Observation: quoted source evidence and the concrete reading or maintenance burden, using [the contract's vocabulary](../references/review-contract.md#vocabulary) (`load-bearing`, `seam`, `shallow`, smells) where a term fits.
 - Remedy: direct supported improvement (with a minimal type/signature sketch when shape is the point, and the strongest source-backed reason to keep the current form), or `unresolved` naming the exact missing fact or team decision.
-- Next change (structural or cross-file recommendations only; omit for local edits): one realistic change from existing variation (for example, adding a state, rule, or outcome), edit sites before -> after, and whether the compiler catches missed sites.
+- Next change (when the benefit is change locality or compile-time exhaustiveness): one realistic change from existing variation (for example, adding a state, rule, or outcome), edit sites before -> after, and whether the compiler catches missed sites.
 - Preserve: implicated contracts, effects, observable changes (`none` or what callers/operators/logs see differently) and any precondition.
 - Affected files: verified edit sites (including excluded tests or callers forced to update), distinguishing inspected consumers from still-needed context, or `none`.
 

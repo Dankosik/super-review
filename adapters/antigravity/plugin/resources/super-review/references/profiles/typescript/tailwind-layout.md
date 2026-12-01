@@ -23,6 +23,3 @@ remove a JavaScript measurement whose non-style consumers still need it. Tailwin
 v4 supports container utilities natively; do not assume that support or prescribe
 installing a plugin in an older setup. Unknown layout context leaves the affected
 remedy unresolved. No browser execution, visual redesign or performance claim.
-
-Background: [container queries](https://tailwindcss.com/docs/responsive-design)
-and [version differences](https://tailwindcss.com/docs/upgrade-guide).

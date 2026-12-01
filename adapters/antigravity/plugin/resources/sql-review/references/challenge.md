@@ -21,7 +21,7 @@ Take each claim through all four.
    cumulative schema (including renames and later migrations up to `HEAD`), SQL,
    callers, and locked driver source yourself. Confirm every quoted line and
    verify against the dialect context whether the pinned engine already avoids
-   the issue (skip scans, semi-join/antijoin decorrelation, InnoDB auto-FK
+   the issue (skip scans, semi-join/antijoin decorrelation, auto-created FK
    indexes, or pooler/driver behavior).
 2. **The trigger or runtime condition is prevented or unestablished.** Check
    upstream guards, constraints, triggers, tx wrappers, pooler mode, and
@@ -30,11 +30,11 @@ Take each claim through all four.
    only when a claim relies on unconfirmed version, runner tx mode, live
    traffic, scale, cardinality, or planner choice, return `falls` naming the missing runtime check.
 3. **The safer form is invalid or changes semantics or tradeoffs.** Check the
-   sketch against the dialect context, pinned version, migration runner tx mode
-   (`CONCURRENTLY` inside a tx, `SET LOCAL` outside a tx, or `NOT VALID` +
-   `VALIDATE` in one tx), and driver baseline. Walk `NULL`, empty, duplicate,
-   collation, error, and `D -> H` cases. An invalid or behavior-breaking form
-   makes the claim `falls`; a real cost the team must weigh makes it `tradeoff`.
+   sketch against the dialect context, pinned version, migration runner
+   transactional mode (including non-transactional DDL, split-transaction
+   validation, and session vs transaction lock rules), and driver baseline.
+   Walk `NULL`, empty, duplicate, collation, error, and `D -> H` cases. An
+   invalid or behavior-breaking form returns `falls`; a real cost returns `tradeoff`.
 4. **The behavior is a deliberate, reasoned choice or out of scope.** Check for
    a prior ADR, migration note, or schema comment whose stated reason holds on
    this codebase and dialect version and explicitly accepts the shown cost

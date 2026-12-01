@@ -7,60 +7,43 @@ another language is listed as excluded, not reviewed by analogy.
 
 Javadoc (`@throws`, `@return`, nullability notes), nullness and validation
 annotations (`@Nullable`, `@NonNull`, `@NotNull`, `@Valid`), sealed hierarchies
-and enums, checked and documented unchecked exceptions, Spring/Jakarta mapping
-and transaction annotations, SQL/Flyway/Liquibase migrations, and units in
-method, field or configuration-property names (`Duration`, `*Millis`, `*Seconds`).
+and enums, checked and documented unchecked exceptions, framework transaction
+and mapping annotations, SQL migrations, and units in method, field, or config
+property names (`Duration`, `*Millis`, `*Seconds`).
 
-## Semantics to settle before claiming
+## Verify in source
 
-A candidate that rests on one of these must show it from the source, build
-files (`pom.xml`, `build.gradle*`) or the resolved dependency version, not from
-memory.
+The version in use is what Maven (`pom.xml` / lockfile) or Gradle
+(`gradle.lockfile`, version catalog, `build.gradle*`) resolves, never memory.
+Inspect on-disk dependency sources (`~/.m2/repository`, `~/.gradle/caches`),
+`application.yml`/`properties`, and local JDK sources without running builds or
+downloads. When absent on disk, mark only that step `unproven` and name the
+artifact, version, and unresolved question.
 
-- **Proxy boundaries (`@Transactional`, `@Async`, `@Cacheable`, security).**
-  Spring AOP proxies intercept calls entering a bean from outside. Calling a
-  annotated method on `this` (including a `private` helper) bypasses the proxy.
-  By default `@Transactional` rolls back on unchecked `RuntimeException` and
-  `Error`, **not** on checked exceptions unless `rollbackFor` names them;
-  catching and swallowing an exception inside the method leaves the transaction
-  marked or committed depending on propagation.
-- **Nulls, collections and streams.** `List.of`, `Set.of`, `Map.of` and
-  `List.copyOf` reject `null` elements with `NullPointerException` and reject
-  mutation with `UnsupportedOperationException`. `Arrays.asList` permits `null`
-  and `set`, rejects `add`/`remove`, and aliases the backing array.
-  `Collectors.toMap` throws `IllegalStateException` on duplicate keys without a
-  merge function and throws `NullPointerException` when a mapped value is
-  `null`. `Files.lines` and `Files.walk` hold OS descriptors until the returned
-  `Stream` is closed.
-- **Equality, numbers and dates.** `==` on boxed primitives (`Integer`, `Long`)
-  compares object identity outside `[-128, 127]`. `BigDecimal.equals` compares
-  both value and scale (`new BigDecimal("1.0").equals(new BigDecimal("1.00"))`
-  is `false`; `compareTo` compares numeric value). Mutating fields used by
-  `equals`/`hashCode` while an object sits in a `HashSet` or `HashMap` loses the
-  entry; JPA entity equality on mutable or unassigned IDs breaks set membership
-  across flush. Integer division and `int` multiplication (`timeoutSeconds *
-  1000`) overflow in `int` before widening to `long`.
-- **Eager fallbacks and async errors.** `Optional.orElse(expr)` evaluates `expr`
-  even when a value is present (`orElseGet` is lazy). `ExecutorService.submit`
-  stores uncaught exceptions inside the `Future`; dropping that `Future`, or
-  throwing from a `void` `@Async` method with no handler, loses the failure
-  from callers. `Thread.interrupt()` is cleared when `InterruptedException` is
-  caught unless restored.
-- **Validation traps.** `@Valid` on a Spring controller parameter rejects an
-  invalid payload unless an `Errors`/`BindingResult` parameter immediately
-  follows it; bean validation on fields of a `List<T>` requires `@Valid` on the
-  container or type use, and respects only active validation groups.
+## Questions to settle before claiming
 
-## Dependencies
-
-The version in use is the one Maven (`pom.xml` / lockfile) or Gradle
-(`gradle.lockfile`, version catalog, `build.gradle*`) resolves. Read dependency
-sources where already present on disk (`~/.m2/repository`, `~/.gradle/caches`)
-without running Maven/Gradle or downloading artifacts. When absent on disk,
-name the artifact, version and unresolved step as an assumption.
+- **Proxy and transaction boundaries**: does an internal `this` call bypass an
+  AOP proxy (`@Transactional`, `@Async`, `@Cacheable`, security), or does a
+  checked exception or swallowed failure leave a transaction committed against
+  its rollback rules? Verify proxy mode and defaults in the locked framework
+  source and config.
+- **Nulls, collections, and resource streams**: can `null`, duplicate keys, or
+  mutation reach an unmodifiable or fixed-size collection, or does an I/O-backed
+  stream (`Files.lines`, `Files.walk`) leak OS descriptors without
+  try-with-resources?
+- **Identity, equality, and numeric overflow**: does `==` compare boxed
+  primitives, does `BigDecimal.equals` reject equal values with different
+  scales, do mutable or unassigned entity keys break `Set`/`Map` membership, or
+  does `int` arithmetic overflow before widening to `long`?
+- **Async failures and interrupts**: does dropping a submitted `Future` or
+  throwing from a `void` async method lose the failure, or does catching
+  `InterruptedException` clear the interrupt flag without restoring it?
+- **Validation and eager fallbacks**: does an eager fallback (`Optional.orElse`)
+  trigger side effects when a value is present, or does bean validation omit
+  nested `@Valid`, misplace `BindingResult`, or mismatch validation groups?
 
 ## Not a bug in Java
 
 Style or pattern preferences. Missing null checks on `private` methods whose
-in-scope callers already establish non-null inputs. Using checked versus
-unchecked exceptions where callers handle them as documented.
+in-scope callers already establish non-null inputs. Using checked vs unchecked
+exceptions where callers handle them as documented.

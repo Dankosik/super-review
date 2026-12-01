@@ -21,7 +21,7 @@ work, not time.
 
 ## Findings
 
-### P-001 — <the work removed, where>
+### P-001: <the work removed, where>
 
 **Hot path.** The entry, the unit and the multiplier, and the basis.
 
@@ -48,7 +48,7 @@ stood.
 
 ## Tradeoffs
 
-### T-001 — <the saving and what it costs>
+### T-001: <the saving and what it costs>
 
 As for a finding, then what the cheaper form changes and who would notice.
 Report both sides and do not say which the team should prefer.

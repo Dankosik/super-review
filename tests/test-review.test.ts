@@ -5,6 +5,7 @@ import { relative, resolve } from "node:path";
 const root = resolve(import.meta.dir, "..");
 const skill = resolve(root, "skills/test-review");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
+const flat = (path: string) => read(path).replace(/\s+/g, " ");
 function files(path: string): string[] {
   return readdirSync(path, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? files(resolve(path, entry.name)) : [resolve(path, entry.name)]);
 }
@@ -34,16 +35,16 @@ test("an unpinned behavior needs a mutant, the tests that reach it and a witness
   expect(contract).toContain("Anything less is an **unproven** candidate");
   const template = read("skills/test-review/assets/finding-template.md");
   for (const proof of ["`unpinned`", "`quoted`", "`unstable`"]) expect(template).toContain(proof);
-  expect(read("skills/test-review/references/workflow.md")).toContain("look for one the specialist missed");
+  expect(flat("skills/test-review/references/workflow.md")).toContain("look for one the specialist missed");
 });
 
 test("the review only reads: a mutant is never applied and no role can write", () => {
-  const contract = read("skills/test-review/references/contract.md");
-  expect(contract).toContain("This review reads. It does not build, run tests or any project code, write\nfiles, or clone, copy or check out the repository. A mutant is a described\nchange, never an applied one.");
+  const contract = flat("skills/test-review/references/contract.md");
+  expect(contract).toContain("This review reads. It does not build, run tests or any project code, write files, or clone, copy or check out the repository. A mutant is a described change, never an applied one.");
   expect(tools("test-orchestrator")).toEqual(["Agent", "Bash", "Glob", "Grep", "Read"]);
   expect(tools("test-specialist")).toEqual(["Bash", "Glob", "Grep", "Read"]);
   for (const role of ["test-orchestrator", "test-specialist"]) {
-    const text = read(`adapters/claude/plugin/agents/${role}.md`).replace(/\s+/g, " ");
+    const text = flat(`adapters/claude/plugin/agents/${role}.md`);
     expect(text).toContain("Never clone, copy, check out, build or run the reviewed project");
     expect(text).toContain("user's checkout");
   }

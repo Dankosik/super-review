@@ -21,11 +21,10 @@ Read ordered migration files together with the base and head application code
 and migration runner configuration.
 
 - **Blocking DDL without lock bounds or matching runner mode**: altering column
-  types, setting `NOT NULL`, adding `FOREIGN KEY` or `CHECK` constraints, or
-  creating indexes on live tables without lock timeouts or non-blocking dialect
-  mechanisms (check both child and parent FK locks). Verify migration runner tx
-  mode and opt-out syntax before proposing `CONCURRENTLY` (use `SET`/`RESET
-  lock_timeout` outside tx, not `SET LOCAL`) or separate-tx `NOT VALID`/`VALIDATE`.
+  types, adding constraints, or creating indexes on live tables without lock
+  timeouts or non-blocking dialect options (check both child and parent FK
+  locks). Verify migration runner transactional mode, opt-out syntax, and
+  session vs transaction lock-setting rules in the active dialect context.
 - **Rolling-deploy (`D -> H`) contract breaks**: dropping or renaming columns,
   tables, or enum values still read or written by the base commit's code;
   adding a `NOT NULL` column with no safe default while old writers remain

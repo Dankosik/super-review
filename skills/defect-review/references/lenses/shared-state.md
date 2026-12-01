@@ -16,10 +16,10 @@
 
 ## Look for
 
-Find what is shared: connections and pools, caches, process-wide server state,
+Find what is shared: connections and pools, caches, process-wide state,
 registries, counters, generations, optimistic overlays, reloadable
-configuration, and anything behind a lock or atomic. Ask what another caller or
-view sees when one fails, is slow, or leaves halfway through an update, and what
+configuration, and anything behind a lock or atomic. Ask what another caller
+sees when one fails, is slow, or leaves halfway through an update, and what
 overlapping requests or actions see when their steps interleave at each
 suspension point.
 
@@ -31,23 +31,20 @@ retirement does not answer this; what the other callers lose does.
 - One request's failure or session treated as the shared resource's: a reply
   that rejects a single command retires the connection everyone uses, a single
   timeout empties the pool, or mutable process-level state leaks one request's
-  data into another's response or render.
+  data into another's response.
 - The opposite: a broken resource kept in circulation.
 - Check-then-act across a suspension point (TOCTOU): a decision made on a
   value read before a wait and applied after it.
 - A lost update: an update in several steps with a wait or a fallible call
   between them, or an optimistic rollback overwriting a concurrent mutation.
 - A late completion from a retired generation publishing its result over a
-  newer selection, or positional item identity carrying one entity's state onto
+  newer selection, or unstable identity aliasing one entity's state onto
   another across reorders, deletes, or record switches.
 - A limit counted on entry and not returned on every exit.
 - A background action with its own shorter limit that fails every caller's
   work in flight.
 - A lost wakeup: a notification missed because the waiter subscribed after
   it was sent.
-
-Write the trace as a numbered order of events for two actors, with what
-permits that order.
 
 ## Not a bug
 

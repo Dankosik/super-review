@@ -39,8 +39,9 @@ cleared` summary).
   or cross-service drift consequence (with exact site, loop, or copy counts)
   and who observes it.
 - Confirmation (if context-dependent): exact fact or question that settles it
-  (external consumer contract, staged migration, upstream bound, target runtime
-  JDK, external YAML/Helm limits, or downstream idempotency); omit when proven.
+  (external consumer contract, staged migration, upstream bound, external
+  deployment/runtime config or limit, or downstream idempotency); omit when
+  proven.
 - Sounder design: minimal sketch valid on the existing language version,
   runtime, dependencies, and features; **Deletion Test** (`before -> after`
   counts of removed boilerplate, indirection, bypasses, or duplicate rules);
