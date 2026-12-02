@@ -1,8 +1,10 @@
 # Concurrency scheduling probes
 
-The change replaces the workflow's four-task default and Codex/Cursor three-task
-caps with one eight-active-task default and slot refill where the host supports it.
-It changes scheduling only, not coverage, lens selection, models or result quality.
+The change removes default concurrency caps across workflows and adapters,
+running all independent ready tasks in parallel bounded only by actual host
+capacity, rate limits, or an explicit user concurrency limit, with slot refill
+where the host supports it. It changes scheduling only, not coverage, lens
+selection, models or result quality.
 
 Use the [evaluation protocol](../README.md). Baseline:
 `5128e10f93d357fe3b316195359a14b915f57c1b`. Compare with the candidate commit in

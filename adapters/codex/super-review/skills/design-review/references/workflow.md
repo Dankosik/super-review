@@ -101,7 +101,7 @@ its assigned lens(es), the matching language context ([Go](languages/go.md),
 [Java](languages/java.md)), and [the result format](../assets/finding-template.md).
 Never supply suspected flaws, prior findings, decisions to respect, or severity.
 
-Run up to eight agents concurrently unless the user overrides the limit,
+Run all independent agents in parallel unless the user sets a concurrency limit,
 honoring explicit user model/effort overrides through native configuration.
 After launching readers, wait for their results rather than reading all scoped
 or sibling source files into orchestrator context; read specific files and

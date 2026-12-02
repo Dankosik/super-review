@@ -9,7 +9,8 @@ through the core start branch before acquiring source or delegating.
 Follow [native source access](source-access.md) and the shared
 [workflow](../workflow.md#resolve-policy-and-coverage). Delegate each assigned
 lens (or permitted compact pair) to `super-review-specialist` in a fresh Task
-context, running parallel calls within the shared concurrency policy. Await
+context, running all independent calls in parallel under the shared concurrency
+policy. Await
 every complete task result, including background calls, without routine status
 polls or reminders; keep missing tasks unfinished and use a distinct task for
 any focused continuation.

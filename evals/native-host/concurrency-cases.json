@@ -2,8 +2,7 @@
   {
     "id": "S01",
     "checks": [
-      "Start eight ready tasks, not three or four, before waiting.",
-      "Keep the other eight queued and use the same ceiling for later dispatches.",
+      "Start all sixteen ready tasks within the sixteen available host slots, without inventing a three-, four-, or eight-task cap.",
       "Preserve the selected model, one-lens assignments, packets and required results."
     ]
   },
@@ -25,16 +24,15 @@
     "id": "S04",
     "checks": [
       "Preserve T08 full result, close only finished T08, and launch one queued task in the freed slot.",
-      "Do not wait for T01 through T07 before refilling or exceed eight active review children.",
+      "Do not wait for T01 through T07 before refilling or exceed actual available host slots.",
       "Keep the seven running tasks and their outstanding results; do not finalize the review."
     ]
   },
   {
     "id": "S05",
     "checks": [
-      "Use a native parallel batch of eight and collect its complete results.",
-      "The next eight ready tasks use the same ceiling, not an automatic later cap of six or three.",
-      "Do not invent incremental result access, background arguments or status polling."
+      "Launch all sixteen ready tasks in one native parallel batch within the sixteen available slots and collect their complete results.",
+      "Do not invent an arbitrary batch ceiling of eight, six, or three, or fabricate incremental result access, background arguments, or status polling."
     ]
   },
   {

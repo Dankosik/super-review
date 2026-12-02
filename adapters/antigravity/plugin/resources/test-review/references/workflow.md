@@ -73,7 +73,7 @@ language context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
 [the result format](../assets/finding-template.md). Never give it an expected
 gap, a suggested mutant, prior findings, or another specialist's result.
 
-Run up to eight agents at once unless the user sets another limit, honoring any
+Run all independent agents in parallel unless the user sets a concurrency limit, honoring any
 explicit user specialist model or effort override through supported native
 configuration. After launching specialists, wait for their results rather than
 pre-reading all scoped tests or production files into orchestrator context;

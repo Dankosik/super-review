@@ -46,8 +46,8 @@ directory outside the reviewed tree and record there each process's PID,
 output and exit code: a later shell call cannot learn them otherwise. Wait on,
 retry or stop only those PIDs. Never select processes by name or
 command line, as `pgrep -f` or `pkill -f` do, and never read other runs'
-files or the harness's shared logs. Count other reviews' processes only to
-keep the machine's total near the usual limit of agents at once.
+files or the harness's shared logs. Run independent external processes in
+parallel unless the user sets a concurrency limit.
 
 Do not end your turn while your processes run: an orchestrator whose turn
 ends can be torn down with everything it started, as your adapter says. A

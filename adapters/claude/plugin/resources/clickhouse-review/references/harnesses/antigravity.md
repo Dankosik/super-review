@@ -76,7 +76,8 @@ while allowing `read_file` only for the pinned source root, installed skill
 resource root, and needed on-disk dependency caches. Never pass `--mode plan`,
 `--dangerously-skip-permissions`, or `"toolPermission": "strict"`. Isolate this
 review's PIDs, outputs, and exit codes in a dedicated directory outside the
-reviewed tree within the workflow's concurrency limit; wait on, retry, or stop
+reviewed tree, running independent workers in parallel unless the user sets a
+concurrency limit; wait on, retry, or stop
 only those PIDs (never `pgrep -f`/`pkill -f`), do not end your turn while
 children run, use `--conversation <id>` solely for one narrow same-pass repair
 (never for challenges, retries, or another lens), and retry once in a fresh

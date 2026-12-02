@@ -93,7 +93,7 @@ the matching language context ([Go](languages/go.md),
 Never give it an expected bug, a suspected line, another reader's result,
 earlier findings or fixes, decisions to respect, or severity.
 
-Run up to eight agents at once unless the user sets another limit. After
+Run all independent agents in parallel unless the user sets a concurrency limit. After
 launching readers, wait for their results rather than pre-reading all scoped or
 sibling source files into orchestrator context; open specific files and lines
 on demand during Challenge and Decide to check cross-file seams and every

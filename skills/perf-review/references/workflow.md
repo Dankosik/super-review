@@ -90,7 +90,7 @@ context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
 [the result format](../assets/finding-template.md). Never supply suspected
 waste, prior findings, decisions to respect, or severity.
 
-Run up to eight agents concurrently unless the user overrides the limit,
+Run all independent agents in parallel unless the user sets a concurrency limit,
 honoring explicit user model/effort overrides through native configuration.
 After launching readers, wait for their results rather than pre-reading all
 scoped source files into orchestrator context; read specific files and lines on

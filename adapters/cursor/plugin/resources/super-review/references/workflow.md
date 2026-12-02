@@ -80,15 +80,15 @@ owner's task for that area. Use one lens per child task by default; load
 [scoped modes](scoped-modes.md) only when the user explicitly requests
 [compact pairs](scoped-modes.md#compact-pairs) or a follow-up delta review.
 
-**Concurrency.** Use a concurrency limit of eight active child tasks by default
-throughout the review, including follow-ups.
-An explicit user concurrency limit overrides the default, bounded by actual
-adapter capacity and rate limits, without inventing a smaller adapter cap. A
-finished child's slot goes to the next ready task without waiting for unrelated children.
-On a capacity or rate-limit rejection, keep running tasks alive and queue
-unstarted tasks until capacity frees; never launch an accepted task twice,
-classify model or permission errors as capacity limits, or mutate host settings
-to bypass a lower cap (disclose it instead).
+**Concurrency.** Launch all independent ready child tasks in parallel throughout
+the review, including follow-ups, with no default concurrency cap.
+Honor an explicit user concurrency limit when given, and respect actual adapter
+capacity and rate limits without inventing a smaller cap. When host capacity or
+a user limit queues tasks, a finished child's slot goes to the next ready task
+without waiting for unrelated children. On a capacity or rate-limit rejection,
+keep running tasks alive and queue unstarted tasks until capacity frees; never
+launch an accepted task twice, classify model or permission errors as capacity
+limits, or mutate host settings to bypass a host cap (disclose it instead).
 
 ## Delegate with a self-contained task packet
 

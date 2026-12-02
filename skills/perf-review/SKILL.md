@@ -3,7 +3,7 @@ name: perf-review
 description: "Explicit Performance Review of Go, TypeScript, Rust, or Java hot paths in PRs or local source by reading, or help using that review."
 disable-model-invocation: true
 metadata:
-  version: "0.11.2"
+  version: "0.11.3"
 ---
 
 # Performance Review

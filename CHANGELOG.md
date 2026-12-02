@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.43.1 — 2026-12-02
+
+Removes default subagent concurrency caps across all seven review skills and native harness instructions (`super-review 3.43.1`, `design-review 0.3.6`, `defect-review 0.17.3`, `test-review 0.16.3`, `perf-review 0.11.3`, `sql-review 0.2.5`, and `clickhouse-review 0.3.3`) so independent ready tasks launch in parallel without an artificial eight-agent ceiling, while continuing to honor explicit user concurrency limits, actual host/adapter slot capacity, rate limits, slot refill, fresh-context isolation, read-only boundaries, all 56 stable rule IDs, and configured worker model profiles.
+
+- **Unbounded default parallel fan-out across workflows and harnesses (`skills/*/references/workflow.md`, `skills/*/references/harnesses/{antigravity,external,opencode}.md`).** Replaces the eight-agent default concurrency cap in `super-review` and all six sibling workflows, removes `within the workflow's concurrency limit` from Antigravity headless dispatch across all seven skills, removes `usual limit of agents at once` from sibling `external.md` instructions, and aligns OpenCode parallel dispatch with the shared no-default-cap policy.
+- **Concurrency contract tests and scheduling eval probes (`tests/concurrency.test.ts`, `evals/native-host/concurrency.md`, `evals/native-host/concurrency-cases.json`).** Updates static contract assertions across all seven skills and adapters to verify the absence of default concurrency caps and updates scheduling probe expectations (`S01`, `S04`, `S05`) to reflect full parallel launch within available host slots.
+
+Package, native configuration, and fixture integrity checks pass; live behavioral scheduling comparison remains NOT RUN.
+
 ## 3.43.0 — 2026-12-01
 
 Adds headless `agy` self-delegation and migrates Google Antigravity's default specialist, reader, and challenger profile to **Gemini 4 Neon / Medium** (`gemini-4-neon-medium`) across all seven review skills (`super-review 3.43.0`, `design-review 0.3.5`, `defect-review 0.17.2`, `test-review 0.16.2`, `perf-review 0.11.2`, `sql-review 0.2.4`, and `clickhouse-review 0.3.2`) while keeping the current chat's model and reasoning effort as the architect, preserving zero custom runtime, all 56 stable rule IDs, the eight base Super Review lenses, fresh-context isolation, and strict read-only boundaries.
