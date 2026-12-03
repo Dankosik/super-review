@@ -59,3 +59,10 @@ Team rules the code breaks, each with the rule and the code quoted.
 
 One line each: the claim, and the missing step or the counter-evidence.
 These are not bugs and carry no advice.
+
+## Before fixing
+
+For whoever investigates these findings: reproduce each reported trigger with a
+test or targeted run before changing code; if live execution or an unread
+runtime contract refutes the trace, leave the code as it is and explain the
+discrepancy against the finding rather than applying a speculative fix.

@@ -211,6 +211,7 @@ test("the report template keeps compact fragility, confirmation questions, and z
   ]) {
     expect(report).toContain(section);
   }
+  expect(flat("skills/clickhouse-review/assets/report-template.md")).toContain("leave the schema or code as it is");
   for (const evidence of ["EXPLAIN indexes = 1", "system.parts", "system.query_log"]) {
     expect(report).toContain(evidence);
   }
@@ -302,7 +303,7 @@ test("delivery copies are identical across supported hosts and absent in Cursor"
   for (const role of ["clickhouse-review", "clickhouse-reader", "clickhouse-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"clickhouse-review"');
   const skillMeta = metadata("skills/clickhouse-review/SKILL.md");
-  expect(skillMeta.metadata.version).toBe("0.3.3");
+  expect(skillMeta.metadata.version).toBe("0.3.4");
   expect(skillMeta["disable-model-invocation"]).toBe(true);
   const openAi = Bun.YAML.parse(read("skills/clickhouse-review/agents/openai.yaml")) as any;
   expect(openAi.policy.allow_implicit_invocation).toBe(false);

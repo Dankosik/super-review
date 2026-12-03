@@ -105,3 +105,7 @@ For whoever applies these findings:
   `system.parts` (active parts per partition), `system.mutations` (stuck or
   queued mutations), and `system.metrics` (`DistributedFilesToSend` where
   applicable) under realistic write concurrency before keeping the change.
+- This review rests on reading only: apply a finding only when staging checks,
+  query plans, and cluster metrics confirm its premise; if concrete evidence
+  refutes a finding, leave the schema or code as it is and explain the
+  discrepancy instead of forcing the change.

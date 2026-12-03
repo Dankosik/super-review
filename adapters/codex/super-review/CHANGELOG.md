@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.43.2 — 2026-12-03
+
+Aligns implementer handoff guidance across all seven review report templates (`super-review 3.43.2`, `design-review 0.3.7`, `defect-review 0.17.4`, `sql-review 0.2.6`, and `clickhouse-review 0.3.4`, keeping `test-review 0.16.3` and `perf-review 0.11.3` unchanged) so downstream engineers and coding models verify read-only findings against live execution, compilers, query plans, and metrics before changing code, and push back with concrete evidence instead of forcing speculative edits when a finding is refuted.
+
+- **Evidence-gated implementer handoff across sibling report templates (`skills/{defect,design,sql,clickhouse}-review/assets/report-template.md`, `tests/{defect,design,sql,clickhouse}-review.test.ts`).** Adds `## Before fixing` to `defect-review` directing implementers to reproduce each trigger before editing and leave code unchanged with an explanation if live execution or an unread runtime contract refutes the trace (keeping zero fix advice); and adds matching read-only verification and push-back clauses under `## Before applying` in `design-review`, `sql-review`, and `clickhouse-review` to match existing handoff guards in `super-review`, `perf-review`, and `test-review`.
+
+Package, native configuration, and fixture integrity checks pass; live behavioral model evaluation of downstream implementer compliance remains NOT RUN.
+
 ## 3.43.1 — 2026-12-02
 
 Removes default subagent concurrency caps across all seven review skills and native harness instructions (`super-review 3.43.1`, `design-review 0.3.6`, `defect-review 0.17.3`, `test-review 0.16.3`, `perf-review 0.11.3`, `sql-review 0.2.5`, and `clickhouse-review 0.3.3`) so independent ready tasks launch in parallel without an artificial eight-agent ceiling, while continuing to honor explicit user concurrency limits, actual host/adapter slot capacity, rate limits, slot refill, fresh-context isolation, read-only boundaries, all 56 stable rule IDs, and configured worker model profiles.

@@ -101,3 +101,7 @@ For whoever applies these findings:
 - For cross-module SSOT consolidation or dependency pruning, check workspace
   feature matrices, downstream crates/packages, and staged rollout ordering
   before removing legacy code paths.
+- This review rests on reading only: apply a finding only when the compiler,
+  tests, and live constraints confirm its premise and net simplification; if
+  concrete evidence refutes a finding, leave the code as it is and explain the
+  discrepancy instead of forcing the refactor.

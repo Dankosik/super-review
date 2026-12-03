@@ -95,3 +95,7 @@ For whoever applies these findings:
   justify it.
 - Keep existing tests passing and add targeted regression tests covering NULL
   boundaries, concurrent writes or retries, and constraint enforcement.
+- This review rests on reading only: apply a finding only when live schema
+  state, query plans, and tests confirm its premise; if concrete evidence
+  refutes a finding, leave the code or schema as it is and explain the
+  discrepancy instead of forcing the change.

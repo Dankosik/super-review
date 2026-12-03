@@ -99,4 +99,7 @@ test("delivery copies are identical and only the adapters that support it carry 
   expect(existsSync(resolve(root, "adapters/cursor/plugin/resources/defect-review"))).toBe(false);
   for (const role of ["defect-review", "defect-reader", "defect-challenger"]) expect(existsSync(resolve(root, `adapters/opencode/agents/${role}.md`))).toBe(true);
   expect(read("scripts/package.py")).toContain('"defect-review"');
+  const report = flat("skills/defect-review/assets/report-template.md");
+  expect(report).toContain("## Before fixing");
+  expect(report).toContain("leave the code as it is");
 });
