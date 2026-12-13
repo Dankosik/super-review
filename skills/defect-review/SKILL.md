@@ -3,7 +3,7 @@ name: defect-review
 description: "Explicit Defect Review of Go, TypeScript, Rust, or Java PRs or local source to find bugs by reading, or help using that review."
 disable-model-invocation: true
 metadata:
-  version: "0.17.4"
+  version: "0.17.5"
 ---
 
 # Defect Review

@@ -1,5 +1,27 @@
 # Changelog
 
+## 3.43.3 - 2026-12-13
+
+All seven review skills now give reviewers more freedom to choose how they
+investigate a claim. The instructions focus on the decision, the evidence
+needed to support it and the gaps that still matter to the maintainer.
+
+- Super Review separates evidence for an observation from confidence in
+  the proposed remedy. Reviewers can keep a supported observation open when
+  a compatibility decision needs input from the team.
+- Claude and OpenCode roles follow each skill's workflow for pairing readers
+  and challenging claims. A report with no candidates still identifies gaps
+  in coverage.
+- Read-only boundaries, fresh contexts, worker profiles, the eight base
+  questions and all 56 rule IDs are unchanged.
+
+Standalone packages include Super Review 3.43.3, Defect Review 0.17.5,
+Test Review 0.16.4, Performance Review 0.11.4, SQL Review 0.2.7,
+ClickHouse Review 0.3.5 and Design Review 0.3.8.
+
+The six new evaluation inputs cover assignment, challenge and collection
+decisions. The effect on model quality and cost has not been measured.
+
 ## 3.43.2 — 2026-12-03
 
 Aligns implementer handoff guidance across all seven review report templates (`super-review 3.43.2`, `design-review 0.3.7`, `defect-review 0.17.4`, `sql-review 0.2.6`, and `clickhouse-review 0.3.4`, keeping `test-review 0.16.3` and `perf-review 0.11.3` unchanged) so downstream engineers and coding models verify read-only findings against live execution, compilers, query plans, and metrics before changing code, and push back with concrete evidence instead of forcing speculative edits when a finding is refuted.
