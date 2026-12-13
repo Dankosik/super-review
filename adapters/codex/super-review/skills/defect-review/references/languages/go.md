@@ -13,11 +13,12 @@ types (`Unwrap`, `Is`, `As`), context parameters, struct tags (`json`, `yaml`,
 
 ## Verify in source
 
-The version in use is what `go.mod` and `go.sum` (or `go.work`) resolve, never
-memory. Inspect on-disk dependency source (`vendor/`, `GOMODCACHE`) and
-`GOROOT/src` without running builds or downloads. When a needed dependency is
-absent on disk, mark only that step `unproven` and name the module, version,
-and unresolved question.
+Identify the implementation selected by `go.mod`, active `go.work` overrides,
+`replace` directives and vendor mode. `go.sum` can include unused versions.
+Read the selected local source (workspace, replacement, `vendor/`,
+`GOMODCACHE` or `GOROOT/src`) without builds or downloads. If selection is
+unclear or source is missing, mark only the dependent step `unproven`.
+Name the module, known version and unresolved question.
 
 ## Questions to settle before claiming
 

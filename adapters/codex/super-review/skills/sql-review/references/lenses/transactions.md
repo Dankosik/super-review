@@ -12,8 +12,8 @@ and long locks?**
   order.
 - Transactions stay short, group logical units atomically, and exclude outbound
   network or slow external I/O.
-- Callers handle serialization failures, deadlocks, and mid-transaction errors
-  cleanly without leaking partial state or aborted transactions.
+- Callers leave no partial state or aborted transaction in use after failure.
+  Retrying must be safe for the whole operation.
 
 ## Look for
 
@@ -39,10 +39,12 @@ services or repositories.
   self-deadlocking on locks/pool slots); transaction-scoped settings run outside
   a tx; swallowed errors without rollback/savepoint; or implicit DDL commits.
   Verify ORM/driver tx defaults in locked dependency source on disk.
-- **Unhandled concurrency conflicts and queue contention**: higher isolation
-  levels lacking retry handling for serialization or deadlock errors, or worker
-  queues polling rows without row-skipping locks so workers contend or double
-  process.
+- **Retries**: check how callers handle serialization failures and deadlocks.
+  Distinguish a confirmed abort from a lost commit acknowledgement using the
+  actual driver contract. If a write may have committed, what makes replay
+  safe? Check for existing deduplication or reconciliation before advising it.
+- **Queue contention**: workers polling rows without row-skipping locks
+  where they contend or double process.
 
 ## Not a finding
 

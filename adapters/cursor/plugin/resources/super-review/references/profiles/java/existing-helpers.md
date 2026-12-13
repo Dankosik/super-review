@@ -20,10 +20,9 @@ that fits and keep domain rules local:
    records, annotations, and constants on already-imported types.
 4. **Net-new widely used libraries**: propose only when custom code carries
    non-trivial edge cases, naming the added dependency as a team decision.
-5. **Twin local helpers**: the same helper written under different names across
-   two or more real call sites today -> extract to the concept's class/package
-   (never a grab-bag `Utils` class; single-caller extraction is Speculative
-   Generality).
+5. **Twin local helpers**: share decisions that must change together in
+   the owning class or package, never a grab-bag `Utils` class. A self-contained
+   decision can justify a method even at one call site.
 
 **Keep when:** a recorded project decision rejects the library (cite where), a
 two-line domain-named helper avoids a net-new external dependency, or the

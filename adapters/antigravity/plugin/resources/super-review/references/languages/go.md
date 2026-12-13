@@ -5,8 +5,11 @@ H and the file's build constraints. The module's `go` directive sets the
 supported language and standard-library baseline (unless a file's
 `//go:build go1.x` constraint raises it for that file); a newer local toolchain,
 `toolchain` directive, or sibling module does not authorize newer syntax or
-APIs. Verify external API availability and boundary behavior against `go.work`,
-`go.sum`, `vendor/`, `GOROOT`, or `GOMODCACHE` on disk rather than memory.
+APIs. Identify the implementation selected by the build, including active
+`go.work` overrides, `replace` directives and vendor mode. `go.sum` records
+checksums and can include unused versions. Verify API availability and
+boundary behavior in the selected source on disk (workspace, replacement,
+`vendor/`, `GOROOT` or `GOMODCACHE`).
 Account for version/platform build-tagged files without assuming mutually
 exclusive implementations coexist. Missing version or consumer context limits
 advice; never upgrade or run builds, `gofmt`, `goimports`, or linters.

@@ -20,16 +20,15 @@ to the first existing owner that fits and keep only domain rules local:
    edit), including methods and constants on types the package already imports.
 4. **Net-new widely used modules**: propose only when custom code carries
    non-trivial edge cases, naming the added dependency as a team decision.
-5. **Twin local helpers**: the same helper written under different names across
-   two or more real call sites today -> extract to the concept's package (never
-   a new grab-bag `util` package; single-caller extraction is Speculative
-   Generality).
+5. **Twin local helpers**: share decisions that must change together in
+   the owning package, never a grab-bag `util` package. A self-contained
+   decision can justify a helper even at one call site.
 
 **Keep when:** a recorded project decision rejects the package (cite where), a
 two-line domain-named helper avoids a net-new external dependency, or the
 candidate API differs on an edge callers reach: accepted inputs, `nil` vs empty
 slices and maps, empty strings, Unicode vs bytes, rounding, ordering/stability,
 tie-breaking, first error returned, cancellation and cleanup timing, time
-precision, or wire/stored bytes (inspect local stdlib or `go.sum`-resolved
-source rather than guessing, and report missing `rationale` when custom code
-stays silently for a boundary difference).
+precision, or wire/stored bytes (inspect local stdlib or the selected module
+source, and report missing `rationale` when custom code stays silently for
+a boundary difference).

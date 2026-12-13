@@ -7,10 +7,10 @@ inheritance layer, and type-level construct against a plain function, structural
 type, or local cleanup scope. Ask whether the boundary lets callers understand
 less or forces them to learn another mechanism.
 
-Check whether each seam is real. An interface twin mirroring one class, a
-port/adapter layer whose only second implementation is an internal test double,
-or a wrapper class, factory, builder, or inheritance layer that forwards calls
-without owning an invariant is a shallow Middle Man over a hypothetical seam.
+Check whether each seam is real. Look for interface twins or port/adapter
+layers justified only by internal test doubles, and for shallow Middle Men
+such as wrappers, factories, builders, or inheritance layers that forward
+calls without hiding a decision or dependency.
 Flag type parameters that merely repeat a constraint without correlating inputs,
 outputs, or callbacks; options or configuration branches every caller fixes one
 way; and conditional, mapped, or derived types that force maintainers to

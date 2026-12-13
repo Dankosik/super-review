@@ -104,7 +104,7 @@ lines it names, in order.
   there for this trigger. "Presumably" is not a step.
 - **Follow calls into what they call.** A step that depends on a callee, a
   trait implementation, a macro, a conversion or a dependency quotes that
-  code too, the dependency at the version the lockfile resolves. Code you
+  code too, using the implementation selected for the reviewed build. Code you
   did not read is an assumption, and the candidate is unproven.
 - **For concurrency, number the events** of each actor in the order that
   produces the effect, and say what permits that order: a suspension point,

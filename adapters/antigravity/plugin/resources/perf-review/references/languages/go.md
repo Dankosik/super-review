@@ -9,14 +9,14 @@ usage upstream, and the `go` version and dependencies in `go.mod`.
 
 ## Verify in source
 
-The version in use is what `go.mod` and `go.sum` resolve, never memory. Inspect
-dependency source already on disk (`vendor/` or `GOMODCACHE`, typically
-`~/go/pkg/mod`) and local standard library source (`GOROOT/src`) when present.
-Verify both the current cost and the cheaper form's behavior, and check API
-availability against the `go` directive in `go.mod` because the installed
-toolchain may be newer. Do not download modules. When needed source is absent on
-disk, mark the step as an assumption: name the package, the version, and the
-question its source would answer.
+Identify the implementation selected by `go.mod`, active `go.work` overrides,
+`replace` directives and vendor mode. `go.sum` can include unused versions.
+Verify current cost and the cheaper form's behavior in the selected local
+source (workspace, replacement, `vendor/`, `GOMODCACHE` or `GOROOT/src`).
+Check API availability against the `go` directive because the installed
+toolchain may be newer. Do not download modules. If selection is unclear or
+source is missing, mark the step as an assumption and name the package,
+known version and unresolved question.
 
 ## Questions to settle before claiming
 

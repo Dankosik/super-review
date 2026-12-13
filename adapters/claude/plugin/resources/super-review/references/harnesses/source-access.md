@@ -71,8 +71,8 @@ external links, copying secrets, recursing through dependency trees,
 initializing submodules, or opening special files.
 
 **External dependency source.** Read locally present standard-library or
-dependency source at the exact version the project's lockfile or language
-baseline resolves (within host permissions and without running package
+dependency source for the exact implementation selected by the project's
+build, including overrides (within host permissions and without running package
 managers, builds, or network fetches) when needed to verify whether an external
 API exists or how it behaves at a boundary (accepted inputs, error order,
 cancellation, drop, or wire output). Treat external source strictly as evidence

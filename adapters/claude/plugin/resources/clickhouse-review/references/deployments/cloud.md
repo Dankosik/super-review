@@ -8,8 +8,9 @@ port 8443/9440), and ops docs stating ClickHouse Cloud tier or release channel.
 Query profiles and settings in SQL (`CREATE SETTINGS PROFILE`, not XML
 `users.xml`/`config.xml`) and client options (`async_insert`,
 `wait_for_async_insert`, `max_execution_time`, `join_use_nulls`). Cumulative
-schema in ordered migrations, `SHOW CREATE TABLE` dumps, and locked client
-manifests (`go.sum`, `Cargo.lock`, JS/TS, JVM, or Python lockfiles).
+schema in ordered migrations and `SHOW CREATE TABLE` dumps. Identify the
+selected client from Go module, workspace, replacement and vendor metadata,
+`Cargo.lock`, or JS/TS, JVM or Python lockfiles.
 
 ## Verify in source and baseline
 

@@ -7,8 +7,8 @@ builder, or macro against the direct concrete type or function using the
 Deletion test: what responsibility or real variation does it hide from callers,
 and what do callers learn in exchange?
 
-- **Hypothetical seams and Middle Men:** flag traits whose only second
-  implementation is an internal test double (especially when generic parameters
+- **Hypothetical seams and Middle Men:** flag traits justified only by
+  internal test doubles (especially when generic parameters
   thread through intermediate types), forwarding layers or 1:1 internal
   DTO/error mirrors enforcing no invariant or wire seam, one-action structs
   hiding a function, internal event buses over synchronous calls, and

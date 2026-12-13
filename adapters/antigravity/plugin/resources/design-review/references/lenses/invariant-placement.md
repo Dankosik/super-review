@@ -7,8 +7,9 @@ layer available instead of scattered runtime checks?**
 
 - Security, tenancy, authentication, and authorization invariants are enforced
   structurally at route extractors, middleware, or trusted entry boundaries.
-- Domain invariants, valid states, and secret redaction are encoded once at
-  parsing or construction boundaries so downstream code relies on valid types.
+- A domain rule has one owner. Downstream operations can rely on a checked
+  value while the facts it establishes still hold. Keep secret redaction
+  at the boundary.
 - Startup configuration fails closed at boot, and schema-owned uniqueness or
   integrity rules are enforced at the persistence layer when in scope.
 
@@ -21,10 +22,10 @@ handling, startup config loaders, and persistence write paths.
   or tenant-ownership checks inside dozens of handlers or service methods
   where forgetting one branch silently exposes data, instead of requiring a
   verified principal/tenant type from a boundary extractor or middleware.
-- **Primitive obsession and redundant cross-layer re-validation**: passing raw
-  unvalidated strings, IDs, or maps through multiple layers that re-check format
-  or bounds, or re-validating already-parsed boundary domain types across
-  internal layers instead of parsing and enforcing once at the entry boundary.
+- **Primitive obsession and redundant cross-layer re-validation**: multiple
+  layers reconstructing the same guarantee from raw strings, IDs, or maps
+  when a parsed value could carry it to the operation. Keep checks that
+  establish a fresh fact after inputs, state or authority can change.
 - **Raw secrets crossing architectural boundaries**: threading API keys, tokens,
   or passwords as plain string fields across multiple handlers, configs, or
   untyped boundaries where debug formatting or telemetry can leak them instead

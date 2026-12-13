@@ -115,7 +115,7 @@ lines in order:
 | Basis | What it is | How to state it |
 | --- | --- | --- |
 | `written` | A project ADR, library-selection rationale, or written architectural rule defining module ownership, dependency walls, mandated shared mechanisms, or disallowed abstraction seams (not functional or security-compliance bug checklists). | Quote verbatim with path and lines, keeping qualifiers. |
-| `stack` | A framework, driver, runtime, or utility capability already present in the lockfile and on-disk library source, or a project lint/guardrail configuration bypassed across a file. | Quote the manifest/lockfile or lint config plus on-disk API signature with path and lines. |
+| `stack` | A framework, driver, runtime, or utility capability available in the selected build and verified in local source, or a project lint/guardrail configuration bypassed across a file. | Quote the relevant manifest, lockfile, build override or lint config plus on-disk API signature with path and lines. |
 | `mechanism` | Concrete structural, I/O, lifecycle, invariant-scattering, or cross-service drift behavior directly visible in source (such as N+1 transaction loops, blocking I/O in async code, scattered imperative checks, shallow pass-through chains, or diverging copies). | Trace or quote the concrete code paths and counts with file paths and lines. |
 
 ## Consequence and confirmation
