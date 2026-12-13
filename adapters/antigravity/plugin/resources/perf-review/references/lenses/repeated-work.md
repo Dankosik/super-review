@@ -12,8 +12,8 @@
 
 ## Look for
 
-For each computation on the hot path, list its inputs and ask whether any of
-them changes between passes.
+Which inputs to each hot computation actually change between passes?
+Would reusing the result preserve observable effects?
 
 - **Compilation per call**: compiling a regex, template, schema, glob, or SQL
   statement inside a function called per request or per item.

@@ -15,8 +15,9 @@ write or scan blowup?**
 
 ## Look for
 
-Cross-reference cumulative index definitions against query predicates, joins,
-sorts, foreign keys, and any committed or supplied `EXPLAIN` outputs.
+Which predicates, joins, sorts or foreign keys can use the indexes in
+the cumulative schema? Distinguish what the definitions establish from
+what any supplied or committed `EXPLAIN` shows.
 
 - **Non-sargable predicates on indexed columns**: wrapping an indexed column in
   a function, arithmetic, cast, implicit type or collation conversion, or

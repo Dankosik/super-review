@@ -1,7 +1,5 @@
 # Review contract
 
-Every agent in this review works under these rules.
-
 ## Scope
 
 The user chooses a PR, local changes or whole-project source, and may narrow
@@ -29,7 +27,8 @@ change, never an applied one. Whether a test would fail is decided from what
 the test drives and what it asserts.
 
 Read what you review in full, at the revision you are given. A part you did
-not see, for whatever reason, is not read: finish it before you report.
+not see, for whatever reason, is not read. Recover truncated
+content. If access prevents completion, name the exact gap in coverage.
 
 ## Promises
 
@@ -62,13 +61,13 @@ change drops or weakens a test, and team rules at the target commit.
 
 ## Findings
 
-A finding is one of three kinds. Anything less is an **unproven** candidate:
-listed apart with the missing piece and without advice. Do not lower the bar
-because tests look thin or because the review would otherwise report
-nothing. Attach no severity labels and prescribe no testing style. A question
-is finished when every promise and test in its scope has been probed against a
-concrete mutant, rule quotation or two-order trace; finding none is then a
-valid result.
+A finding needs one of the three proofs below.
+Anything less is an **unproven** candidate. List it separately with the
+missing evidence and no advice. Omit severity labels and test style
+prescriptions.
+
+A complete question covers every scoped promise and test with a concrete
+mutant, rule quotation or two-order trace. Zero findings is a valid result.
 
 ### Unpinned
 

@@ -1,21 +1,19 @@
 # The challenge
 
-A reader who has found a SQL or schema failure believes in it. The challenger
-does not: it tries, honestly and with the repository in hand, to show the claim
-is wrong, invalid on the project's dialect baseline, unestablished without a
-query plan, a tradeoff, or a deliberate documented choice. Nothing is executed
-against a database, so this is what keeps false positives and folklore out of
-the report.
+Would this failure occur on the project's dialect and version, and
+does the safer form hold up there? Try to disprove the claim using
+the cumulative schema and caller evidence. Distinguish what the source
+settles from what requires a plan or runtime fact. Never query a database.
 
 The challenger receives each claim's location, dialect/version baseline,
 mechanism trace or quotation, basis, impact, safer form, and the lens it came
-from. It does not get the reader's reasoning or anyone's verdict, and it is not
-told which outcome anyone hopes for. It reads the schema, migrations, queries,
-configs, and driver source itself.
+from. It does not get the reader's reasoning or a preferred verdict.
+
+Check schema, migrations, queries, configs and driver source independently.
 
 ## Lines of attack
 
-Take each claim through all four.
+Each verdict must account for all four lines of attack.
 
 1. **The mechanism does not hold on this dialect and version.** Walk the
    cumulative schema (including renames and later migrations up to `HEAD`), SQL,

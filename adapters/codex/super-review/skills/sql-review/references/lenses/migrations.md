@@ -17,8 +17,9 @@ outage or corruption?**
 
 ## Look for
 
-Read ordered migration files together with the base and head application code
-and migration runner configuration.
+Which combinations of application code and schema can coexist during
+rollout? Use the ordered migrations, base and head callers and actual
+runner configuration to establish what happens at each transition.
 
 - **Blocking DDL without lock bounds or matching runner mode**: altering column
   types, adding constraints, or creating indexes on live tables without lock

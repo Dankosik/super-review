@@ -7,28 +7,18 @@ consumers. Establish which existing decision they encode, who owns it, and why
 they should change together. Similar text, fields, or types do not establish a
 shared rule; do not infer policy ownership from appearance alone.
 
-Search from decisions, not only from text. Start with the decisions the assigned
-code makes or the change edits: limits and constants, classifications, mappings
-between key sets, validation rules and formats. Prefer those carrying an
-external identifier or a distinctive value; a common value such as `0`, `1` or
-`100` is a key only together with its unit or identifier. Search the whole
-snapshot beyond the assigned area with keys a rewrite would keep: the value in
-other spellings and units, such as `30*time.Second` and `30000`; external
-identifiers such as header, metric, environment, table, route and error-code
-names; and sibling functions with the same input and result types. Names and
-call shapes alone find only literal copies. Read each match. A partition limits
-where a candidate is anchored, not where its partners may be.
+**Search from decisions.** Could a change to a limit, mapping, format,
+classification or validation rule leave a second owner behind? Search
+the whole snapshot beyond the assigned area for evidence that survives a
+rewrite. This includes alternate units and spellings, external identifiers
+and functions with the same inputs and results. A common number needs
+its unit or identifier. Read each match.
 
-When the change edits a decision and a base revision exists, also search for the
-old value and old names. A copy still holding the old value may be divergence
-the change introduced; report it when the copies encode one decision, by the
-same evidence as any other partner.
-
-A partner may sit outside reviewed source: a configuration file, chart,
-migration, schema or protocol definition that states the same value or key set.
-Read it as evidence and anchor the candidate in reviewed source. A default that
-applies only when the external value is absent, such as a local-run fallback, is
-not a second owner of that value.
+With a base revision, include the old value and old names. A stale copy
+matters when both sites encode one decision. A partner outside reviewed
+source (configuration, chart, migration, schema or protocol) can supply
+evidence. Anchor the candidate in reviewed source. A fallback used only
+when an external value is absent has a different job.
 
 Go has no exhaustive switch, so a table over a key set is not connected to its
 counterpart by the compiler. For a key set the assigned code declares or edits,

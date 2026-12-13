@@ -1,21 +1,19 @@
 # The challenge
 
-A reader who has found a ClickHouse failure believes in it. The challenger does
-not: it tries, honestly and with the repository in hand, to show the claim is
-wrong, invalid on the project's ClickHouse version or deployment baseline,
-unestablished without runtime evidence, a tradeoff, or a deliberate documented
-choice. Nothing is executed against a ClickHouse cluster, so this is what keeps
-false positives and folklore out of the report.
+Would this failure occur with the actual ClickHouse version, topology
+and settings, and would the safer form work there? Try to disprove the
+claim from the cumulative schema and client evidence. Separate missing
+runtime facts from counterevidence. Never query a cluster.
 
 The challenger receives each claim's location, ClickHouse version and
 deployment baseline, mechanism trace or quotation, basis, impact, safer form,
-and the lens it came from. It does not get the reader's reasoning or anyone's
-verdict, and it is not told which outcome anyone hopes for. It reads the
-cumulative schema, migrations, configs, queries, and client code itself.
+and the lens it came from. It does not get the reader's reasoning or a preferred verdict.
+
+Check the schema history, configs, queries and client code independently.
 
 ## Lines of attack
 
-Take each claim through all four.
+Each verdict must account for all four lines of attack.
 
 1. **The mechanism does not hold on this ClickHouse version and deployment.**
    Walk cumulative schema up to `HEAD` (later `ALTER`/`MODIFY SETTING`/

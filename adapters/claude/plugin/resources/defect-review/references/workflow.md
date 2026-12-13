@@ -38,11 +38,9 @@ an existing symbol graph) may use them to locate interface/trait implementations
 and callers that text search misses, then read and quote the resolved source
 lines at the pinned revision.
 
-**Pre-dispatch budget:** Pin the revision and locate target files, diffs, and
-document paths via a few batched read-only commands; pass paths rather than
-reading full scoped or sibling source files, large docs, all lens files,
-`challenge.md`, or `report-template.md` before readers launch (load those when
-merging, challenging, and deciding).
+**Pre-dispatch budget:** A pinned revision, target files, diffs and document
+paths are enough to assign lenses. Give readers locations they can inspect
+independently. Reserve detailed source checks for gaps and decisions.
 
 **Early stop:** When the scope contains no supported Go, TypeScript, Rust, or
 Java source, start no readers; list the excluded or unsupported targets and
@@ -79,31 +77,34 @@ Readers overlap on purpose, and merging is yours.
 
 ## Readers
 
-Start each reader in a fresh context with nothing from this conversation or
-from other readers. Keep each brief to the task delta, pointers, and a binary
-`Done when` without restating role guardrails, contract rules, tool names, or
-output schema already owned by custom roles and skill files. Supply: target and
-pinned revision, assigned lens or pair, exact files, for a change review the
-change itself with removed lines (inlining the `D..H` diff with removed `D`
-lines on hosts where readers lack Git/shell access), located document and team
-rule paths, and paths to [the contract](contract.md), its assigned lens(es),
-the matching language context ([Go](languages/go.md),
-[TypeScript](languages/typescript.md), [Rust](languages/rust.md),
-[Java](languages/java.md)), and [the result format](../assets/finding-template.md).
-Never give it an expected bug, a suspected line, another reader's result,
-earlier findings or fixes, decisions to respect, or severity.
+Give each reader a fresh context window without conversation history
+or peer results. Supply the context needed to finish independently.
+Withhold suspected issues, suggested fixes, earlier findings, requests to
+endorse a decision, severity and verdict hints.
 
-Run all independent agents in parallel unless the user sets a concurrency limit. After
-launching readers, wait for their results rather than pre-reading all scoped or
-sibling source files into orchestrator context; open specific files and lines
-on demand during Challenge and Decide to check cross-file seams and every
-trace.
+- Identify the pinned target, exact files and assigned lens or pair.
+- Point to [the contract](contract.md), the assigned lenses,
+  [the result format](../assets/finding-template.md) and the matching
+  language context
+  ([Go](languages/go.md), [TypeScript](languages/typescript.md),
+  [Rust](languages/rust.md) or [Java](languages/java.md)).
+- Ask for a result covering each assigned lens in full, with all
+  candidates and exact gaps where required source is unavailable.
 
-If an idle reader leaves 1 to 2 scoped files unread or omits a required quote
-or field on the same pass, send one targeted follow-up to that reader for the
-delta where the harness supports follow-up messaging; otherwise (or for crashed
-agents or broader unread gaps) dispatch one fresh retry for that lens with only
-the unread files. What is still unread goes in the report.
+Include document and team rule paths and the change itself, including
+removed lines. Inline the `D..H` diff with removed `D` lines where readers
+lack Git or shell access.
+
+Run all independent agents in parallel unless the user sets a concurrency limit.
+Honor explicit model and effort choices through native configuration.
+To avoid duplicating the review, wait for their results rather than reading
+all scoped source files yourself. Use targeted reads to verify
+every trace and cross-file boundary.
+
+For one or two unread files or an omitted quote or field, ask the idle
+reader once for just the missing evidence if the host allows it.
+Otherwise, including crashes and broader gaps, use one fresh retry for
+that lens limited to missing work. Report anything still unread.
 
 ## Challenge
 
@@ -116,18 +117,19 @@ batch/reload) and `D -> H` state boundaries yourself for bugs the readers
 missed; a candidate you find yourself while reading, with a trace, joins the
 others here and goes to the challenger of the lens it belongs to.
 
-Every candidate with a trace goes to a fresh challenger, one per reader task; a
-merged candidate goes to only one of them. Give it the same materials, lens
-included, plus [the challenge](challenge.md), a binary `Done when`, and for
-each candidate only the expectation and basis, location, trigger, harm and
-proof. Strip the reader's reasoning, its notes on intent and its confidence,
-and add no orchestrator attack hypotheses, file checklists, or suspected
-counter-arguments. Candidates proven only by quotation need no challenger;
-check them yourself. A trace the reader left incomplete is not one: finish the
-missing step from the source yourself before the challenge, or the candidate is
-unproven; do not hand a challenger the job of completing it. If an idle
-challenger omits one of the five required bullets or a deciding anchor, send
-one neutral format-repair follow-up without steering the verdict.
+Complete any missing trace step yourself from source or mark the claim
+`unproven`. Send every traced candidate to a challenger in a fresh
+context window, one per reader task. A merged claim goes to one challenger.
+Give it the same materials, lens included, plus [the challenge](challenge.md).
+For each candidate include only expectation, basis, location, trigger,
+harm and proof. Check quotation-only claims yourself.
+
+Strip the reader's reasoning, intent notes and confidence. Include no
+orchestrator attack hypotheses, checklists or suggested counterarguments.
+The challenger chooses how to test the claim on all four lines. Keep
+all five bullets per claim, citing decisive evidence or identifying
+the source gap that prevents a verdict. Request missing fields from an idle challenger
+once, without steering the verdict.
 
 ## Decide
 
@@ -150,8 +152,8 @@ challenger's tone or agreement between agents is not evidence.
   and a cost that was accepted.
 - **Settle disagreements.** On a fact, from the source. On whether the
   behavior is acceptable when both have the facts right, the candidate is
-  disputed. Finish deciding every candidate and checking siblings before
-  drafting the report.
+  disputed. The final report accounts for every decision and sibling
+  check.
 
 | Outcome | When |
 | --- | --- |

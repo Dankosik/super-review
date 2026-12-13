@@ -18,10 +18,10 @@
 
 ## Look for
 
-For each wait, note who sets the limit, what it covers and which clock
-measures it. Follow the limit inward: is the same deadline carried, or a new
-duration started? Follow every way the wait can end to what is reported and
-what is left running. Add up what a caller waits in total.
+How long does the caller wait in total? For each wait, establish who sets
+the limit, which clock measures it and whether nested work carries the
+deadline or starts a new duration. Account for what every exit reports
+and leaves running.
 
 - A fresh duration passed down where a deadline was computed above, or a helper
   whose name promises a bounded operation while wrapping only one inner step.

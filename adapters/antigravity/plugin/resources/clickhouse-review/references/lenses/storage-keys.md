@@ -19,8 +19,10 @@ types, and skipping indexes match actual write and read physics?**
 
 ## Look for
 
-Inspect cumulative table DDL, `ALTER TABLE` history, `SHOW CREATE TABLE` dumps,
-hot query predicates, `system.parts`, and `EXPLAIN indexes = 1` outputs.
+How do hot predicates line up with the actual storage keys? Establish
+the effective DDL from table definitions, `ALTER TABLE` history and any
+`SHOW CREATE TABLE` dumps. Use supplied `system.parts` and
+`EXPLAIN indexes = 1` evidence for claims about observed parts or pruning.
 
 - **Over-partitioning and part explosion**: `PARTITION BY` on high-cardinality
   columns (`user_id`, UUID, raw timestamp) creating thousands of tiny parts,

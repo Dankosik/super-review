@@ -2,21 +2,18 @@
 
 **Does the code follow the checkable rules the team wrote for it?**
 
-Coding agents are given these rules and still skip some.
-
 ## Expect
 
 Every rule in the located team documents that applies to this language and
-area and states something checkable about production code. Read each rule
-document in full once; a rule's scope and exceptions sit in the sentences
-around it. Leave out rules about readability, process and test code.
+area and states something checkable about production code. Read the full rule
+document for scope and exceptions. Leave out rules about readability,
+process and test code.
 
 ## Look for
 
-For each rule, find every place in scope where what it governs occurs.
-Search by what the rule governs, not by a keyword from its text: a rule
-about spawned work applies to every way the code starts work. Check the
-rule's own exceptions before recording a candidate.
+Does every governed site in scope satisfy the rule or a stated exception?
+A rule about spawned work applies however the code starts work, even when
+its vocabulary differs from the rule's.
 
 - The code takes the path the rule reserves for a justified exception,
   without the justification.

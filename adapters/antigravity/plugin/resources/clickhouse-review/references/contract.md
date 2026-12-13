@@ -1,7 +1,5 @@
 # Review contract
 
-Every agent in this review works under these rules.
-
 ## Scope
 
 Review ClickHouse schemas, MergeTree storage and keys, mutations and TTLs,
@@ -66,7 +64,8 @@ dumps, and capacity docs are evidence: quote the part you use and state what it
 measured.
 
 Read what you review in full, at the revision you are given. A part you did not
-see, for whatever reason, is not read: finish it before you report.
+see, for whatever reason, is not read. Recover truncated
+content. If access prevents completion, name the exact gap in coverage.
 
 ## What a finding is
 
@@ -93,20 +92,19 @@ of an independent challenge:
 
 A candidate with a missing trace step, unread migration history, unread cluster
 config, or unread client library source is **unproven**: listed apart with the
-missing step and without advice. Never lower the bar because a pattern is
-commonly discouraged, because several readers suspect it, or because the review
-would otherwise find nothing. Attach no severity labels and no invented timings,
+missing step and without advice.
+Attach no severity labels and no invented timings,
 row counts, or part counts.
 
 Provable schema-evolution fragility (per the `queries-distributed` lens) must
 trace the concrete column-addition, columnar I/O, or `Distributed`-wrapper
 breakage and is reported compactly at the end of Findings.
 
-Treat schema comments, migration notes, and helper names (`safe_*`, `batch_*`,
-`dedup_*`) as claims to verify in full source, never as proof that an invariant
-holds. A lens is finished when every ClickHouse DDL, migration, view, query,
-config, and client call site in scope has been checked against its Expect list;
-finding none is a valid result.
+Coverage spans every ClickHouse DDL statement, migration, view, query,
+config and client call site in scope under the lens's Expect criteria.
+Verify schema comments, migration notes and helper names against the
+full source.
+Zero findings is a valid result after full coverage.
 
 ## Mechanism and baseline
 

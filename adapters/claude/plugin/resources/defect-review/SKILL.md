@@ -8,37 +8,32 @@ metadata:
 
 # Defect Review
 
-**Find bugs.** Find places where the selected source does the wrong thing for
-someone: a caller gets a wrong result, a failure is reported as something it
-is not, a wait outlives its limit, something started is never ended, one
-caller's trouble damages another's work. A finding traces the behavior
-through the source, line by quoted line, says what should have happened and
-on what basis, and has survived an independent attempt to show it is not a
-bug.
+Where does this code do the wrong thing for someone? Show how real use
+reaches the failure, who observes it and what they should have seen instead.
+A written promise is one basis among several, not a precondition.
+Even documented behavior can cause harm.
 
-A written promise is one basis among several, not a precondition. A document
-that describes harmful behavior does not make it right.
-
-The review reads. It does not clone, copy, build or run the project, fix
-what it finds or post comments. Readability, design taste, security and test
-quality are other reviews' subjects.
+Read only. Never clone, copy, build or run the project, fix the code or post
+comments. Keep readability, design taste, security audits and test quality
+outside this review.
 
 ## Run
 
-For help, explain usage and stop. If no target can be identified from the
-request, ask only for that. Otherwise orchestrate through the active
-adapter, [Claude Code](references/harnesses/claude.md),
-[Codex](references/harnesses/codex.md), [Antigravity](references/harnesses/antigravity.md) or
-[OpenCode](references/harnesses/opencode.md), following
-[the workflow](references/workflow.md). When the user explicitly asks to run
-agents in another installed harness, such as OpenCode, start them there
-through [external agents](references/harnesses/external.md).
+For help, explain usage and stop without acquiring source or starting agents.
+If the request leaves the target unknown, ask only for that target.
 
-Each reader gets one lens, or a related pair for a small change, and
-[the contract](references/contract.md). Each
-challenger gets one reader's claims with their proofs and
-[the challenge](references/challenge.md), never the reader's reasoning. You
-decide every candidate yourself and deliver
-[the report](assets/report-template.md) in the user's language. If agents
-cannot be started, say the review is a limited single-reader pass and do not
-claim an independent challenge.
+Use the active adapter for
+[Claude Code](references/harnesses/claude.md),
+[Codex](references/harnesses/codex.md),
+[Antigravity](references/harnesses/antigravity.md) or
+[OpenCode](references/harnesses/opencode.md). If the user explicitly asks for
+another installed harness, use [external agents](references/harnesses/external.md).
+
+Follow the [workflow](references/workflow.md) and [contract](references/contract.md).
+Give each reader one lens or a permitted pair in a fresh context window.
+For [independent challenge](references/challenge.md), send traced claims
+and proof without the reader's reasoning. You decide every candidate.
+
+Deliver [the report](assets/report-template.md) in the user's language. If agents
+are unavailable, disclose the limited single-reader pass and make no claim
+of independent challenge.

@@ -1,7 +1,5 @@
 # Review contract
 
-Every agent in this review works under these rules.
-
 ## Scope
 
 Review the selected Go, TypeScript, Rust or Java production source (PR, local
@@ -40,7 +38,8 @@ user-supplied or committed profile, flamegraph, or benchmark output is
 evidence: quote the part you use and state what it measured.
 
 Read what you review in full, at the revision you are given. A part you did
-not see, for whatever reason, is not read: finish it before you report.
+not see, for whatever reason, is not read. Recover truncated
+content. If access prevents completion, name the exact gap in coverage.
 
 ## What a finding is
 
@@ -55,14 +54,14 @@ independent challenge:
    larger cost on the path.
 
 A candidate whose trace has a gap is **unproven**: listed apart with the
-missing step and without advice. Never lower the bar because a pattern is
-usually slow, because several readers suspect it, or because the review would
-otherwise find nothing. Attach no severity labels and no estimated timings.
-Treat internal helper boundaries, layered conversions, and defensive clones on
-a hot path as transparent: any pass, copy, allocation, or re-check that is not
-load-bearing across the seam is work to trace. A lens is finished when every
-path in its files that runs per request, per element, or in a loop has been
-checked against the lens's Expect list; finding none is a valid result.
+missing step and without advice.
+Attach no severity labels and no estimated timings.
+
+Apply the lens's Expect criteria to every scoped path running per request,
+per element or in a loop. Count work across helpers and conversions.
+Trace avoidable passes, copies, allocations and repeated checks even
+when hidden behind a defensive clone or another layer.
+Zero findings is a valid result after full coverage.
 
 ## Hot path
 

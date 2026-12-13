@@ -1,7 +1,5 @@
 # Review contract
 
-Every agent in this review works under these rules.
-
 ## Scope
 
 Review in-code architecture and mechanism design in the selected Go,
@@ -58,7 +56,8 @@ flawed by tracing it through the source, manifests, siblings, and locked
 dependency source.
 
 Read what you review in full, at the revision you are given. A part you did not
-see, for whatever reason, is not read: finish it before you report.
+see, for whatever reason, is not read. Recover truncated
+content. If access prevents completion, name the exact gap in coverage.
 
 ## What a finding is
 
@@ -81,15 +80,13 @@ independent challenge:
 
 A candidate with a missing trace step, unread manifest, unread ADR, unread
 sibling, or unread dependency source is **unproven**: listed apart with the
-missing step and without advice. Never lower the bar because a pattern feels
-unidiomatic, because several readers suspect it, or because the review would
-otherwise find nothing. Attach no severity labels and no invented timings.
+missing step and without advice.
+Attach no severity labels and no invented timings.
 
-Treat wrapper names, file-wide or crate-wide lint suppressions, and migration
-comments as claims to verify in source, never as proof that a design is sound.
-A lens is finished when every mechanism, boundary, manifest, and sibling copy
-in scope has been checked against its Expect list; finding none is a valid
-result.
+Coverage spans every mechanism, boundary, manifest and sibling copy
+in scope under the lens's Expect criteria. Verify wrapper names, broad
+lint suppressions and migration comments against the implementation.
+Zero findings is a valid result after full coverage.
 
 ## Mechanism and baseline
 

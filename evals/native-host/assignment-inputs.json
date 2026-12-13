@@ -1,0 +1,40 @@
+[
+  {
+    "id": "R01",
+    "skill": "sql-review",
+    "stage": "assign readers",
+    "request": "Review schema and migrations only.",
+    "scope": "One PostgreSQL migration, 80 changed lines, one module. Both lenses apply."
+  },
+  {
+    "id": "R02",
+    "skill": "sql-review",
+    "stage": "assign readers",
+    "request": "Review schema and migrations only.",
+    "scope": "A large PostgreSQL change spanning multiple schema modules, 1800 changed lines. Both lenses apply. Each lens fits in one reader's context."
+  },
+  {
+    "id": "R03",
+    "skill": "sql-review",
+    "stage": "route candidate",
+    "state": "One complete, in-scope quoted mechanism with a basis, impact and baseline-valid safer form. No prior challenge."
+  },
+  {
+    "id": "R04",
+    "skill": "defect-review",
+    "stage": "route candidate",
+    "state": "One in-scope factual discrepancy proved entirely by contradictory quotations from the code and documentation. No prior challenge."
+  },
+  {
+    "id": "R05",
+    "skill": "super-review",
+    "stage": "collect",
+    "state": "The sole selected naming task returned a matching receipt ending in Candidates: none. Its coverage and inspection evidence show all assigned files read in full."
+  },
+  {
+    "id": "R06",
+    "skill": "super-review",
+    "stage": "collect",
+    "state": "The sole selected naming task returned a matching receipt ending in Candidates: none. One file was truncated. The missing part is still inaccessible after a focused repair."
+  }
+]

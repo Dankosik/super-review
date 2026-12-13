@@ -31,11 +31,10 @@ tests. Every specialist gets the same list. Read-only semantic navigation
 may locate callers, trait/interface implementations and reaching tests; read
 the located declarations and test bodies in full before citing them.
 
-**Pre-dispatch budget:** Pin the revision and inventory target packages, tests,
-and document paths via a few batched read-only commands; pass paths rather than
-reading full test or production bodies, all question files, or
-`report-template.md` before specialists launch (read specific declarations and
-tests on demand during Decide).
+**Pre-dispatch budget:** Use the pinned revision, package and test
+inventory and document paths to assign questions. Give specialists
+locations they can inspect independently. Reserve detailed checks of
+declarations and tests for gaps and decisions.
 
 **Early stop:** When the scope contains no supported Go, TypeScript, Rust, or
 Java source or tests, start no specialists; list the excluded or unsupported
@@ -60,31 +59,34 @@ A package with no tests at all is reported as such and needs no mutants.
 
 ## Specialists
 
-Start each specialist in a fresh context with nothing from this conversation
-or from other specialists. Keep each brief to the task delta, pointers, and a
-binary `Done when` without restating role guardrails, contract rules, tool
-names, or output schema already owned by custom roles and skill files. Supply:
-target and pinned revision, one assigned question, exact packages and files,
-for a change review the `base -> head` diff with removed merge-base lines when
-specialists lack Git or shell access, located promise and team-rule paths, and
-paths to [the contract](contract.md), its assigned question, the matching
-language context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
-[Rust](languages/rust.md), or [Java](languages/java.md)), and
-[the result format](../assets/finding-template.md). Never give it an expected
-gap, a suggested mutant, prior findings, or another specialist's result.
+Give each specialist a fresh context window without conversation history
+or peer results. Supply the context needed to finish independently.
+Withhold suspected gaps, proposed mutants, earlier findings, requests to
+endorse a decision, severity and verdict hints.
 
-Run all independent agents in parallel unless the user sets a concurrency limit, honoring any
-explicit user specialist model or effort override through supported native
-configuration. After launching specialists, wait for their results rather than
-pre-reading all scoped tests or production files into orchestrator context;
-read specific files and lines on demand during Decide to verify witnesses,
-mutants, and cross-seam promises.
+- Identify the pinned target, exact files and assigned question.
+- Point to [the contract](contract.md), the assigned question,
+  [the result format](../assets/finding-template.md) and the matching
+  language context
+  ([Go](languages/go.md), [TypeScript](languages/typescript.md),
+  [Rust](languages/rust.md) or [Java](languages/java.md)).
+- Ask for a result covering the assigned question in full, with all
+  candidates and exact gaps where required source is unavailable.
 
-If an idle specialist leaves 1 to 2 scoped files unread or omits a required
-quote or field on the same pass, send one targeted follow-up to that specialist
-for the delta where the harness supports follow-up messaging; otherwise (or for
-crashed agents or broader unread gaps) dispatch one fresh retry for that
-question with only the unread files. Anything still unread goes in the report.
+Include the exact packages, promise and team-rule paths and, where
+specialists lack Git or shell access, the `base -> head` diff including
+removed merge-base lines.
+
+Run all independent agents in parallel unless the user sets a concurrency limit.
+Honor explicit model and effort choices through native configuration.
+To avoid duplicating the review, wait for their results rather than reading
+all scoped tests and production files yourself. Use targeted reads to verify
+mutants, witnesses and cross-package promises.
+
+For one or two unread files or an omitted quote or field, ask the idle
+specialist once for just the missing evidence if the host allows it.
+Otherwise, including crashes and broader gaps, use one fresh retry for
+that question limited to missing work. Report anything still unread.
 
 ## Decide
 
@@ -110,9 +112,11 @@ the same four-part bar to any gap you find yourself.
 Merge candidates whose mutants break the same promise at the same place and
 keep the smaller mutant. Where several proven findings touch one operation,
 check whether one witness kills all their mutants; if it does, give that
-witness once and name the findings it covers. Each candidate ends as proven, unproven with the
-missing piece, or rejected with the counter-evidence. Finish every decision and
-missed-test search before drafting the report.
+witness once and name the findings it covers.
+
+The report is ready when the missed-test search is complete and every
+candidate is proven, unproven with the missing piece, or rejected with
+counter-evidence.
 
 ## Report
 

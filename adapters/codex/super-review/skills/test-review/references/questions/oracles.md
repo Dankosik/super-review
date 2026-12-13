@@ -2,8 +2,8 @@
 
 **Does each test fail when the behavior it names breaks?**
 
-Work from the tests to the code. A test's name says what it claims to
-protect. Its assertions decide whether it does.
+A test's name says what it claims to protect. Its assertions decide
+whether it does.
 
 ## Promises
 
@@ -15,9 +15,8 @@ not probed.
 
 ## Look for
 
-Read each test as a question: which change to the production code would make
-this fail? Follow every assertion to the value it compares and where that
-value comes from.
+For each test, what change would make it fail? The value each assertion
+compares and where it comes from determine what the test can detect.
 
 - The test asserts only that the code returned, did not panic, or returned
   `Ok` or `Err` without looking at the value.

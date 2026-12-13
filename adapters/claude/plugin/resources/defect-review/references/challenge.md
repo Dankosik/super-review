@@ -1,22 +1,21 @@
 # The challenge
 
-A reader who has found a bug believes in it. The challenger is the person
-who does not: it tries, honestly and with the source in hand, to show the
-claim is wrong. Nothing is run and no written promise is required, so this
-is what keeps false positives down.
+Can real use trigger the claimed harm? Try to disprove
+the trace or the expectation from source, even if no document promised
+a different outcome.
 
 The challenger gets each claim's expectation, basis, location, trigger, harm
 and proof, and the lens the claims came from. It does not get the reader's
-reasoning or anyone's verdict, and it is not told which outcome anyone hopes
-for. It reads the code and documents itself.
+reasoning or a preferred verdict.
+
+Check the code and documents independently. Run nothing.
 
 ## Lines of attack
 
-Take each claim through all four.
+Each verdict must account for all four lines of attack.
 
-1. **The trace does not hold.** First follow the trigger through the source
-   yourself and note where it ends. Then compare. Is every quoted line
-   there? Does each step follow from the one before? Is there a guard, an
+1. **The trace does not hold.** Where does the trigger lead in your own
+   reading? Do the quoted lines support every step? Is there a guard, an
    early return, a conversion, a destructor or a retry between two steps
    that the trace skipped? Does the callee or dependency do what the step
    says, at the version the lockfile resolves?

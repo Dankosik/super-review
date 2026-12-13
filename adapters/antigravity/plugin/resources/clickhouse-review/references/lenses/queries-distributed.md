@@ -19,8 +19,10 @@ scans?**
 
 ## Look for
 
-Inspect standalone `.sql` queries, views, dictionaries, embedded SQL, `SETTINGS`
-clauses, `EXPLAIN indexes = 1`, `EXPLAIN PLAN`, and `system.query_log` outputs.
+What result and work follow from standalone or embedded SQL, views,
+dictionaries and effective `SETTINGS`? Separate what the query establishes
+from what supplied `EXPLAIN indexes = 1`, `EXPLAIN PLAN` and
+`system.query_log` outputs demonstrate.
 
 - **Unmerged reads and tombstone semantics**: reading `ReplacingMergeTree`
   without `FINAL` or `argMax`; assuming 1-arg `ReplacingMergeTree(ver)` `FINAL`

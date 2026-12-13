@@ -17,8 +17,8 @@
 
 ## Look for
 
-For each loop or iterator chain on a hot path, find what bounds its length,
-then what each iteration does with other collections or prefixes.
+For each hot loop or iterator chain, how does the bound on its length
+combine with the work each iteration does on other collections or prefixes?
 
 - **Nested linear scans and front shifts**: linear membership/find checks
   inside another loop, deduplication by scanning kept elements, removing from

@@ -39,15 +39,15 @@ are not confirmed mappings to `gemini-4-neon-medium`.
 **Native `invoke_subagent` (matching parent or exact native selector).** Use
 when the current chat already runs the requested worker model and effort (such
 as a `gemini-4-neon-medium` parent or an explicit inherit override), or when a
-live native child selector explicitly accepts the exact requested slug. Launch
-`design-reader` for readers and `design-challenger` for challenges in fresh
-contexts on the existing workspace (`inherit`) without restating custom-role
-guardrails or naming specific read/search tools. Messaging an idle reader
-retains its context and is no challenge. Use `send_message` to an idle subagent
-solely for one narrow same-pass repair (1 to 2 missed scoped files, an omitted
-quote or required challenger bullet, or an unavailable excerpt); use fresh
-`invoke_subagent` for challenges, crashed-agent retries, or any other lens or
-partition.
+live native child selector explicitly accepts the exact requested slug.
+Use `design-reader` and
+`design-challenger` on the existing workspace (`inherit`).
+
+Each assignment needs a fresh context window via `invoke_subagent`.
+Use [the workflow](../workflow.md) for brief contents and retry scope.
+`send_message` retains context, so contact an idle worker only for the
+one permitted repair of its existing task. A challenge always needs a
+fresh worker.
 
 **Headless `agy` self-delegation (different parent model or effort).** Use when
 the parent runs another model or effort (such as `gemini-4-neon-xhigh`, Carbon,

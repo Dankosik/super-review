@@ -2,23 +2,17 @@
 
 ## ts.conventions.follow-established-approach
 
-**One way per concern.** Name the recurring concerns the changed code handles:
-data fetching and caching (such as ad-hoc `useEffect` + `fetch` beside an
-established query library), form state and validation, URL `searchParams`
-versus local UI state, semantic theme tokens versus raw color literals, failure
-representation (throwing, rejected promises, or result unions), logging,
-configuration, time, identifiers, shared state, dependency construction, and
-project-specific mechanisms. Adding a second way forces every next reader to
-learn both and every next change to touch both styles.
+**One way per concern.** Does the change make maintainers learn two
+ways to handle the same recurring concern? Consider the project's own
+choices for data fetching, form state, theme tokens or failures.
 
-Search before judging: the owning package first, then the workspace for
-precedent; a sibling package's choice is not this package's. Look at competing
-dependencies in its `package.json`, the project's own helpers for the concern,
-and sibling modules doing the same kind of work. Read several uses. An approach
-is established when the package uses it consistently. One precedent or a
-deprecated form establishes nothing. A split between two forms establishes
-nothing unless it has a direction: a deprecation, a design note, or newer
-modules consistently using one form make that form the established one.
+Use the owning package as the baseline. Compare several uses, including
+sibling modules, local helpers and competing dependencies in `package.json`.
+Wider workspace precedent provides context.
+
+A convention needs consistent local practice. A single example or a
+deprecated form proves little. Mixed practice has a direction only with
+evidence such as a design decision, deprecation or consistent newer uses.
 
 Recommend aligning when the established approach states the same contract, and
 name the concrete cost: the two mechanisms a reader must reconcile, or the

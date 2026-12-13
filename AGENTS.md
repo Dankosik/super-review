@@ -1,8 +1,8 @@
 # Super Review
 
-Super Review is a skill family, not an agent runtime. Reviewing a user's source
-is strictly read-only; maintaining this repository permits requested edits,
-builds, and tests. Never confuse those scopes.
+Super Review ships independent review skills. Reviews of user source are
+strictly read-only. Repository maintenance permits requested edits, builds
+and tests.
 
 ## Instruction ownership
 
@@ -32,8 +32,9 @@ em-dashes in agent-facing Markdown).
 
 ## Development, evaluation, and release
 
-Settle the design before writing prose, and do not treat a model run as a
-drafting step; running a review on a real repository is the maintainer's choice.
+Before writing instructions, identify the decision they support and what must
+remain true across valid approaches. Leave investigation tactics to the agent.
+The maintainer chooses when to run a review on a real repository.
 
 Edit canonical skills and adapter templates, rebuild generated packages, and
 select checks by changed inputs in [CONTRIBUTING.md](CONTRIBUTING.md); follow

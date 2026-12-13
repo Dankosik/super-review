@@ -1,50 +1,34 @@
 # Verify recommendations
 
-**Own every acceptance.** The orchestrator owns final acceptance while
-specialists supply evidence-backed observations: test every candidate (including
-your own, across base lenses, conditional lenses, and profiles) under the
-[contract's judgment bar](review-contract.md#judgment-and-acceptance), giving
-every decision row its own source-backed reason. Agent agreement, self-reported
-confidence, routing signals, and pattern names are leads, never evidence, and a
-profile never revives a disabled or conflicting owner rule. Resolve snapshot,
-scope, policy, and instruction identity from the task header first, reuse
-complete matching source already in context, fetch only missing declarations,
-**D**-side comparisons, and cited uses, and verify the link to assigned scope,
-effective rule, and concrete burden (explicit team consistency is valid when
-stated separately; bug reports and imagined future requirements stay outside
-scope). Group candidates spanning a module or vertical call spine
-(`entry -> usecase -> domain -> store`) and reconcile them together under
-[Aim for the best version](#aim-for-the-best-version) before adjudicating
-isolated micro-candidates.
+**Own every acceptance.** Every candidate, including your own, needs a
+source-backed decision under [the contract](review-contract.md#judgment-and-acceptance).
+Check the task header against snapshot, scope, policy and instruction identity.
+Reuse matching evidence and recover missing declarations, **D** comparisons
+and cited uses. A profile cannot restore a disabled or conflicting rule.
+Agreement, confidence, routing signals and pattern names prove nothing.
 
-**Verify the anchor against pinned bytes.** Validate path, endpoint side,
-enclosing symbol, and exact line range independently of quality under
-[source-access rules](harnesses/source-access.md#file-boundaries-and-source-anchors).
-Repair a wrong line or stale path from already-supplied matching bytes when the
-same observation holds at a verified location; cite verified path, symbol, and
-distinguishing span when line numbers are unavailable; and keep an unverified
-location as an explicit gap without either accepting an unsupported claim or
-rejecting a separately supported burden.
+**Verify the anchor against pinned bytes.** Check path, endpoint side,
+symbol and line range under
+[source access](harnesses/source-access.md#file-boundaries-and-source-anchors).
+Repair stale locations when the same observation holds at a verified site.
+Where line numbers are unavailable, cite the path, symbol and distinguishing
+span. Keep missing anchors explicit. A misplaced citation alone neither
+disproves a burden supported elsewhere nor justifies accepting a claim.
 
-**Trace the factual premise.** Trace the relevant construction, branch, and
-source-supported countercase (whether named fields coexist, whether an operation
-adds or removes data, whether a guarantee is type-enforced or control-flow only,
-and what callers observe versus raw stored values, as bounded evidence rather
-than a correctness audit). Narrow an overstated explanation when the concrete
-burden survives; an accurate remedy never excuses an inaccurate premise.
+**Verify the observation.** Can a reader follow the construction, branch
+and strongest counterexample through to the actual caller? Check what can
+coexist, what changes and which guarantees rely on control flow alone.
+Correct an overstated premise even when the remedy works. Tie the burden
+to the assigned scope and effective rule. State a team convention separately
+when it alone justifies the change. Stay within maintainability.
 
-**Separate observation from remedy.** Decide independently: *is the observation
-supported?* and *is the remedy ready for implementation?* Repair an inaccurate
-name or overbuilt remedy rather than discarding a supported observation, and
-choose decisively between supported alternatives with a stated reason (accepting
-with a stated risk is not a decision, and the main point is never optional).
-Leave a supported observation `unresolved` (naming the missing fact, with no
-implementation instruction) only when settling the remedy requires a fact source
-cannot supply (external consumer, product intent, or unrecorded team preference)
-or would change a behavioral decision under the contract. Judge caller and
-implementation together at the candidate's actual scope, rejecting for
-insufficient benefit only with a source-specific tradeoff (never merely because
-a name, type, helper, or signature changes).
+**Decide the remedy separately.** Judge the result for both caller and
+implementation. Improve a weak remedy when the observation holds. Choose
+among supported alternatives and explain why. A rejection for insufficient
+benefit needs a specific cost in this code. Changing a name, type, helper
+or signature is insufficient by itself. If a behavioral decision or missing
+external fact prevents a choice, mark it `unresolved` with the exact gap
+and no implementation instruction.
 
 **Check preservation, project checks, and existing owners.** Verify every
 preservation constraint implicated by the transformation under
@@ -90,39 +74,32 @@ read-only source:
 
 ## Aim for the best version
 
-Each specialist answered one question; you see the code with all of them, so you
-decide what it becomes. Run **Spine-First Design It Twice** while holding each
-affected vertical call spine's full declarations in view: state how a strong
-engineer in this language would express the scenario directly today with
-behavior and project conventions held fixed (types carrying valid states,
-transitions with one owner, pure rules separated from a thin I/O shell where
-earned, and direct control flow), test that shape against one realistic next
-change from existing variation, and reconcile specialist candidates against it
-so overlapping symptoms collapse into coherent root fixes without late-list
-anchoring.
+**Spine-First Design It Twice** asks whether the proposed changes leave
+the entire call path easier to understand and evolve. For each affected
+path, consider the full declarations across the layers it actually spans.
+Describe a direct design under the same behavior and conventions. Compare
+it against one realistic next change grounded in existing variation.
+Resolve shared causes across modules and lenses before isolated details.
 
-Candidates are material, not the agenda. Rewrite a workable remedy when a
-simpler root fix exists, and place minor local renames or purely stylistic edits
-under `optional polish` so callers need not trigger an extra fix round for taste
-alone. Watch especially for clean over-decomposition that passed piecemeal
-checks (pass-through helpers, hypothetical single-adapter seams, intermediate
-DTOs, over-newtyping, defensive ceremony) and cross-seam scattering across
-partition boundaries (symmetric `encode`/`decode`, cache-key, reset, or batch
-twins and **D**-to-**H** shims no single shard saw together). Synthesis is
-complete when every shared root cause is collapsed, every accepted change passes
-the preservation, lint, and existing-owner checks above, and no non-load-bearing
-layer or scattered transition remains on the affected spine; anything still
-missing becomes your own candidate under the same bar. Finish every decision
-before drafting the report.
+What knowledge would move back to callers if a layer disappeared? Where
+would two sites still have to change together? Check both sides of
+partition boundaries, including symmetric operations, cache keys, reset
+and batch paths, and **D**-to-**H** compatibility. A clean-looking helper
+or type can still add a hop or scatter a transition.
+
+Aim for one coherent change per cause. Replace piecemeal remedies when a
+simpler root fix exists. Account for every remaining unnecessary layer or
+scattered transition on the path, including any the specialists missed,
+under the same acceptance bar. Keep minor local renames and purely
+stylistic edits in `optional polish`.
 
 ## Check the set
 
-Verify accepted recommendations as a set. Extraction and inlining, abstraction
-and locality, or renaming and API stability can conflict. Merge by underlying
-change and affected scope (retaining all participating locations and independent
-rationale), not by rule name or wording. Compare resulting interfaces, owners,
-and data flow at shared sites so incompatible intermediate choices do not both
-pass against original source: compose a compatible result, state a real
-prerequisite, or present alternatives only when source cannot settle the choice.
-Carry compatible renames across independent edits, and reassess only advice
-whose premise a selected recommendation changes.
+Would the recommendations still work together? Two edits can each fit
+the original source and conflict at a shared interface. Compare the
+resulting owners, interfaces and data flow there. Merge by underlying
+change and affected scope, retaining all locations and independent reasons.
+
+Choose a compatible result and state real prerequisites. Offer alternatives
+only where source cannot settle the choice. Carry compatible renames across
+independent edits and revisit advice whose premise another change alters.

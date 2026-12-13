@@ -48,27 +48,23 @@ coverage.
 
 ## Judgment and acceptance
 
-**Direct idiomatic baseline.** Work within the project's language version and
-technical choices. An explicitly adopted team convention justifies consistency
-advice on its own; otherwise demonstrate a concrete **burden** from
-[Vocabulary](#vocabulary) in source. Assuming the code behaves as intended, ask
-how a strong engineer in this language would express the same responsibility
-directly under the same external contract and baseline before judging the
-author's decomposition line by line. Every non-**load-bearing** element,
-unexpressed relationship callers must align by hand, or handwritten mechanic
-duplicating an existing owner is a burden; bug prevention alone is outside
-scope, while making already-implemented business rules, invariants, or state
-transitions explicit in types or control flow is in scope.
+**Direct idiomatic baseline.** What would the same responsibility look like
+expressed directly in this language, with behavior, project choices and
+external contracts held fixed? Compare that form with the current code.
+An explicitly adopted team convention can justify consistency advice on its
+own. Otherwise show a concrete [burden](#vocabulary) in source.
 
-Compare current and resulting code: what becomes explicit, what coordinated
-editing disappears, and what obligations remain? The current design has no
-presumption of superiority, and small clarity gains are valid; fewer lines, a
-pattern name, or a metric threshold are not gains alone, and a shorter form that
-hides ordering, ownership, or failure cause is a loss. Account for verification
-and churn cost so recommendations target lasting reading and maintenance
-burdens rather than cosmetic preference; prefer one coherent improvement over a
-partial tweak, and present recommendations as advice rather than merge gates,
-with no finding cap or quota.
+Burdens include elements that are not load-bearing, relationships callers
+must align by hand and handwritten mechanics duplicating an existing
+owner. Making already-implemented business rules, invariants or transitions
+explicit can earn a change. Bug prevention alone falls outside scope.
+
+**Net benefit.** What becomes clearer, which edits disappear and what must
+callers still do? A small gain can justify a change after accounting for
+churn and verification. Fewer lines, a pattern name or a metric alone
+cannot. A shorter form that hides order, ownership or failure cause loses
+clarity. Prefer a coherent improvement over a partial tweak. Give advice
+without merge gates, finding caps or quotas.
 
 **Compatibility.** Assess compatibility from supported boundaries, known
 consumers, release stage, and user scope. Public visibility signals a possible
@@ -82,17 +78,14 @@ never treating hypothetical migration as proof the current form is better.
 Preserve established external behavior and contracts unless their change is in
 scope.
 
-**Completion bar.** A candidate is a demonstrated burden (investigated across
-declarations, uses, and the strongest source case for keeping the current form)
-paired with a proposed remedy, never a suspicion. Specialists return every
-independent supported burden (separating observation certainty from remedy
-certainty and reporting cross-lens tradeoffs as they see them), while the
-orchestrator alone accepts implementation changes. The assigned question is
-complete when every changed declaration, call seam, and selected profile in its
-scope has been tested against that direct idiomatic form and every
-non-load-bearing burden has been accounted for (counting once when one fix
-removes several observations); code where every part earns its keep legitimately
-adds no candidates.
+**Completion bar.** Cover every changed declaration, call seam and selected
+profile in scope against that direct form. Return every independent burden
+supported by declarations and uses, including the strongest source case for
+keeping the current form and any cross-lens tradeoff. Count a shared fix
+once. Separate confidence in the observation from confidence in the remedy.
+Propose a remedy or identify the fact that keeps it unresolved. The
+orchestrator alone accepts changes. When every part earns its place,
+there are no candidates.
 
 ## Vocabulary
 

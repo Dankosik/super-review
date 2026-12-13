@@ -40,11 +40,9 @@ suspected waste, severity, or verdict hints and note them in the report.
    - Readers get the packages and modules those entries reach; list entries and
      unreached code in the report. (For PR or local changes, scope stays the
      change.)
-   - **Pre-dispatch budget:** Build the file/LOC inventory, manifest list, and
-     entry-point map via a few batched read-only commands; pass paths to
-     source, benchmarks, manifests, and caches rather than reading full scoped
-     files, lens files, `challenge.md`, or `report-template.md` before readers
-     launch (load those on demand in Steps 4-5).
+   - **Pre-dispatch budget:** A file and line-count inventory, manifest
+     list and entry-point map are enough to assign coverage. Provide source,
+     benchmark and dependency paths for independent inspection.
    - **Early stop:** When the scope contains no supported Go, TypeScript, Rust,
      or Java production code, start no readers; report the excluded or
      unsupported targets and stop. When no entry in the scope runs per unit of
@@ -77,29 +75,34 @@ Readers overlap on purpose; you merge their outputs.
 
 ## 3. Run fresh readers
 
-Start each reader in a fresh context with no conversation history and no peer
-results. Keep each brief to the task delta, pointers, and a binary `Done when`
-without restating role guardrails, contract rules, tool names, or output schema
-already owned by custom roles and skill files. Supply: target and pinned
-revision, assigned lens or pair, exact files (plus the diff with removed lines
-inline when readers lack Git/shell access), located load evidence, manifests
-and on-disk source roots, entries (for whole projects), and paths to
-[the contract](contract.md), its assigned lens(es), the matching language
-context ([Go](languages/go.md), [TypeScript](languages/typescript.md),
-[Rust](languages/rust.md), or [Java](languages/java.md)), and
-[the result format](../assets/finding-template.md). Never supply suspected
-waste, prior findings, decisions to respect, or severity.
+Give each reader a fresh context window without conversation history
+or peer results. Supply the context needed to finish independently.
+Withhold suspected issues, suggested fixes, earlier findings, requests to
+endorse a decision, severity and verdict hints.
 
-Run all independent agents in parallel unless the user sets a concurrency limit,
-honoring explicit user model/effort overrides through native configuration.
-After launching readers, wait for their results rather than pre-reading all
-scoped source files into orchestrator context; read specific files and lines on
-demand during Steps 4 and 5 to check cross-seam paths and walk every trace. If
-an idle reader leaves 1 to 2 scoped files unread or omits a required quote or
-field on the same pass, send one targeted follow-up to that reader for the delta
-where the harness supports follow-up messaging; otherwise (or for crashed agents
-or broader gaps) dispatch one fresh retry for that lens with only the unread
-files. Anything still unread goes in the report.
+- Identify the pinned target, exact files and assigned lens or pair.
+- Point to [the contract](contract.md), the assigned lenses,
+  [the result format](../assets/finding-template.md) and the matching
+  language context
+  ([Go](languages/go.md), [TypeScript](languages/typescript.md),
+  [Rust](languages/rust.md) or [Java](languages/java.md)).
+- Ask for a result covering each assigned lens in full, with all
+  candidates and exact gaps where required source is unavailable.
+
+Include load evidence, manifests, local source roots and, for whole
+projects, the entry points. Inline the diff including removed lines where
+readers lack Git or shell access.
+
+Run all independent agents in parallel unless the user sets a concurrency limit.
+Honor explicit model and effort choices through native configuration.
+To avoid duplicating the review, wait for their results rather than reading
+all scoped source files yourself. Use targeted reads to verify
+every cost trace and cross-module path.
+
+For one or two unread files or an omitted quote or field, ask the idle
+reader once for just the missing evidence if the host allows it.
+Otherwise, including crashes and broader gaps, use one fresh retry for
+that lens limited to missing work. Report anything still unread.
 
 ## 4. Merge and challenge
 
@@ -109,18 +112,19 @@ boundaries for cross-module repackaging, N+1 calls behind interfaces, and
 caches/batches/indexes removed in a change whose callers lived in another
 partition; add any traced candidate you find to the matching lens's challenge.
 
-Send every traced candidate to a fresh challenger (one per reader task; a
-merged candidate goes to one challenger). Give it the same materials, lens
-included, plus [the challenge](challenge.md), shared stack baseline once, and
-for each candidate only location, hot path, cost trace, cheaper form, and
-resource, plus a binary `Done when`. Strip the reader's reasoning, notes, and
-confidence, and add no orchestrator attack hypotheses, file checklists, or
-suspected counter-arguments so the challenger chooses its own verification paths
-across all four lines. Never ask a challenger to finish an incomplete trace:
-complete a missing step from source yourself first, or mark the candidate
-unproven. If an idle challenger omits one of the five required bullets or a
-deciding anchor, send one neutral format-repair follow-up without steering the
-verdict.
+Complete any missing trace step yourself from source or mark the claim
+`unproven`. Send every traced candidate to a challenger in a fresh
+context window, one per reader task. A merged claim goes to one challenger.
+Give it the same materials, lens included, plus [the challenge](challenge.md)
+and the shared stack baseline once. For each claim include only location,
+hot path, cost trace, cheaper form and resource.
+
+Strip the reader's reasoning, intent notes and confidence. Include no
+orchestrator attack hypotheses, checklists or suggested counterarguments.
+The challenger chooses how to test the claim on all four lines. Keep
+all five bullets per claim, citing decisive evidence or identifying
+the source gap that prevents a verdict. Request missing fields from an idle challenger
+once, without steering the verdict.
 
 ## 5. Decide
 
@@ -164,8 +168,9 @@ allocation or copy per element, then constant work per request (larger
 multiplier first within a class; constant work reported compactly). Candidates
 whose cost trace and cheaper form hold but lack hotness evidence (whether
 submitted as `unconfirmed` or challenged on missing hotness proof alone) go to
-`Needs your confirmation` with the settling question. Finish deciding, ranking,
-and checking siblings before drafting the report.
+`Needs your confirmation` with the settling question.
+
+The final report accounts for all decisions, rankings and sibling checks.
 
 ## 6. Check siblings and report
 

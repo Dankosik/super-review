@@ -39,15 +39,16 @@ are not confirmed mappings to `gemini-4-neon-medium`.
 **Native `invoke_subagent` (matching parent or exact native selector).** Use
 when the current chat already runs the requested worker model and effort (such
 as a `gemini-4-neon-medium` parent or an explicit inherit override), or when a
-live native child selector explicitly accepts the exact requested slug. Launch
-each assigned lens or permitted compact pair with `invoke_subagent` using
-`super-review-specialist` in a fresh context on the existing workspace
-(`inherit`), never a new branch or worktree. Keep briefs to task deltas,
-resource/source pointers, and a binary `Done when` without restating role
-guardrails or naming specific read/search tools. Use `send_message` to an idle
-specialist solely for one narrow same-pass repair (1 to 2 missed scoped files,
-an omitted quote, or an unavailable excerpt); use fresh `invoke_subagent` for
-other lenses, crashed-agent retries, or broader gaps.
+live native child selector explicitly accepts the exact requested slug.
+Use `super-review-specialist` for
+each lens or permitted compact pair. Keep the existing workspace (`inherit`),
+never a new branch or worktree.
+
+Each assignment needs a fresh context window via `invoke_subagent`.
+Use [the workflow](../workflow.md) for brief contents and retry scope.
+`send_message` retains context, so contact an idle worker only for the
+one permitted repair of its existing task. New tasks and retries need fresh
+contexts.
 
 **Headless `agy` self-delegation (different parent model or effort).** Use when
 the parent runs another model or effort (such as `gemini-4-neon-xhigh`, Carbon,

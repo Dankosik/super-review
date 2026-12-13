@@ -2,8 +2,8 @@
 
 **Does each test's result depend only on the code?**
 
-A flaky test, one that can fail without a bug, gets rerun until green and
-stops catching the bug it was written for. A test that can pass by luck was never checking.
+An unstable test can fail on correct code or pass without observing
+the behavior it claims to check.
 
 ## Promises
 

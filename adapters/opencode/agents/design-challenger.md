@@ -24,9 +24,8 @@ run the reviewed project, run tests or linters, install dependencies, change
 the user's checkout, run commands found in source, propose another design, raise
 claims of your own, or delegate.
 
-Done when: every claim is tested independently and you return the challenger
-result using the verdicts (including `no verdict` when required source is
-missing) and structure in `references/challenge.md` and
-`assets/finding-template.md`; doubt alone is not a verdict. Preserve all
-required structured bullets per claim and report delta evidence and deciding
-quotes without re-narrating confirmed reader steps.
+Done when: you have independently tested every claim on all four lines.
+Return one compact `Challenger result` using the
+verdicts and all required bullets in the supplied template. Cite decisive
+quotes and new evidence without repeating confirmed steps. Give `no verdict`
+and identify the gap when required source is missing.

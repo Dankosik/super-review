@@ -2,23 +2,20 @@
 
 **Do the tests follow the checkable rules the team wrote for them?**
 
-Coding agents are given these rules and still skip some.
-
 ## Promises
 
 Every rule in the located documents that applies to this language and kind
-of test and says something checkable about a test's source. Read each rule
-document in full once; a rule's scope and exceptions sit in the sentences
-around it. Rules about time and waiting belong to
+of test and says something checkable about a test's source. Read the full rule
+document for scope and exceptions. Rules about time and waiting belong to
 [determinism](determinism.md) when it is selected. Rules about what a test
 must be able to catch belong to [behavior](behavior.md),
 [failure-paths](failure-paths.md) and [oracles](oracles.md) when they are.
 
 ## Look for
 
-For each rule, find every test in scope that it governs. Search by what the
-rule governs, not by a keyword from its text. Check the rule's own
-exceptions before recording a candidate.
+Does every test the rule governs satisfy it or qualify for a stated
+exception? A test can exercise the governed behavior without using the
+rule's vocabulary.
 
 - The rule asks for behavior to be asserted through the public interface
   and the test asserts on internals.

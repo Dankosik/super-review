@@ -16,10 +16,9 @@ requires?**
 
 ## Look for
 
-Find every shared synchronization point concurrent units touch: locks, sharded
-maps, atomics, channels, shared refcounts, pools. For each, note what runs
-while it is held, how often callers reach it, and whether they need each
-other's writes.
+Which operations actually need one another's writes? For every shared
+synchronization point, account for frequency and the work done while
+it is held, including indirect sharing through pools or reference counts.
 
 - **Wide critical sections**: a guard alive across computation, allocation,
   dropping heap-owning collections, logging, channel sends, or I/O; guards kept
