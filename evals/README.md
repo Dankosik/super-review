@@ -18,6 +18,7 @@ credential is required by this repository. Missing execution capability means
 | Factual premises, remaining-scope attention, structural sketches, recommendation compatibility and application | [review-quality](review-quality/README.md) |
 | Agent-pattern blind spots (over-decomposition, unlinked twins, `D -> H` state-in-flight, silent fallbacks, `H -> H` test gaps, hot-path vs cold scans) | [agent-patterns](agent-patterns/README.md), paired with real-repository runs for affected skills |
 | Native delegation, local snapshots and delivery | [native-host](native-host/README.md) and the current adapter configuration tests |
+| Reader assignments, challenge handoff and incomplete coverage | [Assignment probes](native-host/assignments.md) |
 | Defect Review proof, challenge or lens rules | [defect-review](defect-review/README.md): a review of a real repository, with the maintainer checking each trace; fixture checks do not apply |
 | Test Review proof or question rules | [test-review](test-review/README.md): a review of a real repository, with the maintainer checking each mutant and witness by reading |
 | Performance Review hot path, cost trace, challenge or lens rules | A review of a real repository, with the maintainer checking each hot path and cost trace by reading and measuring any finding before applying it; fixture checks do not apply. None has been run yet. |

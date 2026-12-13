@@ -1,73 +1,66 @@
 # Writing Instructions for Agents
 
-Keep every agent-facing file (`AGENTS.md`, `SKILL.md`, contracts, lenses,
-language contexts, workflows, and adapter roles) short, direct, and checkable.
-Never turn instructions into an API encyclopedia.
+Write for a capable reviewer who has the installed instructions and the
+authorized source. What decision does this guidance help it make? What
+would the maintainer lose if the reviewer took another route?
 
-## Core principles
+## What belongs in an instruction
 
-- **Default and environment gate:** before adding any line, ask: (1) *Does a
-  strong model already know this once pointed at the problem class?* (2) *Can
-  one lookup in the workspace, lockfile, or on-disk stdlib/dependency source
-  answer it?* If yes to either, leave it out. Write only what the workspace
-  cannot reveal: taxonomy (`finding` vs `tradeoff` vs `not a finding`),
-  non-obvious blind-spot questions, anti-folklore guards, and hard boundaries.
-- **Point to source, never recite source:** name *where* to verify (`Cargo.lock`,
-  `vendor/`, `~/.cargo/registry/src`, `rust-src`/`rust-docs`, `node_modules/`,
-  `go.sum`/`GOMODCACHE`/`GOROOT`, Maven/Gradle caches) and *what question* to
-  check on current code and proposed changes. Avoid caching stdlib internals,
-  API overload recipes, version matrices, protocol limits, or crate internals:
-  cached answers go stale and tempt reviewers to quote prompts from memory.
-- **Questions over catalogs:** cross-language lenses (`lenses/*.md`) state
-  language-agnostic mechanisms, `## Expect`, and `## Not a finding`, never
-  multi-language API laundry lists. Keep language, dialect, and deployment
-  contexts compact: baseline locations, on-disk verification roots, focused
-  diagnostic equivalence questions, `finding`/`tradeoff` boundaries, and
-  anti-folklore `Not a finding` guards.
-- **Single source of truth:** co-locate positive target, decision rule, and
-  `Keep when` caveats under one heading in one authoritative file per recipient
-  path. Repeat a rule only for an independent fresh-context role that never
-  loads the other file.
-- **Hierarchy and pointers:** order content as (1) numbered in-file steps,
-  (2) flat `**Leading term**: burden -> target` peer rules used every run, and
-  (3) branch-only files (`harnesses/*.md`, conditional profiles/library notes,
-  `#compact-pairs`) behind sharp pointers (front-loaded leading term, one
-  trigger per branch, no repeated identity).
-- **User-invoked skills and internal roles:** all seven review skills set
-  `disable-model-invocation: true` (`allow_implicit_invocation: false` in
-  `agents/openai.yaml`) with single-sentence, human-facing descriptions. Gate
-  always-loaded worker `description:` fields to internal orchestration only,
-  and keep shared rationale in `docs/` instead of cross-skill runtime links.
-- **Positive targets and binary completion:** anchor with pretrained terms
-  (*Design It Twice*, *Shotgun Surgery*, *load-bearing*, *seam*, *mutant*,
-  *witness*, *hot path*, *Amdahl's law*) and positive targets; reserve `Never`
-  for hard read-only, safety, or isolation rules paired with what to do
-  instead. Drive thoroughness with checkable criteria (pinned SHAs, quotes,
-  before/after counts, survived challenge) and use zero em-dashes in agent files.
-- **Source-verified semantics and pruning:** verify every kept language or
-  library claim against primary source, specs, or the local compiler, and
-  express conditional equivalence across boundary inputs (empty, non-ASCII,
-  escapes, symlinks, cancellation, drop/error paths, public API) as a compact
-  condition or `tradeoff`. Generalize real-run misses to the failure class,
-  delete superseded sediment, and cut sentences that shift no model behavior.
+State the desired outcome, the evidence that supports it and the cases
+where keeping the current code is better. A distinction earns space when it
+changes a decision. For example, a public type with only workspace consumers
+and a published type with unknown consumers can require different remedies.
 
-## Density and anti-encyclopedia smell checks
+- **Judgment.** Name the concrete cost, the positive target and the reason
+  to keep the current form together. Use established terms where they help.
+  A diagnostic example illustrates a mechanism. Preserve the distinction
+  between a finding, a tradeoff, a disproven claim and missing evidence.
+- **Freedom to investigate.** Leave search order, commands, private notes
+  and drafting to the agent. Keep a sequence, limit or output field when
+  something depends on it. A challenger needs an independent context.
+  A reader needs a pinned revision. The parent needs a complete result
+  and exact gaps even when there are no candidates.
+- **Authority.** State read-only, scope, compatibility and isolation limits
+  explicitly. Keep mandatory proof and coverage visible. Brevity cannot
+  justify skipping an applicable question or lowering the evidence bar.
+- **Changing facts.** Point to the project's manifests, lockfiles, compiler
+  settings and local dependency sources. Identify the boundary behavior
+  that decides equivalence. Avoid memorized API recipes, version matrices
+  and inventories of library internals. Verify any retained technical
+  claims against primary sources, specifications or the local compiler.
 
-Stop and tighten prose before finishing whenever you spot:
+## Who needs which context
 
-- **Walls of prose or sprawling bullets:** a dense multi-sentence bullet or a
-  bloated context file usually means a catalog or tutorial crept in. Split by
-  mechanism, disclose branch-only detail behind a pointer, or cut what the
-  workspace answers directly (note that `sql-review`, `clickhouse-review`, and
-  `design-review` test suites also enforce tight bullet-length and context-size
-  bounds).
-- **API-name packing:** several stdlib or library API names stuffed into one
-  rule turn a diagnostic question into a narrow symptom checklist; name the
-  mechanism and point to on-disk source instead.
-- **Hardcoded version matrices:** pinned minor-version tables drift against
-  manifests and lockfiles; check the reviewed project's declared version and
-  route unestablished runtime behavior to confirmation.
-- **Recited internals:** prose explaining what a stdlib or crate function does
-  internally instead of directing the agent to read the installed source.
-- **Brittle test locks:** mechanical tests asserting literal API syntax examples
-  or wrapped prose instead of stable headings and decision boundaries.
+Keep each decision with its owner in [the repository guide](../AGENTS.md).
+The entry point gives the user-facing purpose, boundaries and routing.
+Link conditional material where the reader can recognize the trigger.
+Use the same distinctive terms in the link and destination.
+
+- Cross-language lenses describe mechanisms. Preserve each skill's
+  established headings, including `Expect` and `Not a finding` where used.
+  Language, dialect and deployment contexts supply baseline sources,
+  equivalence questions and exceptions specific to that environment.
+- Keep the seven skills independently installable. Shared rationale
+  belongs in maintainer docs. Repeat a rule only when an independent
+  recipient cannot see its owner.
+- A fresh worker needs the assignment, accessible evidence, applicable
+  rules and an observable finish condition. Include missing role or safety
+  context inline when the host starts a default agent. A custom role can
+  already supply it. Keep expected answers and peer judgments out.
+- All seven skills are user-invoked. Keep `disable-model-invocation: true`
+  and `allow_implicit_invocation: false` in `agents/openai.yaml`. Use a
+  single human-facing sentence for skill descriptions. Internal role
+  descriptions must limit activation to the corresponding review.
+
+## Checking a revision
+
+Could a complete, well-supported answer fail only because the reviewer
+used another method? Could a superficially compliant answer hide a missed
+file, incompatible remedy or unsupported verdict? Preserve the distinction
+in the owning instruction and check contrasting cases under the
+[evaluation protocol](../evals/README.md).
+
+Keep prose short enough to expose the decision. Avoid em-dashes in
+agent-facing Markdown. Respect existing size limits and test stable
+headings and decision boundaries. A packaging test can establish which
+instructions ship. Claims about review quality require behavioral evidence.

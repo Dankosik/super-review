@@ -16,12 +16,10 @@
 
 ## Look for
 
-Find what is shared: connections and pools, caches, process-wide state,
-registries, counters, generations, optimistic overlays, reloadable
-configuration, and anything behind a lock or atomic. Ask what another caller
-sees when one fails, is slow, or leaves halfway through an update, and what
-overlapping requests or actions see when their steps interleave at each
-suspension point.
+For each shared resource, what can another caller observe if an update
+stalls, fails or stops halfway? Include interleavings at each suspension
+point. Shared state can live in pools, caches, registries, generations,
+optimistic overlays, reloadable configuration or synchronized data.
 
 When the code gives up a shared resource because of one caller's failure,
 find out from the protocol and the resolved driver whether that failure

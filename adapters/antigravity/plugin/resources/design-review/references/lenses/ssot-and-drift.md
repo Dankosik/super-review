@@ -16,8 +16,9 @@ authoritative place across modules and services?**
 
 ## Look for
 
-Look beyond the changed file into sibling modules, workspace crates, packages,
-and services that share the same domain or technical boundary.
+Which sibling modules, crates, packages or services would have to change
+if this rule changed? Include those sharing the domain or technical
+boundary even when the diff touches only one of them.
 
 - **Cross-service or cross-module rule drift**: two services, crates, or
   packages implementing copies of the same validation, normalization, MIME/

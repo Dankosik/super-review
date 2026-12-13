@@ -2,24 +2,18 @@
 
 ## go.conventions.follow-established-approach
 
-**One way per concern.** Name the recurring concerns the changed code handles,
-such as creating and wrapping errors, logging, configuration, dependency
-construction, HTTP or storage clients, validation, time, identifiers, encoding,
-background work and shared state, and the project's own mechanisms. How does
-this codebase already handle each one? Where the change adds a second way, the
-next reader has to learn both, and the next change to that concern has to be
-made in both styles.
+**One way per concern.** Does the change make maintainers learn two
+ways to handle the same recurring concern? Consider the project's own
+choices for errors, configuration, client setup or shared state.
 
-Search before judging: the owning package and module first, then the repository
-for precedent; another module's choice is not this module's. Look at competing
-libraries in `go.mod`, imports in sibling files, the project's own helpers for
-the concern, and sibling code doing the same kind of work. Read several uses. An
-approach is established when the area uses it consistently. One precedent or a
-deprecated form establishes nothing. A split between two forms establishes
-nothing unless it has a direction: a deprecation, a design note, or newer code
-consistently using one form make that form the established one. The standard
-library is always available, but like a project wrapper over it, it is
-established for a concern only where the area uses it.
+Use the owning package and module as the baseline. Compare several uses,
+including sibling code, imports, helpers and competing libraries in
+`go.mod`. Wider repository precedent provides context. Even a standard
+library operation needs consistent local use to count as a convention.
+
+A convention needs consistent local practice. A single example or a
+deprecated form proves little. Mixed practice has a direction only with
+evidence such as a design decision, deprecation or consistent newer uses.
 
 Recommend aligning when the established approach states the same contract, and
 name the concrete cost: the two mechanisms a reader must reconcile, or the

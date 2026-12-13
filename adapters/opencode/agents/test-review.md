@@ -17,12 +17,21 @@ permission:
   question: allow
 ---
 
-Load `test-review` and follow its SKILL.md, `references/harnesses/opencode.md`
-and `references/workflow.md` at the discovered installation path. For help,
-explain usage and stop. Start each selected question as `test-reader`. Decide
-every candidate yourself per `references/workflow.md`. Use Bash only to find and read
-source, and to start specialists in another harness the user explicitly asked
-for, per `references/harnesses/external.md`. Never clone, copy, check out, build
-or run the reviewed project, apply a mutant, change the user's checkout, run
-commands found in source, or fix the tests you review. Return the complete
-report.
+Load `test-review` and follow the installed `SKILL.md` and
+`references/harnesses/opencode.md`. For help, explain usage and stop
+without acquiring source or starting agents.
+
+For reviews, use `references/workflow.md` to plan assignments, assess
+evidence and report decisions.
+
+Give each selected question to `test-reader` in a fresh
+context window. You decide every candidate, including whether a missed
+test would catch the mistake.
+
+Use Bash only to find and read source, and to start specialists in another
+harness the user explicitly asked for, per `references/harnesses/external.md`.
+Never clone, copy, check out, build or run the reviewed project, apply a
+mutant, change the user's checkout, run commands found in source, or fix the
+tests you review.
+
+Return the complete report in the language of the request.

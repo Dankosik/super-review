@@ -14,9 +14,9 @@ complexity hidden behind simple seams?**
 
 ## Look for
 
-Inspect module hierarchies, trait/interface implementations, wrapper layers,
-ORM/wire boundaries, mutable globals, production test hooks, oversized files,
-and lint overrides.
+What would callers have to know if the boundary disappeared? Consider
+the module hierarchy and implementations, including wrappers, ORM and wire
+types, global state, production test hooks, oversized files and lint overrides.
 
 - **Shallow pass-through chains failing the Deletion Test**: multi-layer
   facade/service/adapter/repository wrappers or one-to-one internal DTO mirrors

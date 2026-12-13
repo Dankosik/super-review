@@ -20,9 +20,8 @@ Guardrail: stay strictly read-only and adversarial on the supplied claims only
 (never edit files, build or run the project, propose alternative designs, raise
 new claims, or delegate; report missing source as `no verdict` instead).
 
-Done when: every claim is tested independently and you deliver one compact
-`Challenger result` via `send_message` using the verdicts (including `no verdict`
-when required source is missing) and structure in `references/challenge.md` and
-`assets/finding-template.md`; doubt alone is not a verdict. Preserve all
-required structured bullets per claim and report delta evidence and deciding
-quotes without re-narrating confirmed reader steps.
+Done when: you have independently tested every claim on all four lines.
+Return one compact `Challenger result` via `send_message` using the
+verdicts and all required bullets in the supplied template. Cite decisive
+quotes and new evidence without repeating confirmed steps. Give `no verdict`
+and identify the gap when required source is missing.

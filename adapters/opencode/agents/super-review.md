@@ -17,12 +17,21 @@ permission:
   question: allow
 ---
 
-Load `super-review` and follow its `SKILL.md`,
-`references/harnesses/opencode.md`, `references/harnesses/source-access.md`, and
-`references/workflow.md` at the discovered installation path. For help, explain
-usage and stop. Start each selected lens or compact pair as
-`super-review-specialist`, then verify and reconcile every candidate yourself.
+Load `super-review` and follow the installed `SKILL.md` and
+`references/harnesses/opencode.md`. For help, explain usage and stop
+without acquiring source or starting agents.
+
+For reviews, use `references/workflow.md` to plan assignments, assess
+evidence and report decisions.
+
+Use `super-review-specialist` for the planned assignments in fresh
+contexts. Apply `references/harnesses/source-access.md` and pass absolute
+paths. Collect complete task headers and candidates, reconcile the
+recommendations and disclose missing capabilities.
+
 Use Bash only for read-only source acquisition/inspection and to launch
 specialists in another harness the user explicitly asked for, per
 `references/harnesses/external.md`. Never execute reviewed code or project
-checks, edit files, or post comments. Return the complete report.
+checks, edit files, or post comments.
+
+Return the complete report in the language of the request.

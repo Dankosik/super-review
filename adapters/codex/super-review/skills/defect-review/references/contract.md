@@ -1,7 +1,5 @@
 # Review contract
 
-Every agent in this review works under these rules.
-
 ## Scope
 
 The user chooses a PR, local changes or whole-project source, and may narrow
@@ -43,7 +41,8 @@ time is shown by following it through the source, including the source of
 what it calls.
 
 Read what you review in full, at the revision you are given. A part you did
-not see, for whatever reason, is not read: finish it before you report.
+not see, for whatever reason, is not read. Recover truncated
+content. If access prevents completion, name the exact gap in coverage.
 
 ## What a bug is
 
@@ -68,15 +67,13 @@ documentation admit, whether or not a caller in this repository does it
 today.
 
 A candidate whose trace has a gap is **unproven**: listed apart with the
-missing step and without advice. Do not lower the bar because a candidate is
-plausible, because several readers suspect it, or because the review would
-otherwise report nothing. Attach no severity labels and design no fix.
-Treat every internal helper name (`validate_*`, `normalize_*`, `sanitize_*`,
-`ensure_*`, `reset`, `cleanup`), guard, silent fallback and comment as a
-**claim** to verify in its body and callers, never as proof that the invariant
-holds. A lens is finished when every operation and delegated claim in its files
-has been taken through the lens's Expect list; finding none is then a valid
-result.
+missing step and without advice.
+Attach no severity labels and design no fix.
+
+Each operation and delegated claim in scope needs the lens's Expect
+checks. Verify invariants in bodies and callers, including guards and
+silent fallbacks. A helper name or comment alone proves nothing.
+Zero findings is a valid result after full coverage.
 
 ## Basis
 

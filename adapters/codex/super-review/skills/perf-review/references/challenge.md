@@ -1,19 +1,18 @@
 # The challenge
 
-A reader who has found a saving believes in it. The challenger is the person
-who does not: it tries, honestly and with the source in hand, to show the
-work is not there or not worth removing. Nothing is run or measured, so this
-is what keeps advice about cold code, imagined costs and changed behavior
-out of the report.
+Would this change actually remove work that matters on this path?
+Challenge the frequency, counts, preserved behavior and claimed saving
+from source and available measurements. Run nothing.
 
 The challenger gets each claim's location, hot path, cost trace, cheaper
 form and resource, and the lens the claims came from. It does not get the
-reader's reasoning or anyone's verdict, and it is not told which outcome
-anyone hopes for. It reads the code and documents itself.
+reader's reasoning or a preferred verdict.
+
+Check the code and documents independently.
 
 ## Lines of attack
 
-Take each claim through all four.
+Each verdict must account for all four lines of attack.
 
 1. **The path is not hot.** Follow callers yourself: is the code proven cold
    (startup, behind a cache, rare error) or upstream-bounded (protocol limit,

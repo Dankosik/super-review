@@ -2,23 +2,17 @@
 
 ## java.conventions.follow-established-approach
 
-**One way per concern.** Name the recurring concerns the changed code handles,
-such as exception types and translation, logging, configuration, dependency
-injection, mapping between layers, value classes, absence (`null`, `Optional` or
-empty collections), HTTP and persistence access, validation, time, identifiers,
-shared state, and the project's own mechanisms. How does this module already
-handle each one? Where the change adds a second way, the next reader has to
-learn both, and the next change to that concern has to be made in both styles.
+**One way per concern.** Does the change make maintainers learn two
+ways to handle the same recurring concern? Consider the project's own
+choices for exception mapping, injection, persistence or absence.
 
-Search before judging: the owning package and module first, then the repository
-for precedent; another module's choice is not this module's. Look at competing
-dependencies in the Maven or Gradle configuration, the project's base classes,
-exception hierarchy and helpers for the concern, and sibling classes doing the
-same kind of work. Read several uses. An approach is established when the module
-uses it consistently. One precedent or a deprecated form establishes nothing. A
-split between two forms establishes nothing unless it has a direction: a
-deprecation, a design note, or newer classes consistently using one form make
-that form the established one.
+Use the owning package and module as the baseline. Compare several uses
+across sibling classes, helpers, base classes, exception hierarchies and
+Maven or Gradle dependencies. Other modules supply context.
+
+A convention needs consistent local practice. A single example or a
+deprecated form proves little. Mixed practice has a direction only with
+evidence such as a design decision, deprecation or consistent newer uses.
 
 Recommend aligning when the established approach states the same contract, and
 name the concrete cost: the two mechanisms a reader must reconcile, or the

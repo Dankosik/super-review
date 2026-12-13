@@ -1,14 +1,16 @@
 # Workflow
 
-Take target, scope, explicit harness or model overrides, and factual context
-from the user's request; set aside caller-supplied suspected issues, severity
-rankings, or verdict hints and note them in the report. Once the target and
-scope are identified, load [the contract](review-contract.md), this workflow,
-the active adapter, and the shared resources for the active phase and language
-in full before spawning any child task (never launch preliminary exploratory
-child passes before snapshot, policy, and lens plan are fixed). Keep
-[verification](verification.md), [the report template](../assets/report-template.md),
-and [continuation guidance](continuation.md) out of specialist packets.
+You own coverage and the final recommendations. Use the user's target,
+scope, explicit model or harness choices and factual context. Set aside
+suspected issues, severity rankings and verdict hints and disclose them in
+the report.
+
+Read [the contract](review-contract.md), this workflow, the active adapter
+and shared resources for the active phase and language in full before
+spawning any child. Even an exploratory task needs a fixed snapshot,
+policy and lens plan. Keep [verification](verification.md),
+[the report template](../assets/report-template.md) and
+[continuation guidance](continuation.md) with the orchestrator.
 
 Preserve the user's orchestrator model and the adapter's specialist profile (or
 the user's explicit specialist model, effort, or external harness choice). Ask
@@ -24,17 +26,17 @@ selected local view and endpoints for local changes; include all eligible
 production source and read policy at `HEAD` (unless the user chooses another
 revision) for an explicitly requested whole-project review.
 
-**Inventory and pre-read.** Inventory target files, exclusions, languages, and
-owning packages or modules, recording each area's baseline via
-[language routing](languages.md). For a small diff, reading changed declarations
-is cheap; for large changes or whole-project reviews, keep a **pre-dispatch
-budget**: build the inventory and compact **neutral call-spine map** (factual
-entry points, cross-module call path, and key domain types with read/write
-sites; zero conclusions) from manifests, file/LOC lists, and targeted symbol
-searches in a few batched calls rather than reading every scoped or sibling
-file, all eight lens files, or `verification.md` before delegation. Delegate and
-wait for specialist results, reading specific declarations on demand during
-verification.
+**Pre-dispatch budget.** Establish target files, exclusions, languages,
+owning packages or modules and each area's [baseline](languages.md). A
+multi-file flow needs a **neutral call-spine map** showing entry points,
+cross-module calls and where the key domain types are read or written.
+Leave conclusions to the reviewers.
+
+Read enough declarations and diff context to assign the right questions.
+For large changes or whole projects, use the inventory and targeted source
+to plan coverage. Avoid duplicating the full review in the parent's context.
+Wait for specialist results, reading specific declarations on demand to
+verify them.
 
 ## Resolve policy and coverage
 
@@ -92,12 +94,11 @@ limits, or mutate host settings to bypass a host cap (disclose it instead).
 
 ## Delegate with a self-contained task packet
 
-Start every child in a fresh context without parent conversation history,
-expected findings, or peer verdicts. When a custom specialist role already
-carries read-only guardrails, role identity, and output rules, send a thin delta
-brief (task identity, scope delta, relevant pointers, neutral call-spine map,
-and a binary `Done when` bar) without restating contract prose; otherwise
-include inline role framing. Every packet covers three sections:
+Give every child a fresh context window with no parent conversation,
+expected findings or peer verdicts. A specialist should be able to complete
+the task from its role, brief and accessible materials alone. Include the
+completion criteria below and supply role, read-only limits and output
+requirements inline wherever the native role lacks them.
 
 | Section | Content |
 | --- | --- |
@@ -105,15 +106,13 @@ include inline role framing. Every packet covers three sections:
 | Assignment | Task ID, assigned lens (or permitted pair), selected profiles and source signals, exact scoped files/symbols, review extent, user exclusions, effective rules/conflicts, and known compatibility commitments. |
 | Materials | Neutral diff/source anchors, neutral call-spine map for multi-file flows (factual paths and type read/write sites only, zero conclusions), any non-checked-out source blocks needed inline, and pointers to remaining resources. |
 
-Each child loads [the contract](review-contract.md), its language context and
-assigned lens via [language routing](languages.md),
-[the candidate format](../assets/finding-template.md), and only its selected
-profiles. Done when every scoped file, affected declaration, and selected
-profile is read in full and either every supported burden is reported in the
-candidate format or the receipt ends with `Candidates: none.` (any missing
-required read stays `unfinished`). Specialists may inspect snapshot callers and
-report new applicability signals `(aspect, path/symbol, observed fact, missing
-question)` per [contextual aspects](aspects.md).
+Each specialist reads [the contract](review-contract.md), the assigned
+[language context and lens](languages.md), only the selected profiles and
+[the candidate format](../assets/finding-template.md). Coverage requires
+every scoped file, affected declaration and selected profile in full.
+Missing reads stay `unfinished`. The specialist returns every supported
+burden or ends the receipt with `Candidates: none.` New
+[applicability signals](aspects.md) may come from the snapshot or callers.
 
 Use one narrow same-pass repair when a finished specialist missed 1 to 2 scoped
 files, omitted a quote, or lacked an excerpt (where the adapter supports
@@ -130,20 +129,19 @@ worker output. A mismatched receipt never closes the assignment: retain it under
 its actual identity, recover any matching native result, and queue only missing
 work (or mark the assignment `unfinished`).
 
-**Verify and synthesize.** Decide every candidate (including your own) and what
-the code becomes under [verification](verification.md), reading available source
-first to close evidence gaps and issuing a focused continuation only when a
-specific gap remains. Ask the user only for an unavailable target or team choice
-(deferring only dependent advice). Execute the authorized plan to completion
-without mid-run approval pauses or a second full review.
+**Verify and synthesize.** Apply [verification](verification.md) to every
+candidate, including your own. Resolve evidence gaps from available source.
+Use a focused continuation only for a specific remaining gap. Ask only for
+an unavailable target or team choice and defer only dependent advice.
+Finish the authorized plan without mid-run approval pauses or a second
+full review.
 
-**Deliver the report.** Finish all verification, cross-lens reconciliation, and
-disposition decisions before drafting [the report](../assets/report-template.md),
-including every accepted recommendation. A review is `complete` when its
-declared plan for supported scope resolves (zero accepted recommendations is
-valid), and `partial` whenever any selected task remains `unfinished`,
-applicable work was skipped, a policy conflict stays unresolved, or required
-source was unavailable.
+**Deliver the report.** [The report](../assets/report-template.md) is ready
+when all candidates have decisions, recommendations agree across lenses
+and every accepted change is included. Mark it `partial` for unfinished
+tasks, skipped applicable work, unresolved policy conflicts or unavailable
+required source. A resolved plan for supported scope is `complete` even
+with zero recommendations.
 
 ## Supported continuation
 

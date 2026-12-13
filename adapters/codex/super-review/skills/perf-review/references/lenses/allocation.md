@@ -18,9 +18,9 @@
 
 ## Look for
 
-For each owned value, copy, or initialized buffer the hot path creates, trace
-where it goes. A value that is only read, compared, or lent and then dropped
-was not needed.
+Which downstream use requires each owned value, copy or initialized
+buffer on this hot path? A value only read, compared or lent before
+being dropped may need no separate ownership.
 
 - **Needless clones and copies**: cloning a heap-owning value to satisfy a
   borrowing consumer, cloning across `M` read-only recipients where a shared

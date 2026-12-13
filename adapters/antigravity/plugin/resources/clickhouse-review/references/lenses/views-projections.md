@@ -20,8 +20,9 @@ gaps?**
 
 ## Look for
 
-Inspect all `MATERIALIZED VIEW` definitions, target tables, backfill scripts,
-queries reading MV targets, `users.xml`/profile settings, and `PROJECTION`s.
+What reaches the target from each inserted block or backfill, and what
+do readers see? Check every `MATERIALIZED VIEW`, target, backfill,
+consumer query and `PROJECTION` under the effective profile settings.
 
 - **Per-block aggregation corruption**: incremental MV writing non-associative
   finalized aggregates (`avg`, `uniq`, `quantile`) or plain `sum`/`count` into

@@ -2,25 +2,20 @@
 
 **Does a test fail when a promised result, boundary or effect breaks?**
 
-Work from the promises to the tests.
-
 ## Promises
 
-For each operation carrying a [promise](../contract.md#promises) in documents,
-doc comments, or its public name, signature, variants and units: the outcomes
-its description or types name and the condition for each; its boundaries
-(empty, absent, zero, one, the stated maximum, the inclusive or exclusive end
-of a range); defaults and units; what it leaves behind (the stored value, the
-emitted event, the metric with its labels).
+A [promise](../contract.md#promises) can cover an outcome and its
+conditions, a range boundary, a default, a unit or an effect such as a
+stored value, event or labeled metric. Include contracts stated by public
+names, signatures and variants as well as project and API documentation.
 
 ## Look for
 
-For each promise, find the tests that reach the code that keeps it and read
-what they assert. Either an assertion would fail if it broke, or the code
-runs under test and nothing asserts this behavior, or no test reaches it.
-The second and third are where gaps are.
+For every promise, which reaching assertion would fail if it broke?
+Distinguish a path that no test reaches from one that runs under test
+without an assertion that catches the mistake.
 
-Mutants that show most:
+Examples of plausible mutants
 
 - The boundary taken as its neighbor: `<` for `<=`, the range end moved by
   one, an empty input treated as absent.

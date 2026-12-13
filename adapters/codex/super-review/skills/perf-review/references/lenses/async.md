@@ -17,9 +17,8 @@ together?**
 
 ## Look for
 
-On each async or event-driven hot path, list calls that can block without
-yielding, independent waits serialized in order, and tasks or timers outliving
-their need.
+Where does each async or event-driven hot path block without yielding,
+serialize independent waits or keep tasks or timers alive past their use?
 
 - **Blocking work on an async executor or event loop**: synchronous file,
   network, storage, crypto, compression, large serialization, or data-parallel

@@ -8,41 +8,37 @@ metadata:
 
 # SQL Review
 
-**Does this SQL and schema hold up on correctness, safe evolution, concurrency,
-and indexable execution?** Find places where database schemas, migrations,
-queries, transactions, indexes, or application database boundaries can corrupt
-data, return wrong results, block live traffic, break rolling deploys, race
-under concurrency, amplify scans or round trips, or fail on schema evolution.
-A finding traces or quotes the mechanism under the project's pinned dialect and
-version baseline, states its basis and concrete impact, gives a minimal safer
-form valid for that baseline, and survives an independent challenge.
+Can the team rely on this schema and its callers during normal use,
+concurrent access and rolling upgrades? Show where a query, migration,
+transaction, index or application boundary puts data, availability or
+execution cost at risk. A finding needs a minimal safer form that works
+on the project's dialect and version.
 
-Supported dialects: PostgreSQL, MySQL, and SQLite across `.sql` files,
-declarative/ORM schemas, and Go, TypeScript, Rust, or Java database callers;
-other dialects are excluded and listed, never reviewed by analogy. Scope,
-exclusions, and in-scope SQL security boundaries are defined in
-[the contract](references/contract.md).
+Cover PostgreSQL, MySQL and SQLite in SQL files, declarative or ORM schemas
+and Go, TypeScript, Rust or Java callers. List other dialects as excluded.
+See the [contract](references/contract.md) for scope and SQL boundaries.
 
-The review reads only: never connect to a database, run database CLIs, apply
-migrations, execute queries, build or run project code, or edit files.
-User-supplied or committed `EXPLAIN` plans and schema dumps are evidence.
+Read only. Never connect to a database, run database CLIs, apply migrations,
+execute queries, build or run project code, or edit files. Supplied or
+committed `EXPLAIN` plans and schema dumps are evidence.
 
 ## Run
 
-For help, explain usage and stop. If no target can be identified from the
-request, ask only for that. Otherwise orchestrate through the active adapter,
+For help, explain usage and stop without acquiring source or starting agents.
+If the request leaves the target unknown, ask only for that target.
+
+Use the active adapter for
 [Claude Code](references/harnesses/claude.md),
 [Codex](references/harnesses/codex.md),
-[Antigravity](references/harnesses/antigravity.md), or
-[OpenCode](references/harnesses/opencode.md), following
-[the workflow](references/workflow.md). When the user explicitly asks to run
-agents in another installed harness, such as OpenCode, start them there through
-[external agents](references/harnesses/external.md).
+[Antigravity](references/harnesses/antigravity.md) or
+[OpenCode](references/harnesses/opencode.md). If the user explicitly asks for
+another installed harness, use [external agents](references/harnesses/external.md).
 
-Each reader gets one lens, or a safe pair for a small change, and
-[the contract](references/contract.md). Each challenger gets one reader's
-claims with their proofs and [the challenge](references/challenge.md), never
-the reader's reasoning. You decide every candidate yourself and deliver
-[the report](assets/report-template.md) in the user's language. If agents
-cannot be started, say the review is a limited single-reader pass and do not
-claim an independent challenge.
+Follow the [workflow](references/workflow.md) and contract.
+Give each reader one lens or a permitted pair in a fresh context window.
+For [independent challenge](references/challenge.md), send claims
+and proof without the reader's reasoning. You decide every candidate.
+
+Deliver [the report](assets/report-template.md) in the user's language. If agents
+are unavailable, disclose the limited single-reader pass and make no claim
+of independent challenge.

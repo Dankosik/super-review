@@ -14,11 +14,10 @@ which path does what.
 
 ## Look for
 
-Work from each statement to the code that makes it true, then from the
-code's constants, defaults and exported names back to the documents. Follow
-a constant to where it takes effect and a default through its overrides
-before quoting it. In a change review, start from what changed: a constant
-whose document did not, a document whose code did not.
+Does each statement match the value that takes effect after overrides?
+Check both directions, including constants, defaults and exported names
+whose documentation stayed behind. In a change review either side can
+introduce the discrepancy.
 
 - A timeout, interval, limit, retry count or default that differs.
 - A metric, label value, log event or configuration key spelled differently,

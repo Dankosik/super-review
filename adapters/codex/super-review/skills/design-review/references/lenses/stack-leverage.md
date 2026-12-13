@@ -14,8 +14,9 @@ the manifest instead of re-implementing or carrying dead weight?**
 
 ## Look for
 
-Inspect workspace and package manifests, lockfiles, enabled features, on-disk
-library source, request pipelines, and handwritten utility modules.
+Can the configured stack already do this job? Check workspace and package
+manifests, lockfiles, enabled features and local library source against
+the actual request pipeline or handwritten utility.
 
 - **Imperative per-handler boilerplate replacing framework seams**: manually
   parsing headers, cookies, auth claims, query parameters, JSON bodies, or

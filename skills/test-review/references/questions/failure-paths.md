@@ -3,10 +3,6 @@
 **Does a test fail when an error, timeout, cancellation or cleanup path goes
 wrong?**
 
-These are the paths most often left untested: the happy path has a test and
-the branch that runs once a month does not. Work from the promises to the
-tests.
-
 ## Promises
 
 Error type documentation and variant names; documented status, label and log
@@ -17,11 +13,11 @@ or is dropped.
 
 ## Look for
 
-List each way the operation can fail or be cut short: every fallible call,
-early return, deadline, dropped caller, closing peer, shutdown. For each,
-find the test that drives that path and read what it asserts about the
-returned error, the recorded outcome and the released resource. A test that
-checks only "it returns an error" pins none of the rest.
+For every way the operation can fail or stop early, which test would
+notice a different error, recorded outcome or resource release?
+Include failures in callees, early returns, deadlines, cancellation,
+peer closure and shutdown. An assertion that accepts any error leaves
+the other promises open.
 
 Mutants that show most:
 

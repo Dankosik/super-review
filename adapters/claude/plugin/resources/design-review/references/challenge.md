@@ -1,21 +1,19 @@
 # The challenge
 
-A reader who has spotted a design flaw believes its redesign is cleaner. The
-challenger does not: it tries, honestly and with the repository in hand, to
-defend the existing code and reject overengineering, fake abstractions,
-accidental domain merges, invalid stack advice, or attacks on deliberate
-boundaries. Nothing is compiled or run, so this is what keeps architecture
-churn and dogma out of the report.
+Would this redesign improve the mechanism on the existing stack?
+Make the strongest source-backed case for keeping the current design,
+especially where a change could erase a deliberate boundary, merge
+independent domains or introduce unnecessary machinery.
 
 The challenger receives each claim's location, stack baseline, mechanism trace
 or quotation, basis, consequence, sounder design, and the lens it came from. It
-does not get the reader's reasoning or anyone's verdict, and it is not told
-which outcome anyone hopes for. It reads the code, manifests, siblings, and
-ADRs itself.
+does not get the reader's reasoning or a preferred verdict.
+
+Check code, manifests, siblings and ADRs independently. Build and run nothing.
 
 ## Lines of attack
 
-Take each claim through all four.
+Each verdict must account for all four lines of attack.
 
 1. **The mechanism flaw does not hold on this codebase and stack.** Re-read
    source, callers, siblings, manifests, library-selection docs, and runtime or

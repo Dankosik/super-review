@@ -2,22 +2,17 @@
 
 ## rust.conventions.follow-established-approach
 
-**One way per concern.** Name the recurring concerns the changed code handles,
-such as errors, logging and instrumentation, configuration, async runtime and
-shared state, construction of services and clients, newtypes, encoding, time,
-and the crate's own mechanisms (a `Result` alias, a prelude, an extension trait,
-a builder). How does this crate already handle each one? Where the change adds a
-second way, the next reader has to learn both, and the next change to that
-concern has to be made in both styles.
+**One way per concern.** Does the change make maintainers learn two
+ways to handle the same recurring concern? Consider the project's own
+choices for errors, instrumentation, async work or newtypes.
 
-Search before judging: the owning crate first, then the workspace for precedent.
-A sibling crate's dependency is not this crate's approach, and a library and an
-application in one workspace can deliberately differ, as with typed errors in
-the library and an opaque error in the binary. Read several uses. An approach is
-established when the crate uses it consistently. One precedent or a deprecated
-form establishes nothing. A split between two forms establishes nothing unless
-it has a direction: a deprecation, a design note, or newer modules consistently
-using one form make that form the established one.
+Use the owning crate as the baseline. Compare several uses in that crate
+with workspace precedent. A library can deliberately expose typed errors
+while a sibling binary uses an opaque error.
+
+A convention needs consistent local practice. A single example or a
+deprecated form proves little. Mixed practice has a direction only with
+evidence such as a design decision, deprecation or consistent newer uses.
 
 Recommend aligning when the established approach states the same contract, and
 name the concrete cost: the two mechanisms a reader must reconcile, or the

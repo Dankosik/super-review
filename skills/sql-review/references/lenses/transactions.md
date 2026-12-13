@@ -17,8 +17,9 @@ and long locks?**
 
 ## Look for
 
-Trace multi-statement flows across SQL routines, migration scripts, and
-application service/repository boundaries.
+Which statements actually share a transaction, and what can interleave?
+Account for boundaries across routines, migration scripts and application
+services or repositories.
 
 - **Check-then-act and lost-update races**: reading a balance, quota, status,
   or counter in one statement, computing the next state in application code,
