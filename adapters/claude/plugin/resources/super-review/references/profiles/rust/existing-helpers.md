@@ -27,9 +27,9 @@ part to the first existing owner that fits and keep domain rules local:
    the feature or manifest edit as a smaller step than adding a net-new crate.
 5. **Net-new widely used crates**: propose only when custom code carries
    non-trivial edge cases, naming the dependency as a team decision.
-6. **Twin local helpers**: the same helper or `serde`/conversion adapter written
-   across two or more real call sites today -> extract to the concept's module
-   (never a grab-bag `utils`; single-caller extraction is Speculative Generality).
+6. **Twin local helpers**: share a helper or `serde`/conversion adapter when
+   callers must change together. Keep it in the owning module, never a grab-bag
+   `utils`. A self-contained decision can justify a helper even at one call site.
 
 **Keep when:** a recorded decision rejects the crate or API (cite where), a
 two-line domain-named helper avoids a net-new external crate, or the candidate

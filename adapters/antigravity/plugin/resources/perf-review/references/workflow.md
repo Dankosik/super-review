@@ -24,7 +24,8 @@ suspected waste, severity, or verdict hints and note them in the report.
    - Load evidence: repo benchmarks, load/latency/throughput docs, and any
      user-supplied profile, flamegraph, or benchmark output.
    - Manifests: build and dependency baseline manifests (`Cargo.toml`/
-     `Cargo.lock`, `go.mod`/`go.sum`, `package.json`/`tsconfig.json`/lockfiles,
+     `Cargo.lock`, Go module, workspace and vendor metadata,
+     `package.json`/`tsconfig.json`/lockfiles,
      `pom.xml`/Gradle) plus any on-disk dependency or standard library source
      root already present (`vendor/`, `~/.cargo/registry/src`, `rust-src`/
      `rust-docs`, `node_modules/`, `GOMODCACHE`/`GOROOT`, `~/.m2/repository`,

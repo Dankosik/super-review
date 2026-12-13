@@ -96,10 +96,9 @@ order:
 - **Start at one unit**: name the multiplier and any bound that keeps it small.
 - **Quote the line at every step**: path, lines, code, and work done for one
   unit. Follow calls into traits, interfaces, macros, conversions, standard
-  library or runtime source when behavior is non-obvious, and any dependency at
-  the version the lockfile resolves (`Cargo.lock`, `go.sum`, JS/TS lockfiles,
-  or Maven/Gradle lockfiles). Work inside unread code is an assumption and
-  leaves the candidate unproven.
+  library or runtime source when behavior is non-obvious, and any dependency
+  as selected for the reviewed build under the language context. Work inside
+  unread code is an assumption and leaves the candidate unproven.
 - **Count only semantic work**: passes over `N` elements, a hash over the whole
   key, storage initialized to its full capacity, allocations for kept/passed
   values, buffer growth reallocations, copies, syscalls, round trips, locks,

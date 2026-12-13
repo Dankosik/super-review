@@ -160,9 +160,12 @@ evidence.
   published external contracts, and deletes net ceremony or drift. Keep
   internal workspace `pub` updates as `finding`; split external API,
   dependency, new-outbox, or cross-service refactors into `tradeoff`.
-- **Check combined findings on one mechanism.** Walk surviving designs touching
-  the same pipeline, module, or manifest together so proposed extractors,
-  shared modules, and deletions compose cleanly without contradiction.
+- **Check combined findings on one mechanism.** Verify that surviving designs
+  for the same pipeline, module or manifest still work together. If a remedy
+  fails but the burden holds, prefer a surviving alternative that removes it.
+  A materially different replacement or combination needs its own fresh
+  challenge under step 4. Without it, keep that claim `unproven` and give
+  no implementation advice for it.
 - **Weigh the challenge as an argument, not a ruling.** Verify quoted evidence
   on `falls`, reject unbacked `stands`, and refute `falls` demanding telemetry
   or guessing external overrides bypassed in code. Protect valid ADRs, narrow

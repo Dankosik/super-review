@@ -8,8 +8,9 @@ Server image tag and version in Dockerfiles, Compose (`clickhouse/clickhouse-ser
 `remote_servers.xml` (`<shard>`, `<replica>`, `<internal_replication>`,
 `<macros>`), `users.xml` (query profiles, `async_insert`, memory limits), and
 storage policies (`<storage_configuration>`). Cumulative schema in ordered
-migrations, `SHOW CREATE TABLE` dumps, and client lockfiles (`go.sum`,
-`Cargo.lock`, JS/TS, JVM, or Python lockfiles).
+migrations and `SHOW CREATE TABLE` dumps. Identify the selected client from
+Go module, workspace, replacement and vendor metadata, `Cargo.lock`, or
+JS/TS, JVM or Python lockfiles.
 
 ## Verify in source and baseline
 

@@ -50,9 +50,11 @@ order-dependent failures.
 
 ## Dependencies
 
-The version in use is resolved by `go.mod`/`go.sum`. Read dependency source on
-disk under `vendor/` or `GOMODCACHE` (`~/go/pkg/mod`) and `GOROOT/src` without
-downloading. When absent on disk, record the step as an assumption.
+Identify the implementation selected by `go.mod`, active `go.work` overrides,
+`replace` directives and vendor mode for the test build. `go.sum` can include
+unused versions. Read the selected local source (workspace, replacement,
+`vendor/`, `GOMODCACHE` or `GOROOT/src`) without downloading. If selection is
+unclear or source is missing, record the dependent step as an assumption.
 
 ## Not a finding in Go
 

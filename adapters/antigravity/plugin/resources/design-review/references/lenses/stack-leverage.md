@@ -7,8 +7,8 @@ the manifest instead of re-implementing or carrying dead weight?**
 
 - Request, RPC, and worker pipelines use the connected framework's native
   middleware, extractors, routing, validation, and error-mapping seams.
-- Database, HTTP, serialization, and async code use capabilities already
-  resolved in the lockfile instead of handwritten loops, wrappers, or forks.
+- Database, HTTP, serialization, and async code use capabilities available
+  in the selected build when they meet the same contract.
 - Every declared dependency and heavy feature flag earns its footprint across
   real consumers rather than serving one trivial call site or none at all.
 

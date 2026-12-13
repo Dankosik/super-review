@@ -9,11 +9,10 @@ callers versus the concepts and hops it adds. A deep boundary hides decisions
 behind a small contract; a shallow one forwards the same knowledge through
 another layer as a Middle Man.
 
-Check whether each seam is real. A producer-mirroring interface whose only
-other implementation is an internal test double is a hypothetical seam that
-charges production readers for a boundary the program does not vary. Look first
-for a concrete type, a plain function parameter for one operation, a narrow
-consumer-side interface, or a standard capability such as `io.Reader`. Flag
+Check whether each seam is real. A producer-mirroring interface maintained
+solely for an internal test double adds a second contract to keep in sync.
+Look first for a concrete type, a plain function parameter for one operation,
+a narrow consumer-side interface, or a standard capability such as `io.Reader`. Flag
 pass-through wrapper types, single-use cleanup or action structs that a plain
 function, `defer`, or `context.AfterFunc` expresses inline, options or mode
 fields given the same value by every caller, and type parameters used where an

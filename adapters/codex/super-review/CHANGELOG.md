@@ -1,5 +1,29 @@
 # Changelog
 
+## 3.43.4 - 2026-12-13
+
+This release sharpens how reviewers judge a proposed change against the
+behavior callers rely on.
+
+- Super Review keeps a helper that owns a complete decision even with one
+  caller. It checks what has already taken effect when work stops early
+  and who owns the remaining work.
+- Go reviews account for workspace overrides, replacements and vendoring
+  when checking the actual dependency source. Design Review distinguishes
+  exported names from published contracts and checks who owns cancellation
+  when callers share a result.
+- Design Review keeps checks that establish a fresh fact. A materially
+  different remedy needs its own independent challenge.
+- SQL Review distinguishes a confirmed abort from a lost commit
+  acknowledgement before recommending a retry.
+
+Standalone packages include Super Review 3.43.4, Defect Review 0.17.6,
+Test Review 0.16.5, Performance Review 0.11.5, SQL Review 0.2.8,
+ClickHouse Review 0.3.6 and Design Review 0.3.9.
+
+Both instruction sets handled the central decisions in six paired synthetic
+probes. These limited comparisons do not establish an overall quality gain.
+
 ## 3.43.3 - 2026-12-13
 
 All seven review skills now give reviewers more freedom to choose how they

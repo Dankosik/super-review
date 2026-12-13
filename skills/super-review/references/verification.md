@@ -22,13 +22,17 @@ Correct an overstated premise even when the remedy works. Tie the burden
 to the assigned scope and effective rule. State a team convention separately
 when it alone justifies the change. Stay within maintainability.
 
-**Decide the remedy separately.** Judge the result for both caller and
-implementation. Improve a weak remedy when the observation holds. Choose
-among supported alternatives and explain why. A rejection for insufficient
-benefit needs a specific cost in this code. Changing a name, type, helper
-or signature is insufficient by itself. If a behavioral decision or missing
-external fact prevents a choice, mark it `unresolved` with the exact gap
-and no implementation instruction.
+**Decide the remedy separately.** Judge the resulting operation from both
+sides of the call. When work can stop partway, what has taken effect, who
+owns the rest and what can the next caller rely on? Prefer a remedy that
+removes a demonstrated obligation while preserving those answers. Keep
+steps together when a new boundary only hides their order.
+
+Improve a weak remedy when the observation holds. Explain the choice among
+supported alternatives or the specific cost that outweighs the benefit.
+A new name, type, helper or signature alone proves little. If a behavioral
+decision or missing external fact prevents a choice, mark it `unresolved`
+with the exact gap and no implementation instruction.
 
 **Check preservation, project checks, and existing owners.** Verify every
 preservation constraint implicated by the transformation under
@@ -41,8 +45,8 @@ narrow or leave `unresolved` any advice needing a newer API or unsettled
 compatibility fact. Before accepting, rewriting, or adding a remedy, verify from
 read-only source:
 
-- **External boundary behavior:** inspect locally present stdlib or
-  lockfile-resolved dependency source under
+- **External boundary behavior:** inspect the local standard library or
+  dependency source selected for the reviewed build under
   [source-access rules](harnesses/source-access.md#file-boundaries-and-source-anchors)
   whenever equivalence depends on an external callee.
 - **Committed project checks:** read lint configs, duplication baselines,

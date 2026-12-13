@@ -18,7 +18,7 @@ Each verdict must account for all four lines of attack.
    reading? Do the quoted lines support every step? Is there a guard, an
    early return, a conversion, a destructor or a retry between two steps
    that the trace skipped? Does the callee or dependency do what the step
-   says, at the version the lockfile resolves?
+   says in the implementation selected for this build?
 2. **The trigger does not happen.** Follow the callers and open any validation
    helper they rely on; a helper's name is not proof of what it checks. Is the
    input refused upstream, the state unreachable, the configuration outside its

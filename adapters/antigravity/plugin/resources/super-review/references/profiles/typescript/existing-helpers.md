@@ -24,10 +24,10 @@ first existing owner that fits and keep only domain rules local:
    wrapping indirect quirks.
 4. **Net-new widely used packages**: propose only when custom code carries
    non-trivial edge cases, naming the dependency and bundle trade-off.
-5. **Twin local helpers**: the same helper written under different names across
-   two or more real call sites today -> extract to the concept's module (shared
-   server/client helpers must stay safe in both). Single-caller extraction is
-   Speculative Generality.
+5. **Twin local helpers**: share decisions that must change together in
+   the owning module. Shared code must be safe on both client and server
+   when used by both. A self-contained decision can justify a helper even
+   at one call site.
 
 **Keep when:** a recorded project decision rejects the library, a two-line
 helper carrying domain meaning avoids a new external dependency, or the

@@ -12,12 +12,13 @@ concurrency, and lifecycle contracts.
 
 ## Verify in source
 
-The version in use is what `go.mod` and `go.sum` resolve, never memory. Inspect
-on-disk dependency source (`vendor/` or `GOMODCACHE`) and `GOROOT/src` when
-present. Verify both current behavior and that the sounder design compiles under
-the `go` directive and modules in `go.mod` without running builds or downloads.
-When needed dependency internals are absent on disk, mark only that step
-`unproven`, never code-visible structural, bypass, or drift flaws.
+Identify the implementation selected by `go.mod`, active `go.work` overrides,
+`replace` directives and vendor mode. `go.sum` can include unused versions.
+Check current behavior and the proposed design against the `go` directive
+and selected local source (workspace, replacement, `vendor/`, `GOMODCACHE`
+or `GOROOT/src`). Never build or download. If selection is unclear or source
+is missing, mark only the dependent step `unproven`. Structural flaws visible
+in the project can still stand.
 
 ## Questions to settle before claiming
 
@@ -47,18 +48,22 @@ When needed dependency internals are absent on disk, mark only that step
 
 ## Go boundaries
 
-- **Finding**: compiles cleanly under the `go` directive and modules in
-  `go.mod`, passes the Deletion Test without `unsafe`, and preserves exported
-  package APIs and error/cancellation semantics.
-- **Tradeoff**: adds a module dependency, changes exported signatures or wire
-  contracts, or requires a multi-service migration.
+- **Finding**: builds on the selected baseline, passes the Deletion Test
+  without `unsafe` and preserves external contracts, errors and cancellation.
+  An exported signature can change internally when all affected consumers
+  are accounted for and can move together.
+- **Tradeoff**: adds a module dependency, changes a supported external API
+  or wire contract, or requires a multi-service migration. If support for
+  external callers is unknown and decides the outcome, use `needs confirmation`.
 
 ## Not a finding in Go
 
 `http.DefaultClient.Do(req)` when `req` carries a bounded context deadline (do
 not flag as an infinite hang). Read-only package globals (compiled regexes,
-constant lookup tables) and small consumer-side interfaces (1 to 3 methods)
-isolating clocks, external I/O, or documented ADR boundaries. Deliberate
+constant lookup tables) and narrow consumer-side interfaces isolating clocks,
+external I/O, or documented ADR boundaries. Deliberate
 standard-library code chosen over a third-party framework, flat direct
-functions, or runtime-only startup config guards. Replacing a simple mutex
-with `singleflight` (which shares context cancellation across callers).
+functions, or runtime-only startup config guards. A simple mutex when each
+call must run in turn. `singleflight` shares a result across overlapping
+calls for a key. Whether one caller can cancel the work depends on the
+context the shared operation uses.
