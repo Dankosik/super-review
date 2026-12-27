@@ -9,23 +9,23 @@ A callback in a linear operation can own a separate policy. When its branches
 translate domain outcomes into decisions for the caller, try naming the whole
 mapping so readers can follow the operation and inspect the policy separately.
 Keep a short translation inline when its name would only repeat the expression.
-Inline existing helpers that chop one linear pipeline into single-caller
-fragments, forward arguments unchanged, or mutate the caller's locals through a
-row of `&mut` parameters and bookkeeping tuples; they scatter the story across
-declarations without hiding a decision. Compare knowledge removed from the
-caller against added arguments, lifetimes, trait bounds, and navigation; line
-count alone never earns a split.
+When a helper forwards arguments unchanged or updates the caller's locals
+through `&mut` parameters and bookkeeping tuples, which part of the operation
+can a reader understand in isolation? Inline single-caller fragments that
+force readers to reconstruct one step across declarations. Weigh the clarity
+of the remaining pipeline against added arguments, lifetimes, trait bounds,
+and navigation.
 
 ## rust.functions.coherent-purpose
 
 **One story.** Separate mixed responsibilities when one function interleaves
 orchestration or I/O with domain decision rules, state transitions, or byte,
 index, or wire arithmetic; switches between unrelated bodies on a boolean or
-mode parameter; threads a Data Clump of parameters across calls instead of
-naming one value; buries inputs inside a long mid-function closure's captures;
-takes `self` without reading it (an associated or free function states that
-directly); or hides I/O or task spawning behind `new` where Rust names the
-effect (`File::open`, `TcpListener::bind`, `thread::spawn`).
+mode parameter; or scatters a calculation across calls that thread a Data
+Clump of parameters. A closure's captures can bury the inputs to a separate
+decision. A method that never reads `self` may express a standalone operation
+more clearly as an associated or free function. When `new` also performs I/O
+or spawns a task, ask whether construction and startup form one operation.
 
 **Keep when:** a linear transformation, clear orchestration with `?`, or a long
 flat `match` with parallel arms already tells one story; a single-caller helper

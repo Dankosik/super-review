@@ -11,11 +11,11 @@ Check whether each seam is real. A `*Service`/`*ServiceImpl` interface twin
 justified only by an internal test double is a hypothetical seam. A layer
 forwarding calls without hiding a decision or dependency is a Middle Man.
 Inheritance used only to share helper code couples implementations where
-composition states the collaboration directly. A single-use wrapper class,
-builder, factory, registry, or fluent chain holding no invariant of its own
-adds ceremony without hiding complexity. Deepen leaky boundaries that push
-raw maps, casts, boolean modes, or framework plumbing into callers. Collapse
-speculative generic parameters that express no real relationship at call sites.
+composition states the collaboration directly. For a wrapper class, builder,
+factory, registry, or fluent chain, compare the invariants and decisions it
+owns with the setup callers still perform. Deepen leaky boundaries that
+push raw maps, casts, boolean modes, or framework plumbing into callers.
+Collapse generic parameters that express no real relationship at call sites.
 
 **Keep when:** an interface, superclass, wrapper, or annotation participates in
 real substitution, an extension boundary, framework proxies, reflection, service
@@ -24,5 +24,5 @@ single-production-implementation seam isolates a non-deterministic external
 boundary (`Clock`, RNG, or a third-party gateway without a loopback harness,
 never `*Service`/`*ServiceImpl` or repository mock twins); or missing
 dynamic/external context leaves that contract open. Add no new dependency or
-architectural layer unless the code in scope already shows the burden. Show what
-implementation detail callers stop carrying.
+architectural layer unless the code in scope already shows the burden. Show
+which implementation detail or forwarding step callers can forget.

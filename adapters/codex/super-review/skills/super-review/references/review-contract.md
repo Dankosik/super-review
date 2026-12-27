@@ -78,14 +78,20 @@ never treating hypothetical migration as proof the current form is better.
 Preserve established external behavior and contracts unless their change is in
 scope.
 
+**Independent judgment.** What must a reader work out or keep in sync
+under your assigned question? Show it in the declarations and uses.
+Keep that evidence even if another lens could suggest the same fix.
+If only a different question is at stake, pass the location, fact and
+open question as an applicability signal. Leave the wider design to
+the orchestrator.
+
 **Completion bar.** Cover every changed declaration, call seam and selected
-profile in scope against that direct form. Return every independent burden
-supported by declarations and uses, including the strongest source case for
-keeping the current form and any cross-lens tradeoff. Count a shared fix
-once. Separate confidence in the observation from confidence in the remedy.
-Propose a remedy or identify the fact that keeps it unresolved. The
-orchestrator alone accepts changes. When every part earns its place,
-there are no candidates.
+profile in scope against the direct form. Return every supported burden.
+Within your task, describe a shared fix once with all its sites and reasons.
+Give the strongest source case for keeping the current form and any
+cross-lens tradeoff. Judge the remedy separately or name the fact that
+keeps it unresolved. The orchestrator alone accepts changes. When every
+part earns its place, there are no candidates.
 
 ## Vocabulary
 

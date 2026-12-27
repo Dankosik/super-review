@@ -2,10 +2,10 @@
 
 ## go.duplication.share-knowledge
 
-**Shared knowledge.** Compare the repeated implementations and their actual
-consumers. Establish which existing decision they encode, who owns it, and why
-they should change together. Similar text, fields, or types do not establish a
-shared rule; do not infer policy ownership from appearance alone.
+**Shared knowledge.** Which rule or mechanism do multiple sites maintain
+independently? Which independent policies has a helper forced together?
+Show who decides and who simply consumes the result. Matching text, fields
+or types alone establish neither relationship.
 
 **Search from decisions.** Could a change to a limit, mapping, format,
 classification or validation rule leave a second owner behind? Search
@@ -32,8 +32,6 @@ or declared-module operation, delegate the generic mechanism while keeping
 domain rules local (applying `existing-helpers` for full owner hierarchy and
 boundary equivalence checks).
 
-Keep coincidentally similar policies with independent owners separate, and keep
-ordinary local repetition when sharing forces callers to learn more machinery
-than it hides. Identify every inspected participating use and the evidence for
-shared or independent reasons to change; return your duplication rationale even
-when the remedy involves extraction.
+Keep ordinary local repetition when sharing forces callers to learn more
+machinery than it hides. Ground any extraction or split in every inspected
+participating use and its shared or independent reason to change.

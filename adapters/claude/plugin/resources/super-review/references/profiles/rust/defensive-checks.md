@@ -5,11 +5,7 @@ Rule: rust.flow.show-main-path
 
 **Settled facts.** Read each changed guard or silent fallback with the origin of
 the value it tests. Does it check or invent a default for a case the types or
-the code have already ruled out? Such as an `is_empty` check directly before an
-iteration that does nothing on empty input and skips no heap/map/buffer
-allocation or lock/I/O setup (retain fast-path early exits that avoid such
-setup, preferring a brief rationale comment over deleting them), a bounds check
-before `get`, an
+the code have already ruled out? Such as an
 `unwrap_or_default`, `unwrap_or`, or `let Some(..) = .. else { return Ok(()); }`
 on an `Option` the code always fills, a match arm for an error that a function
 in the snapshot never returns, or validation repeated on a value whose type was
@@ -26,7 +22,10 @@ This profile traces whether a guard's case can occur, which control-flow
 otherwise leaves alone. A candidate needs the guarantee traced through quoted
 lines, from where the fact is established to the guard, along every path inside
 the visibility, including `cfg` branches and features. Without that trace there
-is no candidate: the guard is doing its job. An arm for another
+is no dead-guard candidate. When empty or out-of-bounds inputs are
+reachable, an iteration or `get` that handles them raises a logic question
+about equivalent paths. Check for skipped allocation, locking or I/O setup.
+An arm for another
 crate's error type is a compatibility choice. Keep guards at trust boundaries:
 deserialized input, arguments, FFI, `unsafe` preconditions and public functions
 that callers outside the snapshot reach. Keep assertions, `expect` and

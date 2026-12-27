@@ -11,9 +11,10 @@ including sibling code, imports, helpers and competing libraries in
 `go.mod`. Wider repository precedent provides context. Even a standard
 library operation needs consistent local use to count as a convention.
 
-A convention needs consistent local practice. A single example or a
-deprecated form proves little. Mixed practice has a direction only with
-evidence such as a design decision, deprecation or consistent newer uses.
+Without an explicit team rule, a convention needs consistent local practice.
+A single example or a deprecated form proves little. Mixed practice has a
+direction only with evidence such as a design decision, deprecation or
+consistent newer uses.
 
 Recommend aligning when the established approach states the same contract, and
 name the concrete cost: the two mechanisms a reader must reconcile, or the
@@ -33,7 +34,6 @@ it is clearly better and the change starts an intended migration; say so and
 name the old uses it leaves, without turning unchanged code into a cleanup
 backlog.
 
-Reimplementing an existing helper's operation belongs to abstractions or
-duplication; one decision spread across files belongs to change-locality. This
-lens owns the choice between approaches to a concern. Name the concerns searched
-and the uses compared in coverage, so a clean result shows what was looked for.
+When reusing a helper or centralizing a decision, show which established
+practice the change restores. Name the concerns searched and the uses
+compared in coverage, even on a clean result.

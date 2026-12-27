@@ -30,5 +30,5 @@ candidate API differs on an edge callers reach: accepted inputs, `nil` vs empty
 slices and maps, empty strings, Unicode vs bytes, rounding, ordering/stability,
 tie-breaking, first error returned, cancellation and cleanup timing, time
 precision, or wire/stored bytes (inspect local stdlib or the selected module
-source, and report missing `rationale` when custom code stays silently for
-a boundary difference).
+source). If the code leaves that constraint unexplained, signal the
+specific difference to `rationale`.

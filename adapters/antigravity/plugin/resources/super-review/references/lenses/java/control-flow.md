@@ -8,11 +8,11 @@ loop flags, stacked ternaries, `Optional` callback chains wrapping local
 control flow, or decisions pushed one call too low (passing a nullable or
 `Optional` argument into a private helper only to return immediately on absence).
 
-Use guard clauses, named predicates, or supported `switch` expressions and
-pattern matching when they flatten non-load-bearing ceremony and leave fewer
-conditions in mind, and omit redundant `default` branches on exhaustive `switch`
-expressions and Java 21+ enhanced `switch` statements (not legacy `enum`
-`switch` statements) so the compiler checks future variants.
+Guard clauses, named predicates, supported `switch` expressions or pattern
+matching can clarify which conditions lead to each action. If a redundant
+`default` obscures exhaustive coverage, consider omitting it so the compiler
+checks future variants. This applies to `switch` expressions and Java 21+
+enhanced `switch` statements, excluding legacy `enum` `switch` statements.
 
 **Keep when:** coherent `if`/`else` branches, a small `switch` (without a
 polymorphic hierarchy), an ordinary null guard or `catch`, or a direct loop

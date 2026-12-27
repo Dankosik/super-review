@@ -12,12 +12,11 @@ Javadoc can explain supported null/absence, ownership, live view versus snapshot
 required sequencing, units, and exception meaning that a signature cannot convey.
 Comments can preserve evidence-backed reasons for framework constraints,
 deliberate copying, ordering, compatibility workarounds, or the concrete
-boundary difference keeping custom code where an apparent JDK or declared-library
-method differs (while treating a workaround comment about an indirect library
-call as a cue to check for a direct API). Spend comments on what the code cannot
-say, which a restated accessor or Javadoc on every method does not add.
-Do not invent a rationale from a plausible story.
-Annotation-driven contracts may need a short explanation, not another layer.
+boundary difference keeping custom code where a JDK or declared-library
+method differs. If a direct API removes the need for a documented workaround,
+show why the stated constraint no longer applies. A short explanation
+may suffice for an annotation-driven contract. Restating accessors or
+requiring Javadoc on every method adds little.
 
 Remove or update an explanation only with evidence that it is redundant or stale
 in the changed context. Keep caller obligations close to the declaration instead

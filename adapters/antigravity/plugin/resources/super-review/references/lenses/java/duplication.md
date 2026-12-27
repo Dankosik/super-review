@@ -2,11 +2,10 @@
 
 ## java.duplication.share-knowledge
 
-**Shared knowledge.** Do the changed copies encode one rule that must evolve
-together, or merely look similar? Identify the common decision and its actual
-variation. A small domain helper or existing JDK/project operation can remove
-repeated mechanics; a generic base class with hooks and flags may couple unrelated
-operations more than the repeated code did.
+**Shared knowledge.** Which sites define the same rule or mechanism
+independently, and which simply use it? Show from their callers what must
+stay in agreement. Split a shared base method when hooks and flags force
+independent policies to evolve together.
 
 **Search from decisions.** Could a change to a limit, mapping, format,
 classification or validation rule leave a second owner behind? Search
@@ -21,12 +20,12 @@ source (configuration, chart, migration, schema or protocol) can supply
 evidence. Anchor the candidate in reviewed source. A fallback used only
 when an external value is absent has a different job.
 
-A `switch` expression over a sealed type or a required constructor parameter
-connects its copies through a compile error, so such a copy costs an extra edit
-rather than silent divergence; judge it by that cost. A reverse table, such as a
-parser or lookup ending in a `default` branch, is not connected even when its
-forward `switch` is exhaustive; read both directions for a key set the assigned
-code declares or edits.
+Where an exhaustive `switch` over a sealed type or a required constructor
+parameter exposes a missed edit through a compile error, judge the extra
+edit cost. Case coverage alone cannot establish agreement on results.
+A reverse parser or lookup with a `default` branch can silently
+miss a case even when its forward `switch` is exhaustive. For a key set
+the assigned code declares or edits, read both directions.
 
 Treat DTO mapping, construction, and boundary translation in context: similar
 field assignments between distinct external contracts are not automatically one
@@ -34,5 +33,5 @@ abstraction, and generated output remains excluded. When handwritten mechanics o
 boundary glue duplicate an existing JDK (within `--release`) or declared-library
 operation, delegate the generic mechanism while keeping domain rules local
 (applying `existing-helpers` for full owner hierarchy and boundary equivalence
-checks). Extract shared knowledge, not accidental syntax, and show what change
-to the implemented rule becomes local.
+checks). Show which repeated decision a shared method would own and what
+variation remains with each caller.

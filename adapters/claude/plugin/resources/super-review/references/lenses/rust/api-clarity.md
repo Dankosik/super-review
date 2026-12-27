@@ -2,10 +2,10 @@
 
 ## rust.api.express-the-call
 
-**Call contracts.** Read declarations and representative calls together so
-callers see units, alternatives, absence, failure, ownership, and sequencing
-without reconstructing the body. Show a concrete before/after call or compatible
-clarification.
+**Call contracts.** What must callers infer, transfer or handle because of the
+signature? Compare declarations with representative calls for units,
+alternatives, absence, failure, ownership and sequencing. Show which assumption
+or obligation a before/after call or compatible clarification removes.
 
 - **Ownership and bounds:** accept borrowed views (`&str`, `&[T]`, `&Path`) for
   read-only access and owned values when storing or transferring; use the
@@ -17,8 +17,8 @@ clarification.
   suspends (unless callers rely on deferring/discarding before first poll); drop
   never-failing `Result` or always-`Some` `Option`; return values directly over
   empty caller-created `&mut` buffers; pass only needed values instead of whole
-  state structs; and replace positional tuples or ambiguous booleans with named
-  types or operations.
+  state structs; and use named types or operations where callers must decode
+  tuple positions or boolean choices.
 - **Standard traits and construction:** use `From`/`TryFrom` for unambiguous
   conversions (keep named methods for policy choices or effectful construction);
   use `Borrow` only when `Eq`, `Ord`, and `Hash` match the borrowed form, and

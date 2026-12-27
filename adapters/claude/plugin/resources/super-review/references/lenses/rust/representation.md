@@ -17,9 +17,9 @@ construction, matching, and consumers:
   unwrapped by readers, or derived projections held apart from their source
   into an enum with phase data (for persisted records), consuming step structs
   (for linear in-memory pipelines), or private fields with transition methods.
-- **Temporal coupling**: flag `step_b(&entity)` silently assuming
-  `step_a(&mut entity)` already ran when a distinct phase type or validated
-  output makes that ordering visible in signatures.
+- **Temporal coupling**: when `step_b(&entity)` assumes `step_a(&mut entity)`
+  already ran, show which established state the entity leaves implicit and
+  how a phase type or validated output could carry it between calls.
 - **Domain units and closed sets**: replace status/role string or integer tags,
   bare business or system quantities (money without currency, calendar dates
   confused with instants, durations, paths, counts, or swappable entity IDs),

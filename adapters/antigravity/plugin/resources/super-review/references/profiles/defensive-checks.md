@@ -6,8 +6,7 @@ Rule: go.flow.show-main-path
 **Settled facts.** Read each changed guard or silent fallback with the origin of
 the value it tests. Does it check or supply a default for a case the code has
 already ruled out? Such as a nil check or silent zero-value return on a result
-whose constructor never returns nil, a length check directly before a `range`
-that skips no heap/map/buffer allocation or lock/I/O setup, a fallback for a map
+whose constructor never returns nil, a fallback for a map
 key a preceding loop guaranteed, or validation repeated after the value was
 parsed into a type that holds the fact. Each dead guard or silent fallback tells
 the reader the case can happen, sends them looking for where, and adds a branch
@@ -20,7 +19,8 @@ otherwise leaves alone. A candidate needs the guarantee traced through quoted
 lines, from where the fact is established (a constructor, an earlier check, a
 parse step, a type or a documented contract) to the guard, along every path
 inside the visibility. Without that trace there is no candidate: the guard is
-doing its job.
+doing its job. A reachable empty input that `range` already handles raises
+a logic question about equivalent paths. Check what setup the guard skips.
 
 Some Go checks look redundant and are not: an interface holding a typed nil
 pointer is not nil, and a method can deliberately support a nil receiver. Keep

@@ -63,14 +63,14 @@ progress.
 
 | Lens | Question |
 | --- | --- |
-| [naming](lenses/naming.md) | Can readers distinguish intent and concepts? |
-| [control-flow](lenses/control-flow.md) | Is the main path apparent? |
-| [function-cohesion](lenses/function-cohesion.md) | Does each function express a coherent task? |
-| [data-flow](lenses/data-flow.md) | Are origins, transformations, and mutation visible? |
-| [abstractions](lenses/abstractions.md) | Does each boundary repay its cost? |
-| [duplication](lenses/duplication.md) | Is the same knowledge repeated or falsely combined? |
-| [api-clarity](lenses/api-clarity.md) | Does the call make its contract understandable? |
-| [change-locality](lenses/change-locality.md) | Is an existing responsibility scattered? |
+| [naming](lenses/naming.md) | Which meanings can a reader confuse in context? |
+| [control-flow](lenses/control-flow.md) | Can a reader follow the main path, exits and recovery? |
+| [function-cohesion](lenses/function-cohesion.md) | Which steps belong to the function's task? |
+| [data-flow](lenses/data-flow.md) | Can a reader trace a value's origin, transformations and ownership? |
+| [abstractions](lenses/abstractions.md) | What work or knowledge does a boundary save its consumers? |
+| [duplication](lenses/duplication.md) | Which decisions have multiple implementations or share one falsely? |
+| [api-clarity](lenses/api-clarity.md) | What must callers know or arrange beyond what the call expresses? |
+| [change-locality](lenses/change-locality.md) | Which edits must travel together, or change here for unrelated reasons? |
 
 Resolve each lens name to its language-specific file via
 [language routing](languages.md) and partition mixed-language scopes by
@@ -103,8 +103,18 @@ requirements inline wherever the native role lacks them.
 | Section | Content |
 | --- | --- |
 | Review identity | Target, selected comparison and pinned endpoint identities, source location, instruction identity, language, absolute resource paths, and declared baseline. |
-| Assignment | Task ID, assigned lens (or permitted pair), selected profiles and source signals, exact scoped files/symbols, review extent, user exclusions, effective rules/conflicts, and known compatibility commitments. |
+| Assignment | Task ID, assigned lens (or permitted pair) and its question grounded in the scoped declarations or uses, selected profiles and source signals, exact scoped files/symbols, review extent, user exclusions, effective rules/conflicts, and known compatibility commitments. |
 | Materials | Neutral diff/source anchors, neutral call-spine map for multi-file flows (factual paths and type read/write sites only, zero conclusions), any non-checked-out source blocks needed inline, and pointers to remaining resources. |
+
+When questions overlap, distinguish the evidence each brief asks for.
+For example, duplication asks who defines a rule and where else it is
+implemented. When both lenses cover the same area, give change-locality
+this distinction: trace what else must move together, even across unlike
+implementations. If the entire observation is a copied rule, pass its
+sites and shared decision as a signal for the parent to check. Keep a
+full candidate when coordinated edits reveal an independent cost. Never
+assume a peer found a site. Without the matching duplication pass,
+change-locality covers the full question independently.
 
 Each specialist reads [the contract](review-contract.md), the assigned
 [language context and lens](languages.md), only the selected profiles and

@@ -30,7 +30,7 @@ result.
 - Change anchor: verified path, symbol and [endpoint](../references/harnesses/source-access.md#file-boundaries-and-source-anchors) (`H`/new for surviving code, `D`/old for deletions, both on renames, or declared local/snapshot view), with source lines or a short verbatim span, plus how the change introduces or exposes the burden.
 - Basis: effective rule IDs and contributing profiles; mark convention-only advice.
 - Observation: quoted source evidence and the concrete reading or maintenance burden, using [the contract's vocabulary](../references/review-contract.md#vocabulary) (`load-bearing`, `seam`, `shallow`, smells) where a term fits.
-- Remedy: direct supported improvement (with a minimal type/signature sketch when shape is the point, and the strongest source-backed reason to keep the current form), or `unresolved` naming the exact missing fact or team decision.
+- Remedy: the smallest supported change that addresses this burden, with a minimal type/signature sketch when shape matters and the strongest source-backed reason to keep the current form. Leave wider alternatives to synthesis. For `unresolved`, name the exact missing fact or team decision.
 - Next change (when the benefit is change locality or compile-time exhaustiveness): one realistic change from existing variation (for example, adding a state, rule, or outcome), edit sites before -> after, and whether the compiler catches missed sites.
 - Preserve: implicated contracts, effects, observable changes (`none` or what callers/operators/logs see differently) and any precondition.
 - Affected files: verified edit sites (including excluded tests or callers forced to update), distinguishing inspected consumers from still-needed context, or `none`.

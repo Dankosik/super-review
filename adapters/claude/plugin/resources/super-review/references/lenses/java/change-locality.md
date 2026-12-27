@@ -2,11 +2,12 @@
 
 ## java.change.localize-existing-variation
 
-**Locality of change.** Does one already implemented responsibility require
-Shotgun Surgery, coordinated edits across unrelated classes, dispatch branches,
-mappings, or configuration? Trace a concrete existing variation through the
-changed area. Prefer a nearby method, cohesive type, or established registration
-mechanism when it makes that responsibility easier to locate and change together.
+**Locality of change.** Which classes, dispatch branches, mappings or
+configuration must change in step for an existing variation? Shotgun
+Surgery can involve complementary operations with no repeated code.
+Distinguish edits the compiler requires from those a maintainer must
+remember. A nearby method, cohesive type or established registration
+mechanism can make the latter local.
 
 A small enum switch can keep a closed decision visible. A sealed hierarchy can
 express an actual closed family with distinct data/behavior, and an existing
@@ -24,5 +25,5 @@ without changing a method body.
 Identify the coordinated edits that disappear and the new places a maintainer
 must understand, including symmetric `encode`/`decode`, cache-key/`equals`,
 `reset`/copy, single-vs-batch, or rolling **D**-to-**H** wire/persistence twins
-that currently drift unless searched by hand. Retain the layout when consolidation only saves files or crosses
-independent contracts.
+that need manual coordination. Retain the layout when consolidation only
+saves files or crosses independent contracts.

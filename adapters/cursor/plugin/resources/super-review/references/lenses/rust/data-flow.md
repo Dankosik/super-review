@@ -16,11 +16,13 @@ smallest direct rewrite.
   residual state stays valid. Split field borrows instead of cloning or adding
   `RefCell` around `&mut self`, and drop `Rc`/`Arc`/`Mutex` when one owner
   already holds `&mut`.
-- **Direct transformations:** remove intermediate `collect` staging used only
-  to iterate again, check length, or cross an internal helper; replace manual
-  index plumbing, lookup-then-insert pairs, and hand-rolled folds with direct
-  slice/iterator/map operations within MSRV; and operate directly on parsed
-  values or slices instead of round-trip formatting or re-parsing internally.
+- **Direct transformations:** what must readers track between producing an
+  item and using it? Compare a `collect` just to iterate again, check length,
+  or cross a helper with consuming items directly. Where manual indexing,
+  lookup-then-insert pairs, or hand-rolled folds obscure the value being read
+  or updated, consider direct slice, iterator, or map operations within MSRV.
+  Use parsed values or slices directly when a round trip through text only
+  recovers the same data.
 
 **Keep when:** an owned parameter expresses transfer, snapshot, shared handle
 (`Arc::clone` is not a deep copy), or task move without lifetime noise; copying

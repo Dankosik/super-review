@@ -3,21 +3,21 @@
 ## go.functions.extract-for-clarity
 
 **Load-bearing helpers.** Read the function, its immediate helpers, and their
-calls as one operation. Extract a helper when it names an independent decision,
-centralizes repeated knowledge, or hides low-level mechanics the caller can use
-without opening its body. Inline existing single-caller helpers that chop one
-linear story into step-by-step fragments, forward parameters unchanged, or pass
-local state across declarations as bookkeeping arguments and return tuples.
-Judge the resulting call and remaining body together; neither line count nor a
-fresh verb earns a boundary.
+calls as one operation. Which parts must a reader understand together?
+Extract a helper when it names an independent decision or hides low-level
+mechanics the caller can use without opening its body. For a repeated rule,
+show how naming it clarifies the surrounding operations. Inline single-caller
+helpers when readers must follow forwarded arguments or track local state
+through parameters and return tuples to reconstruct one step. Judge the
+resulting call and remaining body together. Line count alone cannot show
+whether a helper clarifies the operation.
 
 ## go.functions.coherent-purpose
 
 **One story.** Separate responsibilities when a function mixes orchestration
 with low-level parsing, index/byte mechanics, or a mode parameter that selects
-between bodies sharing little. Regroup fragmented helpers back into their caller
-when reading the sequence (`read -> validate -> act -> render`) in one place is
-clearer than jumping across declarations.
+between bodies sharing little. Regroup fragmented helpers when the sequence
+(`read -> validate -> act -> render`) reads more clearly in one place.
 
 **Keep when:** a linear handler or flat `switch` already tells one coherent
 story at one level of detail; a one-line helper names a real domain rule or owns

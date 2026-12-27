@@ -2,12 +2,11 @@
 
 ## ts.placement.find-it-where-it-belongs
 
-**Where it lives.** For each declaration, component or hook the change adds
-or moves, ask where a reader who knows the concept but not this code would
-look for it: which package of the workspace, which directory, which file.
-Does it live there? Read the directory's files and what each holds, and the
-project's layout: how sibling features are split, where components, hooks,
-server code, domain logic, data access and types live.
+**Where it lives.** Where would a reader who knows the feature look for
+each added or moved declaration, component or hook? Ground the expected
+package, directory and file in what the directory's files hold and how
+sibling features arrange components, hooks, server code, domain logic,
+data access and types.
 
 Look for:
 
@@ -26,10 +25,9 @@ Look for:
   already uses consistently, by feature or by kind. One precedent or a
   split without a direction is not a layout.
 
-Recommend the move with its destination, the concept that makes that place
-the one a reader would open, and what the reader no longer has to search.
-Retain the current place when the move saves no search, or when the code
-belongs to the place it is in and only resembles another concept.
+Name the destination, why a reader would look there and what search the
+move saves, even when it also localizes edits. Keep the current home
+when the move saves no search or rests on superficial resemblance.
 
 In TypeScript the file is the module. A move changes every import path, may
 create an import cycle or change when a module's top-level code runs, and
@@ -41,9 +39,5 @@ a bundler, test runner or code generator finds by convention. A `"use client"`
 or `"use server"` boundary moves with its file, so a move must not drag server
 code into a client module or the reverse.
 
-In a change review the code the change adds or moves is the subject. A
-misplaced older declaration is not a backlog, unless the change adds to it.
-One decision spread across files belongs to change-locality, the direction
-of dependencies to dependency-boundaries, the project's way of handling a
-concern to conventions, and structure inside a function to
-function-cohesion. This lens owns where a declaration lives.
+In a change review, a misplaced older declaration is in scope only
+where the change adds to it or moves it.

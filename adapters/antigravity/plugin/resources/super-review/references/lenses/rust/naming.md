@@ -2,10 +2,10 @@
 
 ## rust.naming.intent
 
-**Vocabulary.** Can a reader distinguish concepts, units, states, and ownership
-transitions at declarations and actual uses? Explain the Mysterious Name that
-forces an extra mental mapping (when no honest name comes, the concept itself is
-murky). Prefer vocabulary already used by the surrounding API.
+**Vocabulary.** Which concept, unit, state or ownership transition does a name
+suggest, and how does that compare with its declaration and uses? Show the
+extra mental mapping a Mysterious Name requires, including any conflicting
+roles that defeat a single name. Prefer the surrounding API's vocabulary.
 
 - **Contract-carrying Rust conventions:** judge `as_`/`to_`/`into_`,
   `iter`/`iter_mut`/`into_iter`, `new`/`from_*`/`with_*`, `is_`/`has_`,
@@ -19,7 +19,7 @@ murky). Prefer vocabulary already used by the surrounding API.
   single-letter type/closure parameters with distinct roles, or inconsistent
   abbreviations inside one module.
 
-Show the removed ambiguity with a representative call (short local bindings and
+Show the removed ambiguity at a representative use (short local bindings and
 conventional lifetime names can already be clear). Distinguish internal
 identifiers from public paths, trait methods, and external names under shared
 compatibility judgment, keeping naming value separate from unresolved migration
