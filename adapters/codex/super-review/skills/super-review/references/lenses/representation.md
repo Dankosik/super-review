@@ -32,6 +32,6 @@ external formats, nil/empty distinctions, comparability, identity, ownership, an
 ordering. A storage or public API migration is not local cleanup; narrow or withhold
 advice when compatibility evidence is missing.
 
-Show which relationship readers no longer need to remember. Data flow owns how
-values move; API clarity owns the call; this lens owns the shape expressing values.
-Keep a deliberate representation whose actual use explains its cost.
+Show the relationship the shape leaves implicit, even across clearly named
+arguments, and how the new form expresses it. Keep a deliberate representation
+whose actual use explains its cost.

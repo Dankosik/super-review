@@ -2,11 +2,10 @@
 
 ## ts.duplication.share-knowledge
 
-**One fact, one owner.** Are separate fragments encoding the same decision and
-requiring coordinated edits? Compare their purpose, callers, and reasons to
-change. Share a domain transformation or constant when one owner removes that
-coordination; retain coincidentally similar shapes in independently evolving
-boundaries.
+**One fact, one owner.** Which sites define a rule or transformation
+independently, and which simply consume a common value? Show from their
+callers what must stay in agreement. Separate independent policies when a
+shared helper needs flags to accommodate their differences.
 
 **Search from decisions.** Could a change to a limit, mapping, format,
 classification or validation rule leave a second owner behind? Search
@@ -21,11 +20,12 @@ source (configuration, chart, migration, schema or protocol) can supply
 evidence. Anchor the candidate in reviewed source. A fallback used only
 when an external value is absent has a different job.
 
-An exhaustive `never` check or a required property connects its copies through a
-compile error, so such a copy costs an extra edit rather than silent divergence;
-judge it by that cost. A reverse table, such as a parser or lookup ending in a
-`default` branch, is not connected even when its forward table is exhaustive;
-read both directions for a key set the assigned code declares or edits.
+Where a `never` check or a required property exposes a missed edit through
+a compile error, judge the extra edit cost. Complete key coverage alone
+cannot establish agreement on values. A reverse parser or lookup with a
+`default` branch can silently miss a key even when its forward table is
+exhaustive. For a key set the assigned code declares or edits, read both
+directions.
 
 A type derived from an existing schema or value can remove duplicate
 declarations when the relationship is intentional and that facility already
@@ -35,4 +35,4 @@ partial label/handler table rather than deriving the domain from it. When
 handwritten mechanics or boundary glue duplicate an existing platform or
 imported-package operation, delegate the generic mechanism while keeping domain
 policy local (applying `existing-helpers` for full owner hierarchy and boundary
-equivalence checks). Avoid flag-heavy shared helpers that couple unrelated cases.
+equivalence checks).

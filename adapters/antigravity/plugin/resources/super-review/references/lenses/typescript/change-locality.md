@@ -2,17 +2,16 @@
 
 ## ts.change.localize-existing-variation
 
-**Cohesive change.** Would a maintainer need to edit several unrelated-looking
-places to change one already implemented responsibility? That is Shotgun
-Surgery. Trace that responsibility
-through its current declarations and uses. Bring related decisions together when
-it reduces coordinated editing without obscuring ownership.
+**Cohesive change.** Which declarations and uses must change in step for
+an existing variation? Even complementary operations with different code
+can require Shotgun Surgery. Show which edits the type checker demands and
+which a maintainer must remember.
 
 A local typed mapping can clarify an existing fixed correspondence. A registry or
 plugin architecture answers variants present today; for imagined variants it is
 Speculative Generality. Retain separate boundary adaptations when they have
-independent reasons to change. Keep a small feature together even where a directory
-convention offers generic `types`, `utils`, and `constants` layers.
+independent reasons to change. Keeping a feature's types, utilities and
+constants together helps when it makes paired edits visible.
 
 When moving declarations or exports, inspect import cycles, runtime module evaluation,
 package exports, and type-only consumers implicated by the move. A barrel can be a

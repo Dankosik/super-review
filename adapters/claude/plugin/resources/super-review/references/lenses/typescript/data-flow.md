@@ -5,10 +5,10 @@
 **Visible provenance and ownership.** Trace where each value originates, how it
 changes shape, and who can mutate it. Name intermediate stages when dense
 spreads, nested reducers, casts, or distant mutations hide the transition.
-Collapse cross-seam repackaging where code materializes intermediate arrays,
-maps, or DTO objects only to cross an internal helper call or feed an API that
-accepts iterables or entries directly, and drop round-trip serialization or
-re-parsing of already-parsed values used only to check a property.
+When code builds a temporary array, map, or DTO, trace what the consumer
+reads back out. Could the original value, iterable, or entries reach that
+helper or API directly? Show which mapping readers could skip, including a
+round trip through serialization just to recover a property of a parsed value.
 
 When `any`, `as` assertions, or `!` force multiple consumers to repeat an
 unstated shape assumption (including `e.target as HTMLInputElement` or

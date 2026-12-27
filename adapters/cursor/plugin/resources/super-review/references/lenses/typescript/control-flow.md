@@ -2,11 +2,11 @@
 
 ## ts.flow.show-main-path
 
-**Visible main path.** Trace the normal result, alternatives, and exits through
-the function. Target nested ternaries, callback pyramids, mutable loop flags,
-repeated checks on already-narrowed values, and decisions pushed one call too
-low (passing an optional or union value into a single-caller helper only to
-return immediately on `undefined` or branch back out).
+**Visible main path.** Can a reader tell which branch continues, returns
+or waits for a result? Nested ternaries, callback pyramids, mutable loop
+flags and repeated checks on narrowed values can obscure that path. A
+decision can also span calls when a single-caller helper takes an optional
+or union value only to return on `undefined` or branch back out.
 
 Use guard clauses, named predicates, existing discriminants, and TypeScript
 control-flow narrowing to expose the main path, and choose `async`/`await` or a

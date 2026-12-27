@@ -5,9 +5,10 @@
 **Load-bearing helpers.** Read the function, its local or module helpers, and
 its calls as one operation. Extract a helper when it names an independent
 calculation or adapter whose contract callers can use without opening its body.
-Inline single-caller helpers, tiny subcomponents, or wrapper hooks created only
-to satisfy a line budget when they scatter one linear sequence across
-declarations and pass local state around as parameter bags.
+When a single-caller helper, subcomponent, or wrapper hook passes local state
+around as a parameter bag, which parts of the operation must readers piece
+together across declarations? Compare inlining with keeping a unit that
+readers can understand from its arguments or props alone.
 
 ## ts.functions.coherent-purpose
 

@@ -32,4 +32,5 @@ and results, empty strings and collections, `trim` (`<= U+0020`) vs `strip`
 (`List.of`/`Map.of`), rounding, ordering/stability, locale and time
 zone/precision, first exception thrown, interruption/close timing, or
 wire/stored bytes (inspect local JDK or locked dependency source rather than
-guessing, and report missing `rationale` when custom code stays silently).
+guessing). If the code leaves that constraint unexplained, signal the
+specific difference to `rationale`.

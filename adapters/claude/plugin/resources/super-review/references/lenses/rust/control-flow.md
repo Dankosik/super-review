@@ -2,9 +2,10 @@
 
 ## rust.flow.show-main-path
 
-**Visible main path.** Compare the function's structure with the most direct
-Rust expression of the same decisions so readers see the main path,
-alternatives, and exits without nested plumbing.
+**Visible main path.** Where must a reader connect a check to a distant
+binding, work out which closure returns, or track which arm continues?
+Show how a direct Rust expression of the same decisions makes the main
+path, alternatives and exits visible.
 
 - **Bind checks directly:** replace check-then-extract pairs (`is_some`/`is_ok`/
   `is_empty`/`contains_key` followed by `unwrap`/indexing) with pattern binding

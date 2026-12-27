@@ -12,11 +12,11 @@ establishes cohesion.
 
 ## java.functions.extract-for-clarity
 
-**Load-bearing helpers.** Extract the smallest method with explicit inputs and
-return value when it names a real domain rule, isolates an independent
-calculation, or removes repeated knowledge. Avoid helpers that take opaque
-parameter rows, boolean modes, or hidden mutable fields just to relocate lines;
-keep temporary state local and pass needed inputs explicitly.
+**Load-bearing helpers.** Extract a method with explicit inputs and a return
+value when a domain rule or independent calculation becomes understandable
+on its own. For repeated logic, compare how each caller reads with the
+decision named. Avoid helpers that take opaque parameter rows, boolean modes,
+or hidden mutable fields just to relocate lines. Keep temporary state local.
 
 **Keep when:** a linear method already tells its story clearly in place; or
 moving statements across a method or bean boundary would alter checked-exception

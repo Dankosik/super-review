@@ -2,10 +2,10 @@
 
 ## go.api.express-the-call
 
-**Contracts.** Read the declaration and representative calls together. Can a
-caller understand the operation, units, options, ownership, results, and required
-sequencing without reconstructing the implementation? Identify the knowledge
-that the call leaves implicit.
+**Caller obligations.** What must callers know or do to invoke the operation
+and use its results? Compare the declaration with representative calls. Which
+units, options, ownership or sequencing rules require reading the body? What
+work does the signature impose even when those rules are clear?
 
 Use Go's ordinary returns to express values, absence, and failure. An additional
 `ok` or `error` can clarify an existing sentinel protocol; a valid zero result
@@ -29,4 +29,4 @@ search does not prove absence. Apply the shared contract's compatibility judgmen
 to the remedy while retaining any demonstrated call-site burden.
 
 Show a representative call before and after, or an equivalent concrete change,
-and explain which implementation detail callers no longer need to know.
+and explain which assumption or step callers can drop.

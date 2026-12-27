@@ -4,12 +4,12 @@
 
 **Vocabulary.** Can a reader distinguish domain concepts, units, value roles, and
 transformations from their names and nearby types? Read declarations with actual
-uses. Recommend a rename when a Mysterious Name, vague or misleading, forces readers
-to inspect an implementation or repeatedly translate between concepts. When no
-honest name comes, the concept itself is murky; say so.
+uses. Show where a Mysterious Name forces readers to inspect an implementation
+or translate between concepts. If one binding serves conflicting roles, show
+where its meaning changes.
 
-A named type can explain a recurring domain shape; an alias for `string` does not
-enforce a new invariant. A branded type earns its place by enforcing one. Short
+A type alias can name a recurring concept even when it adds no type safety.
+Distinguish that vocabulary gain from an invariant a brand enforces. Short
 callback names and `T` can be clear in a small scope; descriptive type parameters
 help when several roles must be distinguished. Keep familiar project vocabulary
 instead of mechanically expanding every abbreviation.

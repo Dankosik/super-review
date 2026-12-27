@@ -14,8 +14,8 @@ reason or caller obligation, never the syntax.
   (stating the guarantee rather than restating failure), and lint suppressions
   (`#[expect(lint, reason = "..")]` within MSRV or an adjacent comment; keep
   `#[allow(dead_code)]` only when a target/feature/`cfg` user exists and name
-  it). Delete commented-out code and name the pending decision behind reachable
-  `todo!()`/`unimplemented!()`.
+  it). Remove commented-out code that obscures the current decision. Name
+  the pending decision behind reachable `todo!()`/`unimplemented!()`.
 - **Comments vs code:** prefer a clearer name, type, or direct API when it
   removes both workaround and comment. Keep comments capturing a rejected
   alternative, external constraint, or concrete boundary difference requiring

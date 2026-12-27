@@ -2,10 +2,10 @@
 
 ## rust.duplication.share-knowledge
 
-**Repeated knowledge.** Do these blocks encode one domain decision or just look
-alike while serving different concepts? Identify a concrete coordinated edit
-that sharing would remove and the actual callers of the shared form. Keep
-independent concepts separate when combining them adds flags or trait bounds.
+**Repeated knowledge.** Which implementations independently encode a rule
+or mechanism their callers need to agree on? Show what a shared owner would
+decide once. Split a helper when flags or trait bounds force independent
+policies together. Similar operations can serve different concepts.
 
 **Search from decisions.** Could a change to a limit, mapping, format,
 classification or validation rule leave a second owner behind? Search
@@ -20,12 +20,12 @@ source (configuration, chart, migration, schema or protocol) can supply
 evidence. Anchor the candidate in reviewed source. A fallback used only
 when an external value is absent has a different job.
 
-An exhaustive `match` or a required struct field connects its copies through a
-compile error, so such a copy costs an extra edit rather than silent divergence;
-judge it by that cost. A reverse table, such as a `FromStr` or label lookup
-ending in a `_` arm, is not connected even when its forward `match` is
-exhaustive; read both directions for a key set the assigned code declares or
-edits.
+Where an exhaustive `match` or a required struct field exposes a missed
+edit through a compile error, judge the extra edit cost. Variant coverage
+alone cannot establish agreement on results. A reverse `FromStr` or
+label lookup ending in a `_` arm can silently miss a variant even when its
+forward `match` is exhaustive. For a key set the assigned code declares or
+edits, read both directions.
 
 When handwritten mechanics or boundary glue duplicate a workspace helper, `std`
 operation (within `rust-version`), or declared crate, delegate the generic

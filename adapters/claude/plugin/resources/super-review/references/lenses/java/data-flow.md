@@ -6,11 +6,11 @@
 transformations, storage, and callers. Prefer local variables and direct
 transformations over hidden mutable fields or single-element holder arrays, and
 replace side-effecting stream lambdas or nested collectors with a direct loop or
-named intermediate when that exposes state updates. Collapse cross-seam
-repackaging where code builds temporary lists, maps, or adapter DTOs only to
-cross a private helper boundary or feed a builder/formatter that accepts
-elements directly, and drop round-trip formatting or re-parsing of
-already-parsed values.
+named intermediate when that exposes state updates. What does the consumer
+read from a temporary list, map, or adapter DTO? If the caller already has
+those values, show the extra mapping readers must follow through the private
+helper, builder, or formatter. A round trip through text can likewise obscure
+which parsed value supplies a result.
 
 **Keep when:** a local accumulator, simple `filter`/`map` pipeline, or staging
 step that preserves exception order, all-or-nothing output, or an intentional

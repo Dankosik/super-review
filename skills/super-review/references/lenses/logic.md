@@ -2,9 +2,10 @@
 
 ## go.logic.fewer-moving-parts
 
-**Moving parts.** Which cases, passes or intermediate values could
-disappear while making the result easier to check? Judge the whole
-computation from the origin of its inputs to the use of its result.
+**Moving parts.** Which reachable cases, passes or intermediate values
+could a reader stop checking separately? Which combinations hide a
+simpler rule? Judge the whole computation from the origin of its inputs
+to the use of its result.
 
 A general path might already cover the edge. Normalization or an identity
 value can remove a special case. Independent conditions may avoid a
@@ -21,14 +22,10 @@ keep the observation and leave the remedy unresolved.
 **Keep when** a case makes a requirement visible, an early exit explains
 the common path, or a unified formula would be harder to verify. Preserve
 documented cost decisions and fast paths that skip allocation, locking
-or I/O setup. Flag missing rationale for a non-obvious guard.
+or I/O setup. If an unexplained guard prevents an equivalence check,
+identify the missing fact.
 
 **Go.** Does the general path preserve nil versus empty slices and maps,
 missing keys versus zero values, and what callers see in JSON or equality
 checks? For reordered integer arithmetic, trace signed division, remainder
 and overflow at the limits.
-
-This lens owns reachable cases and steps the reader could stop checking.
-Impossible cases belong to defensive-checks, layout to control-flow,
-type choices to representation, library reuse to duplication and keeping
-values in sync to data-flow.

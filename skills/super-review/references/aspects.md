@@ -53,7 +53,9 @@ checked`) separately from execution coverage under
 [the contract](review-contract.md#coverage) and effective
 [team rules](team-rules.md).
 
-A specialist may return a new signal with its path/symbol and missing question,
-not another lens's verdict. The parent checks scope and the existing plan, then
-adds only an uncovered aspect or a focused continuation without rerunning
-completed areas or creating recursive discovery waves.
+A signal gives the parent a path or symbol, an observed fact and an open
+question. Reconcile each in-scope signal with actual evidence. A completed
+lens may still have missed that site. Verify gaps from source and apply
+the usual candidate decision to any supported burden you uncover. Add only
+an uncovered aspect or a focused continuation for missing evidence. Keep
+peer verdicts private and avoid recursive discovery waves.

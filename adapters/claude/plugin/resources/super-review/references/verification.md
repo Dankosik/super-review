@@ -15,6 +15,12 @@ Where line numbers are unavailable, cite the path, symbol and distinguishing
 span. Keep missing anchors explicit. A misplaced citation alone neither
 disproves a burden supported elsewhere nor justifies accepting a claim.
 
+**Shared evidence.** When candidates point to the same decision, verify
+common facts once. Identify what each contributes, including different
+callers, constraints and reasons to keep the code. A useful observation
+can survive a rejected remedy. If one change would leave a second burden
+intact, account for both even when they cite the same lines.
+
 **Verify the observation.** Can a reader follow the construction, branch
 and strongest counterexample through to the actual caller? Check what can
 coexist, what changes and which guarantees rely on control flow alone.
@@ -103,6 +109,7 @@ Would the recommendations still work together? Two edits can each fit
 the original source and conflict at a shared interface. Compare the
 resulting owners, interfaces and data flow there. Merge by underlying
 change and affected scope, retaining all locations and independent reasons.
+Explain the resulting design once and keep a disposition for every candidate.
 
 Choose a compatible result and state real prerequisites. Offer alternatives
 only where source cannot settle the choice. Carry compatible renames across

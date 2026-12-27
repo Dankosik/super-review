@@ -34,5 +34,5 @@ helper carrying domain meaning avoids a new external dependency, or the
 candidate replacement differs on an edge callers reach (`undefined` vs `null`,
 empty inputs, `NaN`, sparse arrays, UTF-16 vs code points, mutation vs copy,
 sort stability, time zones, error order, abort timing, or wire output; inspect
-locked `.d.ts`/source rather than guessing, and flag missing `rationale` if an
-edge justifies custom code silently).
+locked `.d.ts`/source rather than guessing). If the code leaves that edge
+unexplained, signal the specific difference to `rationale`.

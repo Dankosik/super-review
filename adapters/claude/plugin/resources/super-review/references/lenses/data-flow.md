@@ -3,17 +3,19 @@
 ## go.data.make-transformations-visible
 
 **Visible ownership and transitions.** Follow each value from origin through
-transformations, storage, and use. Target places where readers must remember an
-earlier meaning of a reused variable, jump across internal helpers to see who
-mutates a value, or watch data get repackaged only to cross an internal seam.
+transformations, storage, and use. Where must readers recover an earlier
+meaning of a reused variable, trace a mutation across helpers, or keep two
+forms of one value in sync?
 
-Remove non-load-bearing staging: split a variable when reuse hides a change of
-meaning; narrow a binding's scope to keep mutation next to its use; collapse
-cross-seam repackaging where a function materializes an intermediate slice, map,
-or adapter struct only to pass items to an internal helper, builder, or
-formatter that can accept them directly; and drop round-trip formatting or
-re-parsing of an already-parsed value just to test an input property. Read
-helper bodies and callers before claiming a rewrite simplifies the flow.
+Split a variable when reuse hides a change of meaning or narrow its scope to
+keep mutation next to use. When a callback supplies a value, trace where it
+becomes available. Passing a ready value directly can expose its origin.
+Preserve deferred reads and computation when timing matters.
+
+Compare intermediate slices, maps, and adapter structs with passing items
+directly to an internal helper, builder, or formatter. Could a parsed value
+answer the same question without formatting or parsing it again? Show the
+extra transformations in the actual callers and helper bodies.
 
 **Keep when:** an intermediate binding names a real stage, or staging preserves
 error precedence, all-or-nothing writes, or an intentional snapshot; or visible

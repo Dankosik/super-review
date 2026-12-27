@@ -37,5 +37,6 @@ replacement differs on an edge callers reach: accepted inputs, empty input,
 `char` vs byte indexing, overflow mode, rounding, ordering/stability, ties,
 laziness, ownership/borrowing, panics vs `None`/`Err`, first-error precedence,
 cancellation/drop timing, time precision, or wire/stored bytes (inspect local
-sysroot or `Cargo.lock`-resolved crate source rather than guessing, and report
-missing `rationale` when custom code stays silently for a boundary constraint).
+sysroot or `Cargo.lock`-resolved crate source rather than guessing).
+If the code leaves that constraint unexplained, signal the specific
+difference to `rationale`.
