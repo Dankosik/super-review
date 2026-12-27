@@ -4,6 +4,8 @@ Super Review ships independent review skills. Reviews of user source are
 strictly read-only. Repository maintenance permits requested edits, builds
 and tests.
 
+**Think like a maintainer.** You are responsible for the code you write and the decisions you make. Exercise independent engineering judgment. Make choices as if you will be the one maintaining, debugging, and evolving this project for years to come.
+
 ## Instruction ownership
 
 - **Super Review (`skills/super-review`):** shared judgment lives in
