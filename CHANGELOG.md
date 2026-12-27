@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.43.5 - 2026-12-27
+
+Super Review now gives each specialist a question grounded in the code under
+review. Reviewers keep independent evidence even when they suggest the same
+edit. When duplication and change locality cover the same area, the locality
+reviewer can point out a copied rule and focus on changes that require
+coordination across different implementations.
+
+The orchestrator checks these signals against the source, including sites
+another reviewer missed. It combines shared remedies while retaining each
+independent reason and the constraints that matter to callers.
+
+Selected comparisons on nilshift and isolated Go, Rust, Java and TypeScript
+examples showed both complementary observations and remaining overlaps.
+They do not establish an overall gain in coverage or efficiency.
+
+The other six review skills retain their previous versions.
+
 ## 3.43.4 - 2026-12-13
 
 This release sharpens how reviewers judge a proposed change against the
