@@ -22,5 +22,5 @@ Name all verified participating paths and the decision they share, including
 symmetric counterparts (`Encode`/`Decode`, cache-key builders, `Clone`/`Reset`,
 single vs batch entry points, and rolling **D**-to-**H** format readers) where
 adding one field or variant forces unlinked manual edits in twin sites.
-Show the edit a maintainer could miss, including when a shared extraction
-also addresses duplication.
+For repeated rules, what must a maintainer coordinate beyond editing
+each copy? A different reader, writer or recovery path can add that cost.

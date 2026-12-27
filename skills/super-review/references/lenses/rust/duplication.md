@@ -3,9 +3,10 @@
 ## rust.duplication.share-knowledge
 
 **Repeated knowledge.** Which implementations independently encode a rule
-or mechanism their callers need to agree on? Show what a shared owner would
-decide once. Split a helper when flags or trait bounds force independent
-policies together. Similar operations can serve different concepts.
+or mechanism their callers need to agree on? Even with shared definitions,
+sites may separately decide which values participate or how they pair.
+Check what the consumer does with an omitted entry. Split a helper when
+flags or trait bounds force independent policies together.
 
 **Search from decisions.** Could a change to a limit, mapping, format,
 classification or validation rule leave a second owner behind? Search

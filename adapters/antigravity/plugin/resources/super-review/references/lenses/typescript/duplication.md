@@ -4,8 +4,9 @@
 
 **One fact, one owner.** Which sites define a rule or transformation
 independently, and which simply consume a common value? Show from their
-callers what must stay in agreement. Separate independent policies when a
-shared helper needs flags to accommodate their differences.
+callers what must agree even across different representations.
+Separate independent policies when a shared helper needs flags to
+accommodate their differences.
 
 **Search from decisions.** Could a change to a limit, mapping, format,
 classification or validation rule leave a second owner behind? Search

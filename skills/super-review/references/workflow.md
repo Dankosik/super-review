@@ -94,27 +94,27 @@ limits, or mutate host settings to bypass a host cap (disclose it instead).
 
 ## Delegate with a self-contained task packet
 
-Give every child a fresh context window with no parent conversation,
-expected findings or peer verdicts. A specialist should be able to complete
-the task from its role, brief and accessible materials alone. Include the
-completion criteria below and supply role, read-only limits and output
-requirements inline wherever the native role lacks them.
+Give every child a fresh context without parent history, expected findings
+or peer verdicts. Include completion criteria and supply role, read-only
+limits and output requirements inline wherever the native role lacks them.
 
 | Section | Content |
 | --- | --- |
 | Review identity | Target, selected comparison and pinned endpoint identities, source location, instruction identity, language, absolute resource paths, and declared baseline. |
-| Assignment | Task ID, assigned lens (or permitted pair) and its question grounded in the scoped declarations or uses, selected profiles and source signals, exact scoped files/symbols, review extent, user exclusions, effective rules/conflicts, and known compatibility commitments. |
+| Assignment | Task ID, lens (or permitted pair), its question, selected profiles and source signals, exact files/symbols, extent, user exclusions, effective rules/conflicts and compatibility commitments. |
 | Materials | Neutral diff/source anchors, neutral call-spine map for multi-file flows (factual paths and type read/write sites only, zero conclusions), any non-checked-out source blocks needed inline, and pointers to remaining resources. |
 
-When questions overlap, distinguish the evidence each brief asks for.
-For example, duplication asks who defines a rule and where else it is
-implemented. When both lenses cover the same area, give change-locality
-this distinction: trace what else must move together, even across unlike
-implementations. If the entire observation is a copied rule, pass its
-sites and shared decision as a signal for the parent to check. Keep a
-full candidate when coordinated edits reveal an independent cost. Never
-assume a peer found a site. Without the matching duplication pass,
-change-locality covers the full question independently.
+Ground each question in the operations and relationships on the neutral
+source map. Keep the general question if context adds nothing. Leave the
+verdict and remedy open. The example never limits scope or replaces
+profiles selected from the full area.
+
+Distinguish overlapping assignments in their briefs. Duplication asks
+who defines a rule. Locality asks which edits depend on each other.
+Conventions asks which approaches a maintainer must learn. When duplication
+also covers the same sites, ask locality and conventions to signal a pure
+copy with its sites and shared decision. Keep any independent burden as
+a candidate. Without that coverage each lens answers its full question.
 
 Each specialist reads [the contract](review-contract.md), the assigned
 [language context and lens](languages.md), only the selected profiles and
@@ -139,17 +139,18 @@ worker output. A mismatched receipt never closes the assignment: retain it under
 its actual identity, recover any matching native result, and queue only missing
 work (or mark the assignment `unfinished`).
 
-**Verify and synthesize.** Apply [verification](verification.md) to every
-candidate, including your own. Resolve evidence gaps from available source.
+**Verify and synthesize.** Apply [verification](verification.md) to candidates
+and in-scope signals, including your own. Resolve gaps from available source.
 Use a focused continuation only for a specific remaining gap. Ask only for
 an unavailable target or team choice and defer only dependent advice.
 Finish the authorized plan without mid-run approval pauses or a second
 full review.
 
 **Deliver the report.** [The report](../assets/report-template.md) is ready
-when all candidates have decisions, recommendations agree across lenses
-and every accepted change is included. Mark it `partial` for unfinished
-tasks, skipped applicable work, unresolved policy conflicts or unavailable
+when every candidate and distinct in-scope signal has a recorded decision,
+recommendations agree and every accepted change is included.
+Mark it `partial` for unfinished tasks, skipped applicable work,
+unresolved policy conflicts or unavailable
 required source. A resolved plan for supported scope is `complete` even
 with zero recommendations.
 

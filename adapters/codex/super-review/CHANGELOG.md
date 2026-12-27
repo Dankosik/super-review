@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.43.6 - 2026-12-27
+
+Super Review now records how it resolved each distinct in-scope signal,
+including leads from specialists who proposed no changes. The existing
+decision table groups repeated observations and names their sources.
+
+Specialist questions use the operations and relationships in the reviewed
+code. Reviewers distinguish a rule defined in multiple places, edits that
+must stay coordinated, and competing ways of doing the same work. A shared
+fix can still have several independent reasons.
+
+The other six review skills retain their previous versions.
+
 ## 3.43.5 - 2026-12-27
 
 Super Review now gives each specialist a question grounded in the code under

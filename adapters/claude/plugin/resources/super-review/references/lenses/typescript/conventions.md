@@ -15,9 +15,9 @@ A single example or a deprecated form proves little. Mixed practice has a
 direction only with evidence such as a design decision, deprecation or
 consistent newer uses.
 
-Recommend aligning when the established approach states the same contract, and
-name the concrete cost: the two mechanisms a reader must reconcile, or the
-places a change to the concern would now need to cover. A new dependency that
+For the same contract, show what a reader must learn twice or which
+adopted rule applies. Repetition within one approach alone establishes
+no competing convention. A new dependency that
 duplicates one the package already uses for the same role is strong evidence of
 a second way; a bridge between two libraries is compatibility. Spelling, import
 style and formatting become findings only when they impose a concrete burden; team
@@ -35,6 +35,4 @@ backlog. Framework conventions for React, Next.js, Tailwind or shadcn/ui stay
 with the selected frontend profiles; this lens compares the project's own
 choices.
 
-When reusing a helper or centralizing a decision, show which established
-practice the change restores. Name the concerns searched and the uses
-compared in coverage, even on a clean result.
+Name the concerns and uses compared in coverage, even on a clean result.

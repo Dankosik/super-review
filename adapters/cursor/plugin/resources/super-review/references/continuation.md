@@ -7,7 +7,8 @@ When the harness offers an in-session compaction/handoff, retain a compact state
 review target and commit/snapshot identity; source/resource locations and instruction
 identity/provenance limits; effective policy/conflicts;
 planned tasks with actual subcoverage and pending native task IDs; candidate IDs,
-observations, dispositions and R-ID mapping; evidence references and missing ranges;
+observations and signal sources, dispositions and R-ID mapping;
+evidence references and missing ranges;
 next required action. Keep evidence, decisions, and unknowns distinct. Preserve
 accepted content or retrievable full reports, not just counts. A summary is an
 index, not replacement evidence for a decision.

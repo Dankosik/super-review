@@ -53,9 +53,6 @@ checked`) separately from execution coverage under
 [the contract](review-contract.md#coverage) and effective
 [team rules](team-rules.md).
 
-A signal gives the parent a path or symbol, an observed fact and an open
-question. Reconcile each in-scope signal with actual evidence. A completed
-lens may still have missed that site. Verify gaps from source and apply
-the usual candidate decision to any supported burden you uncover. Add only
-an uncovered aspect or a focused continuation for missing evidence. Keep
-peer verdicts private and avoid recursive discovery waves.
+Respect the same scope and exclusions for specialist signals. Add only
+an uncovered aspect or a focused continuation for missing evidence.
+Keep peer verdicts private and avoid recursive discovery waves.

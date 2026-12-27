@@ -15,9 +15,9 @@ A single example or a deprecated form proves little. Mixed practice has a
 direction only with evidence such as a design decision, deprecation or
 consistent newer uses.
 
-Recommend aligning when the established approach states the same contract, and
-name the concrete cost: the two mechanisms a reader must reconcile, or the
-places a change to the concern would now need to cover. A new dependency that
+For the same contract, show what a reader must learn twice or which
+adopted rule applies. Repetition within one approach alone establishes
+no competing convention. A new dependency that
 duplicates one the module already uses for the same role is strong evidence of
 a second way; a bridge between two libraries is compatibility. Modifier order,
 formatting and local preference are not findings unless they impose a concrete
@@ -35,6 +35,4 @@ backlog. The module's baseline bounds a newer form. Spring mechanisms keep their
 selected Spring profiles. Do not align new code to field injection: required
 dependencies go through the constructor even where older classes inject fields.
 
-When reusing a helper or centralizing a decision, show which established
-practice the change restores. Name the concerns searched and the uses
-compared in coverage, even on a clean result.
+Name the concerns and uses compared in coverage, even on a clean result.

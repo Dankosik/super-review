@@ -15,9 +15,9 @@ files are not automatically better than one cohesive module; a new workspace
 crate may impose more navigation and API obligations than it removes. Compare
 actual dependency direction and uses.
 
-When a local copy of an error classification, default, configuration source,
-retry policy or shutdown sequence must track an existing owner, using or
-extending that owner can prevent Shotgun Surgery.
+When an error classification, default, retry policy or shutdown sequence
+is copied, what else must track it? Show which callers or transitions
+could change independently if they used the existing owner.
 
 A replacement can also leave a superseded path, shim or fallback to
 maintain. Recommend removing an internal path when inspected

@@ -6,8 +6,8 @@
 configuration must change in step for an existing variation? Shotgun
 Surgery can involve complementary operations with no repeated code.
 Distinguish edits the compiler requires from those a maintainer must
-remember. A nearby method, cohesive type or established registration
-mechanism can make the latter local.
+remember. Beyond updating any copies, which mappings or registrations
+must track the decision? A nearby method or cohesive type can localize it.
 
 A small enum switch can keep a closed decision visible. A sealed hierarchy can
 express an actual closed family with distinct data/behavior, and an existing

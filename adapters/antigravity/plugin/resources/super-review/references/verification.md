@@ -15,11 +15,15 @@ Where line numbers are unavailable, cite the path, symbol and distinguishing
 span. Keep missing anchors explicit. A misplaced citation alone neither
 disproves a burden supported elsewhere nor justifies accepting a claim.
 
-**Shared evidence.** When candidates point to the same decision, verify
-common facts once. Identify what each contributes, including different
-callers, constraints and reasons to keep the code. A useful observation
-can survive a rejected remedy. If one change would leave a second burden
-intact, account for both even when they cite the same lines.
+**Signals.** Check each in-scope question against source even if the
+assigned specialist returned no candidates. A signal supplies a lead.
+If it reveals a supported burden, judge it as your own candidate.
+Otherwise give the counterevidence or the exact missing fact.
+
+**Shared evidence.** Verify common facts once. Group by the decision in
+question, even when sources name different callers. Keep distinct costs
+and constraints on the same lines. A sound observation can survive a
+rejected remedy.
 
 **Verify the observation.** Can a reader follow the construction, branch
 and strongest counterexample through to the actual caller? Check what can
