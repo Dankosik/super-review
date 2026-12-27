@@ -78,12 +78,11 @@ never treating hypothetical migration as proof the current form is better.
 Preserve established external behavior and contracts unless their change is in
 scope.
 
-**Independent judgment.** What must a reader work out or keep in sync
-under your assigned question? Show it in the declarations and uses.
-Keep that evidence even if another lens could suggest the same fix.
-If only a different question is at stake, pass the location, fact and
-open question as an applicability signal. Leave the wider design to
-the orchestrator.
+**Independent judgment.** What must a reader infer, maintain or coordinate
+under your question? Show it in declarations and uses. A shared fix can
+address distinct burdens. Keep yours even if another lens could propose
+that fix. If only a neighboring question is at stake, signal the fact,
+location and open question. Never assume a peer found it.
 
 **Completion bar.** Cover every changed declaration, call seam and selected
 profile in scope against the direct form. Return every supported burden.

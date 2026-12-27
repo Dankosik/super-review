@@ -5,7 +5,8 @@
 **Cohesive change.** Which declarations and uses must change in step for
 an existing variation? Even complementary operations with different code
 can require Shotgun Surgery. Show which edits the type checker demands and
-which a maintainer must remember.
+which a maintainer must remember. Beyond updating any copies, which
+producers or consumers must track the change?
 
 A local typed mapping can clarify an existing fixed correspondence. A registry or
 plugin architecture answers variants present today; for imagined variants it is

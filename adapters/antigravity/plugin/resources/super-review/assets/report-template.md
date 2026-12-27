@@ -77,7 +77,12 @@ Note unfinished coverage, missing context, and that behavior, bugs, security,
 product requirements, and test coverage were not validated and no project checks
 or edits ran. Keep unresolved observations with anchors and missing facts.
 
-| Candidate | Accepted / rejected / merged / unresolved | Reason or demonstrated observation and remaining gap | R-ID if accepted/merged |
+Include signals even from tasks with no candidates. For each distinct
+in-scope question, give one decision with all contributing task IDs and
+symbols. Split unrelated questions from one task. Count each recommendation
+once.
+
+| Candidate IDs or signal sources | Accepted / rejected / merged / unresolved | Reason or demonstrated observation and remaining gap | R-ID if accepted/merged |
 | --- | --- | --- | --- |
 
 ## For whoever implements this

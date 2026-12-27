@@ -3,9 +3,9 @@
 ## java.duplication.share-knowledge
 
 **Shared knowledge.** Which sites define the same rule or mechanism
-independently, and which simply use it? Show from their callers what must
-stay in agreement. Split a shared base method when hooks and flags force
-independent policies to evolve together.
+independently, and which simply use it? Show what their callers need
+to agree on even if the implementations differ. Split a shared base
+method when hooks and flags force independent policies to evolve together.
 
 **Search from decisions.** Could a change to a limit, mapping, format,
 classification or validation rule leave a second owner behind? Search

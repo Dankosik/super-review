@@ -4,8 +4,8 @@
 
 **Shared knowledge.** Which rule or mechanism do multiple sites maintain
 independently? Which independent policies has a helper forced together?
-Show who decides and who simply consumes the result. Matching text, fields
-or types alone establish neither relationship.
+Identify who sets the rule and who simply uses it. Different code can
+make the same decision. Matching text, fields or types alone prove little.
 
 **Search from decisions.** Could a change to a limit, mapping, format,
 classification or validation rule leave a second owner behind? Search

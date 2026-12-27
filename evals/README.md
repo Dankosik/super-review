@@ -16,6 +16,7 @@ credential is required by this repository. Missing execution capability means
 | Expression/structure judgment | `quality-judgment/`, plus applicable `go/`, `typescript/`, `rust/` (including multi-file business-logic contrasts in [rust/business](rust/business/README.md)), `java/` and `spring/` cases |
 | Duplication across areas and compile-connected copies | [change-together](change-together/README.md) |
 | Overlapping lens evidence, independent costs and signal recovery | [Specialist and synthesis comparisons](review-quality/lens-evidence-results.md) |
+| Source-specific assignments and decisions on shared signals | [Assignment and signal probes](review-quality/overlap-results.md) |
 | Factual premises, remaining-scope attention, structural sketches, recommendation compatibility and application | [review-quality](review-quality/README.md) |
 | Caller obligations, build selection, invariant lifetime, commit outcomes and replacement designs | [Remedy stage comparisons](review-quality/remedies/README.md) |
 | Agent-pattern blind spots (over-decomposition, unlinked twins, `D -> H` state-in-flight, silent fallbacks, `H -> H` test gaps, hot-path vs cold scans) | [agent-patterns](agent-patterns/README.md), paired with real-repository runs for affected skills |
